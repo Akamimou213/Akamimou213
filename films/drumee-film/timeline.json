@@ -1,0 +1,352 @@
+{
+  "_doc": "Drumee 'Five tabs. One job.' Single source of truth: every time (seconds, 120 BPM grid, beat = 0.5 s), string, colour and variant. Edit here first. Copy marked ours in docs/brief.md is ours; everything else is verbatim from drumee.com (captured 2026-12-03, see sources).",
+  "name": "drumee-five-tabs",
+  "bpm": 120,
+  "duration": 21.0,
+  "fps": 30,
+  "loop": false,
+  "langs": [
+    "en"
+  ],
+  "formats": {
+    "V": "1080x1920",
+    "S": "1080x1080",
+    "L": "1920x1080"
+  },
+  "fonts": [
+    {
+      "family": "Geist",
+      "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+      "style": "normal",
+      "weight": "100 900"
+    },
+    {
+      "family": "Geist Mono",
+      "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+      "style": "normal",
+      "weight": "100 900"
+    }
+  ],
+  "images": {
+    "mark": "assets/brand/mark.svg",
+    "markWhite": "assets/brand/mark-white.svg",
+    "wordmark": "assets/brand/wordmark.svg"
+  },
+  "palette": {
+    "paper": "#F7F7F9",
+    "ground": "#E4E3FF",
+    "deep": "#BEBBFF",
+    "ink": "#0B0A21",
+    "indigo": "#433CC5",
+    "white": "#FFFFFF",
+    "grey": "#737373",
+    "line": "#DCDBEA"
+  },
+  "tools": [
+    "Files",
+    "Chat",
+    "Tasks",
+    "Docs",
+    "Meetings"
+  ],
+  "scatter": {
+    "split": 0.75,
+    "clicks": [
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5
+    ],
+    "drift": [
+      4.0,
+      7.5
+    ],
+    "merge": 8.0
+  },
+  "headlines": [
+    {
+      "key": "hook1",
+      "t0": 0.0,
+      "t1": 1.0,
+      "size": 120
+    },
+    {
+      "key": "hook2",
+      "t0": 1.0,
+      "t1": 4.0,
+      "size": 120
+    },
+    {
+      "key": "pain",
+      "t0": 4.0,
+      "t1": 7.55,
+      "size": 76
+    },
+    {
+      "key": "turn",
+      "t0": 8.25,
+      "t1": 10.5,
+      "size": 84
+    },
+    {
+      "key": "proof1",
+      "t0": 10.5,
+      "t1": 12.5,
+      "size": 84
+    },
+    {
+      "key": "proof2",
+      "t0": 12.5,
+      "t1": 14.5,
+      "size": 84
+    },
+    {
+      "key": "proof3",
+      "t0": 14.5,
+      "t1": 16.5,
+      "size": 84
+    },
+    {
+      "key": "h1",
+      "t0": 16.5,
+      "t1": 99,
+      "size": 84
+    }
+  ],
+  "shape": [
+    {
+      "id": "job",
+      "t": 0.0,
+      "w": 560,
+      "h": 330,
+      "r": 32,
+      "ink": 0
+    },
+    {
+      "id": "mark",
+      "t": 8.0,
+      "w": 300,
+      "h": 300,
+      "r": 150,
+      "ink": 1
+    },
+    {
+      "id": "chat",
+      "t": 10.5,
+      "w": 660,
+      "h": 210,
+      "r": 44,
+      "ink": 0
+    },
+    {
+      "id": "task",
+      "t": 11.25,
+      "w": 660,
+      "h": 170,
+      "r": 26,
+      "ink": 0
+    },
+    {
+      "id": "file",
+      "t": 12.5,
+      "w": 660,
+      "h": 470,
+      "r": 36,
+      "ink": 0
+    },
+    {
+      "id": "plan",
+      "t": 14.5,
+      "w": 720,
+      "h": 130,
+      "r": 65,
+      "ink": 0
+    },
+    {
+      "id": "cta",
+      "t": 16.5,
+      "w": 460,
+      "h": 124,
+      "r": 62,
+      "ink": 1
+    }
+  ],
+  "cursor": [
+    {
+      "t": 1.1,
+      "to": "tool:0",
+      "click": 1.5
+    },
+    {
+      "t": 1.65,
+      "to": "tool:1",
+      "click": 2.0
+    },
+    {
+      "t": 2.15,
+      "to": "tool:2",
+      "click": 2.5
+    },
+    {
+      "t": 2.65,
+      "to": "tool:3",
+      "click": 3.0
+    },
+    {
+      "t": 3.15,
+      "to": "tool:4",
+      "click": 3.5
+    },
+    {
+      "t": 3.9,
+      "to": "off"
+    },
+    {
+      "t": 10.6,
+      "to": "chat",
+      "click": 11.25
+    },
+    {
+      "t": 11.8,
+      "to": "off"
+    },
+    {
+      "t": 17.6,
+      "to": "cta",
+      "click": 18.5
+    },
+    {
+      "t": 19.3,
+      "to": "rest"
+    }
+  ],
+  "events": {
+    "clicks": [
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      11.25,
+      18.5
+    ],
+    "pops": [
+      11.9,
+      12.9,
+      13.25,
+      13.6,
+      14.62,
+      14.68,
+      14.74,
+      14.8,
+      14.86
+    ],
+    "thumps": [
+      8.0
+    ],
+    "whooshes": [
+      0.75,
+      16.5
+    ],
+    "ticks": [
+      10.5,
+      12.5
+    ]
+  },
+  "holds": [
+    [
+      19.3,
+      21.0,
+      "end card hold for the CTA (ads need >= 3 s)"
+    ]
+  ],
+  "hardCuts": [],
+  "fast": [
+    [
+      0.7,
+      1.2,
+      12,
+      0.9
+    ],
+    [
+      7.95,
+      8.45,
+      12,
+      0.9
+    ]
+  ],
+  "music": {
+    "sections": [
+      [
+        0,
+        "build"
+      ],
+      [
+        4.0,
+        "full"
+      ],
+      [
+        16.5,
+        "outro"
+      ]
+    ],
+    "rests": [
+      [
+        7.5,
+        8.0
+      ]
+    ]
+  },
+  "copy": {
+    "en": {
+      "hook1": "One job.",
+      "hook2": "Five tabs.",
+      "pain": "As your team grows, tools pile up and work scatters.",
+      "turn": "Drumee brings it back together.",
+      "proof1": "A message becomes a task.",
+      "proof2": "Every file has its own chat.",
+      "proof3": "One plan instead of five.",
+      "h1": "One workspace to connect all your workflows.",
+      "cta": "Start free",
+      "sub": "Free plan, no credit card",
+      "sub2": "Self-hosted or EU cloud"
+    }
+  },
+  "sources": {
+    "hook1": "ours",
+    "hook2": "ours",
+    "tools": "https://drumee.com/ 'Files \u00b7 Chat \u00b7 Tasks \u00b7 Docs \u00b7 Meetings, in our European cloud or on your own server.'",
+    "pain": "https://drumee.com/ 'Built for teams outgrowing their tool stack' section",
+    "turn": "https://drumee.com/ same sentence: 'Drumee brings it back together.'",
+    "proof1": "https://drumee.com/ 'Connected workflow' card: 'A message becomes a task. Every file has its own chat.'",
+    "proof2": "https://drumee.com/ 'Connected workflow' card",
+    "proof3": "https://drumee.com/ 'Cost consolidation' card: '...in one plan instead of five.' (trimmed, capitalised)",
+    "h1": "https://drumee.com/ H1",
+    "cta": "https://drumee.com/ header + hero button",
+    "sub": "https://drumee.com/ hero chip",
+    "sub2": "https://drumee.com/ hero chip",
+    "offer": "https://drumee.com/ popup: 'One space for your team. First month: $1.' Ends 31 December 2026 per the popup; 'Use code TEAM1' and 'Start your team for $1' from the same popup"
+  },
+  "variants": {
+    "B": {
+      "copy": {
+        "en": {
+          "hook1": "Files here.",
+          "hook2": "Chat there."
+        }
+      }
+    },
+    "C": {
+      "copy": {
+        "en": {
+          "h1": "One space for your team. First month: $1.",
+          "h1Accent": "First month: $1.",
+          "cta": "Start your team for $1",
+          "sub": "Use code TEAM1",
+          "sub2": "Ends 31 December 2026."
+        }
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ films/*/docs/ref/
 films/*/audio/raw/
 films/*/assets/capture/screens/
 films/*/assets/capture/fonts/
+films/*/assets/screens/
 
 # Growth Plan: lead data and renders stay out of git
 appfound/growth-plan/reports/

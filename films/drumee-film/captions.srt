@@ -1,0 +1,36 @@
+1
+00:00:00,000 --> 00:00:01,000
+One job.
+
+2
+00:00:01,000 --> 00:00:04,000
+Five tabs.
+
+3
+00:00:04,000 --> 00:00:07,550
+As your team grows, tools pile up and work scatters.
+
+4
+00:00:08,250 --> 00:00:10,500
+Drumee brings it back together.
+
+5
+00:00:10,500 --> 00:00:12,500
+A message becomes a task.
+
+6
+00:00:12,500 --> 00:00:14,500
+Every file has its own chat.
+
+7
+00:00:14,500 --> 00:00:16,500
+One plan instead of five.
+
+8
+00:00:16,500 --> 00:00:21,000
+One workspace to connect all your workflows.
+
+9
+00:00:16,600 --> 00:00:21,000
+Start free · Free plan, no credit card · Self-hosted or EU cloud
+
