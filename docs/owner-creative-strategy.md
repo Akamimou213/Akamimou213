@@ -60,6 +60,6 @@ Look: a dark night-blue phone lock screen at 9:47 PM (different from C02's mist 
 | 0.5–3.4 | Six notifications buzz in and stack up, each addressed to the owner (fictional names, generic sources, no app logos): "Jem: Where's the final budget?" · "Lumen Co.: The link says access denied" · "Paolo: Can you add the new hire?" · "Calendar: Client review in 10 min" · "Aisha: Which deck did we send?" · "Billing: 2 more seats added" | (headline holds) |
 | 3.4–4.0 | The stack collapses and sorts itself into one Drumee panel | |
 | 4.0–7.6 | Drumee notification feed with tabs All / Files / Task / Meeting / Chat. Each question is now answered where the work lives: the budget file with its chat, a task "Add Mia to Lumen workspace" moving to Complete, the meeting card | **Files, chat, tasks and meetings / in one workspace.** then **Your team finds it without asking you.** Offer chip from 4.5 s |
-| 7.6–10.0 | End card, wordmark and CTA on one line | **Run the company, not the inbox.** · "US$1 first month · then US$29/mo for the team · ends 31 Dec" · **Start for $1** |
+| 7.9–12.5 | End card, wordmark and CTA on one line | **Be the owner, not the help desk.** · "US$1 first month, then US$29/mo for the team" · **Start for $1** |
 
 Landing variant: `?v=everyquestion`, headline "Every question ends with you."

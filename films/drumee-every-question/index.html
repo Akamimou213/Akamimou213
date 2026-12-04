@@ -1,0 +1,265 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:#0B0A21}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// Drumee C09 "Every question ends with you" 9:16, 12.5 s. One canvas, one pure draw(t).
+// Owner insight: everything that falls between tools lands on the owner. A night lock screen fills with people asking the owner
+// (on the pizzicato 8ths); the music stops, the pile collapses; on the downbeat it blooms into Drumee's own notification panel where
+// every question is already answered where the work lives (tabs sort Files / Task / Meeting / Chat on the beat); end card back at night.
+// One left edge (X0) for the wordmark and every line of copy; the wordmark travels down to sit on the CTA line at the end.
+const { clamp, lerp, inv, spring, hash, subframeTimes } = window.Motion;
+const E = { ...window.Motion.E, inCubic: x => x * x * x, inQuad: x => x * x, inOutQuart: x => (x < .5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2) };
+const Q = new URLSearchParams(location.search);
+const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
+const TL = window.TL, C = TL.copy[Q.get('lang') || TL.langs[0]], P = TL.palette, B = TL.beats, DUR = TL.duration;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
+const u = W / 1080;
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+const X0 = 96 * u, X1 = 936 * u, CX = (X0 + X1) / 2;
+const PANEL = { y0: 586 * u, y1: 1240 * u, r: 32 * u };
+const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
+
+const IM = {}; window.MISSING = [];
+const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function text(s, x, y, px, wt, col, align = 'left', fam = SANS, ls = -.02, c = g) {
+  c.font = `${wt} ${px}px ${fam}`; c.letterSpacing = `${ls * px}px`; c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); c.letterSpacing = '0px';
+}
+function tw(s, px, wt, fam = SANS, ls = -.02, c = g) { c.font = `${wt} ${px}px ${fam}`; c.letterSpacing = `${ls * px}px`; const w = c.measureText(s).width; c.letterSpacing = '0px'; return w; }
+const fit = (s, px, wt, maxW, ls = -.04) => Math.min(px, px * maxW / tw(s, px, wt, SANS, ls));
+const ease = (t, a, b, f = E.inOutCubic) => f(inv(a, b, t));
+function icon(name, x, y, size, col, lw = 2, c = g) {
+  c.save(); c.translate(x - size / 2, y - size / 2); c.scale(size / 24, size / 24);
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const p of ICON[name]) c.stroke(p); c.restore();
+}
+// a line of mixed weights: parts = [[text, weight, colour], ...]
+function rich(parts, x, y, px) { let cx = x; for (const [s, wt, col] of parts) { text(s, cx, y, px, wt, col, 'left', SANS, -.01); cx += tw(s, px, wt, SANS, -.01); } }
+
+// ---------------------------------------------------------------- notification cards: pre-rendered sprites (lock-screen scenery)
+const NW = 840, NH = 78, SS = 2, SPR = [];
+function makeNotif(k) {
+  const [who, msg, ic, col] = TL.notifs[k], c2 = document.createElement('canvas'); c2.width = NW * SS; c2.height = NH * SS;
+  const c = c2.getContext('2d'); c.scale(SS, SS);
+  c.fillStyle = 'rgba(244,243,255,.93)'; rrect(c, 0, 0, NW, NH, 26); c.fill();
+  c.fillStyle = col; rrect(c, 16, 15, 48, 48, 13); c.fill();
+  icon(ic, 40, 39, 26, '#FFFFFF', 2.2, c);
+  const px = 28, ww = tw(who, px, 650, SANS, -.01, c);
+  text(who, 82, 40, px, 650, P.ink, 'left', SANS, -.01, c);
+  let mpx = px; while (82 + ww + 12 + tw(msg, mpx, 450, SANS, -.01, c) > NW - 74 && mpx > 22) mpx -= .5;
+  text(msg, 82 + ww + 12, 40, mpx, 450, P.ink2, 'left', SANS, -.01, c);
+  text(C.now, NW - 22, 40, 21, 500, P.grey, 'right', SANS, 0, c);
+  return c2;
+}
+const ROT = [-1.6, 1.3, -.9, 1.7, -1.3, .8];
+function notifPose(k, t) {
+  const t0 = B.n[k], a = spring(t - t0, 260, 20), y0 = 762 + k * 80, x = X0 / u + (hash(k, 3) - .5) * 26;
+  return { x, y: y0 - (1 - a) * 46, s: lerp(1.08, 1, a), a: clamp((t - t0) / .09), r: ROT[k] * a };
+}
+let lastBuzz = -9;
+function drawNotifs(t) {
+  if (t < B.n[0] || t > B.open + .1) return;
+  let shake = 0;                                                          // the phone buzzes on each arrival
+  for (const tn of B.n) if (t >= tn && t < tn + .22) shake += Math.sin((t - tn) * 2 * Math.PI * 38) * (1 - (t - tn) / .22);
+  const col = E.inCubic(inv(B.collapse, B.collapse + .2, t));           // collapse into one point during the silence
+  for (let k = 0; k < SPR.length; k++) {
+    if (t < B.n[k]) continue;
+    const p = notifPose(k, t);
+    let x = (p.x + NW / 2) * u + shake * 5 * u, y = (p.y + NH / 2) * u, s = p.s, a = p.a, r = p.r;
+    x = lerp(x, CX, col); y = lerp(y, 905 * u, col); s *= lerp(1, .18, col); a *= 1 - E.inQuad(inv(B.collapse + .1, B.collapse + .22, t)); r *= 1 - col;
+    if (a <= 0) continue;
+    g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(r * Math.PI / 180); g.scale(s * u, s * u);
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u;
+    g.drawImage(SPR[k], -NW / 2, -NH / 2, NW, NH); g.restore();
+  }
+}
+
+// ---------------------------------------------------------------- ground: night lock screen; a light Drumee world blooms from the panel
+function drawNight(a = 1) {
+  g.save(); g.globalAlpha = a;
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#120F38'); gr.addColorStop(.55, P.night); gr.addColorStop(1, '#07061A');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const r1 = g.createRadialGradient(W * .85, H * .18, 0, W * .85, H * .18, 820 * u); r1.addColorStop(0, 'rgba(89,80,255,.34)'); r1.addColorStop(1, 'rgba(89,80,255,0)');
+  g.fillStyle = r1; g.fillRect(0, 0, W, H);
+  const r2 = g.createRadialGradient(W * .1, H * .78, 0, W * .1, H * .78, 900 * u); r2.addColorStop(0, 'rgba(67,60,197,.30)'); r2.addColorStop(1, 'rgba(67,60,197,0)');
+  g.fillStyle = r2; g.fillRect(0, 0, W, H);
+  g.restore();
+}
+function drawLight() {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, P.paper); gr.addColorStop(.6, '#EFEEFE'); gr.addColorStop(1, P.paper2);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const rg = g.createRadialGradient(W * .9, H * .22, 0, W * .9, H * .22, 760 * u); rg.addColorStop(0, 'rgba(177,173,255,.5)'); rg.addColorStop(1, 'rgba(177,173,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+}
+const lightR = t => spring(t - B.open, 90, 17) * 2300 * u;               // radius of the light bloom
+const nightBack = t => ease(t, B.end, B.end + .5);
+function drawGround(t) {
+  drawNight();
+  const R = lightR(t), nb = nightBack(t);
+  if (R > 0 && nb < 1) { g.save(); g.beginPath(); g.arc(CX, 905 * u, R, 0, 7); g.clip(); drawLight(); g.restore(); }
+  if (nb > 0) drawNight(nb);
+}
+const isLight = t => clamp(lightR(t) / (700 * u)) * (1 - nightBack(t));   // how light the top of the frame is (for the wordmark)
+
+// ---------------------------------------------------------------- scene A copy: hook + lock-screen clock (frame 0)
+function drawLock(t) {
+  const out = ease(t, B.collapse, B.collapse + .2, E.inCubic);
+  if (out >= 1) return;
+  g.save(); g.globalAlpha = 1 - out;
+  const hp = fit(C.head2, 92 * u, 700, X1 - X0);
+  text(C.head1, X0 - 3 * u, 398 * u, hp, 700, P.white, 'left', SANS, -.04);
+  text(C.head2, X0 - 3 * u, 490 * u, hp, 700, P.lilac2, 'left', SANS, -.04);
+  text(C.date, X0, 586 * u, 27 * u, 500, 'rgba(255,255,255,.72)', 'left', SANS, 0);
+  text(C.clock, X0 - 6 * u, 670 * u, 116 * u, 300, P.white, 'left', SANS, -.03);
+  g.restore();
+}
+
+// ---------------------------------------------------------------- wordmark: one left edge, top at first, then onto the CTA line
+const LOGO_Y0 = 300, LOGO_Y1 = 1010;
+function logoPose(t) { const m = ease(t, B.end + .1, B.end + .75, E.inOutQuart); return { y: lerp(LOGO_Y0, LOGO_Y1, m) * u, h: lerp(46, 54, m) * u }; }
+function drawLogo(t) {
+  const { y, h } = logoPose(t), L = isLight(t);
+  for (const [k, a] of [['wordmarkWhite', 1 - L], ['wordmark', L]]) {
+    const im = IM[k]; if (!im || a <= 0) continue;
+    g.save(); g.globalAlpha = a; g.drawImage(im, X0, y - h / 2, h * im.naturalWidth / im.naturalHeight, h); g.restore();
+  }
+}
+
+// ---------------------------------------------------------------- scene C: Drumee notification panel (rebuilt from the product)
+function rowAlpha(i, t) {
+  let a = 1, hl = 0; const tab = TL.rows[i][0];
+  B.tabs.forEach((tt, j) => { const m = TL.tabs[j + 1][0] === tab, e = ease(t, tt, tt + .22); a = lerp(a, m ? 1 : .26, e); hl = lerp(hl, m ? 1 : 0, e); });
+  return { a, hl };
+}
+function activeTab(t) { let k = 0; B.tabs.forEach((tt, j) => { if (t >= tt) k = j + 1; }); return k; }
+function drawPanel(t) {
+  if (t < B.open - .02) return;
+  const so = spring(t - B.open, 200, 19), ex = ease(t, B.end, B.end + .55, E.inCubic);
+  if (ex >= 1) return;
+  const { y0, y1, r } = PANEL, w = X1 - X0, h = y1 - y0, pcx = CX, pcy = (y0 + y1) / 2;
+  g.save();
+  g.translate(pcx, pcy + ex * 900 * u); const s = lerp(.16, 1, so); g.scale(s, s); g.translate(-pcx, -pcy);
+  g.globalAlpha = clamp(so * 3) * (1 - ex);
+  g.save(); g.shadowColor = 'rgba(67,60,197,.22)'; g.shadowBlur = 70 * u; g.shadowOffsetY = 28 * u;
+  g.fillStyle = P.white; rrect(g, X0, y0, w, h, r); g.fill(); g.restore();
+  g.save(); rrect(g, X0, y0, w, h, r); g.clip();
+  const ca = clamp((t - B.open - .08) / .2);                               // contents after the card has opened
+  g.globalAlpha *= ca;
+  // header
+  const hy = y0 + 58 * u;
+  icon('bell', X0 + 46 * u, hy, 30 * u, P.ink, 2.2);
+  text(C.ptitle, X0 + 76 * u, hy + 1, 33 * u, 650, P.ink, 'left', SANS, -.02);
+  const mw = tw(C.mark, 23 * u, 500, SANS, 0);
+  text(C.mark, X1 - 34 * u, hy + 1, 23 * u, 500, P.ink2, 'right', SANS, 0);
+  icon('check-check', X1 - 34 * u - mw - 22 * u, hy, 24 * u, P.ink2, 2);
+  // tabs
+  const ty = y0 + 132 * u, act = activeTab(t); let tx = X0 + 40 * u; const pos = [];
+  TL.tabs.forEach(([name, n], j) => {
+    const on = j === act, nw = tw(name, 25 * u, on ? 650 : 500, SANS, 0);
+    text(name, tx, ty, 25 * u, on ? 650 : 500, on ? P.indigo : P.ink2, 'left', SANS, 0);
+    const bx = tx + nw + 10 * u, bw = tw(String(n), 22 * u, 600, SANS, 0) + 20 * u;
+    g.fillStyle = on ? '#E4E3FF' : '#F0EFF6'; rrect(g, bx, ty - 16 * u, bw, 32 * u, 16 * u); g.fill();
+    text(String(n), bx + bw / 2, ty + 1, 22 * u, 600, on ? P.indigo : P.grey, 'center', SANS, 0);
+    pos.push([tx, bx + bw - tx]); tx = bx + bw + 30 * u;
+  });
+  // underline slides to the active tab on the beat
+  let ux = pos[0][0], uw = pos[0][1];
+  B.tabs.forEach((tt, j) => { const sp = spring(t - tt, 260, 24); ux = lerp(ux, pos[j + 1][0], sp); uw = lerp(uw, pos[j + 1][1], sp); });
+  g.fillStyle = P.indigo; rrect(g, ux, ty + 30 * u, uw, 5 * u, 2.5 * u); g.fill();
+  g.fillStyle = P.line; g.fillRect(X0, ty + 36 * u, w, 2 * u);
+  text(C.today, X0 + 40 * u, y0 + 206 * u, 22 * u, 650, P.grey, 'left', SANS, .06);
+  // rows
+  TL.rows.forEach(([tab, ini, col, who, verb, obj, extra, ago], i) => {
+    const t0 = B.rows[i], sp = spring(t - t0, 220, 21), a0 = clamp((t - t0) / .12);
+    if (a0 <= 0) return;
+    const ry = y0 + 236 * u + i * 84 * u + (1 - sp) * 30 * u, { a, hl } = rowAlpha(i, t);
+    g.save(); g.globalAlpha *= a0 * a;
+    if (hl > 0) { g.save(); g.globalAlpha *= hl; g.fillStyle = '#EFEEFF'; g.fillRect(X0, ry, w, 84 * u); g.fillStyle = P.indigo; g.fillRect(X0, ry, 5 * u, 84 * u); g.restore(); }
+    g.fillStyle = P.unread; g.beginPath(); g.arc(X0 + 24 * u, ry + 42 * u, 5 * u, 0, 7); g.fill();
+    g.fillStyle = col; g.beginPath(); g.arc(X0 + 70 * u, ry + 42 * u, 28 * u, 0, 7); g.fill();
+    text(ini, X0 + 70 * u, ry + 43 * u, 23 * u, 650, P.white, 'center', SANS, 0);
+    const parts = [[who + ' ', 650, P.ink], [verb + ' ', 450, P.ink2], [obj, 650, P.ink]];
+    if (extra) parts.push([' ' + extra, extra[0] === '(' ? 450 : 450, extra[0] === '(' ? P.grey : P.ink2]);
+    const full = parts.map(p => p[0]).join(''); let px = 25 * u; while (tw(full, px, 600, SANS, -.01) > w - 150 * u && px > 20 * u) px -= .5 * u;
+    rich(parts, X0 + 114 * u, ry + 31 * u, px);
+    text(ago, X0 + 114 * u, ry + 62 * u, 22 * u, 450, P.grey, 'left', SANS, 0);
+    g.restore();
+  });
+  g.restore(); g.restore();
+}
+
+// ---------------------------------------------------------------- scene C copy: answer lines + offer chip (all on X0)
+function line2(a, b, y, px, colA, colB, t, tin, tout) {
+  const i = spring(t - tin, 200, 22), o = tout ? ease(t, tout, tout + .3, E.inCubic) : 0;
+  if (t < tin || o >= 1) return;
+  g.save(); g.globalAlpha = clamp((t - tin) / .15) * (1 - o);
+  text(a, X0 - 2 * u, y + (1 - i) * 34 * u - o * 30 * u, px, 700, colA, 'left', SANS, -.035);
+  g.restore();
+  const i2 = spring(t - tin - .07, 200, 22);
+  if (t < tin + .07) return;
+  g.save(); g.globalAlpha = clamp((t - tin - .07) / .15) * (1 - o);
+  text(b, X0 - 2 * u, y + 62 * u + (1 - i2) * 34 * u - o * 30 * u, px, 700, colB, 'left', SANS, -.035);
+  g.restore();
+}
+function drawAnswer(t) {
+  const px = fit(C.ans1, 54 * u, 700, X1 - X0, -.035);
+  line2(C.ans1, C.ans2, 392 * u, px, P.ink, P.indigo, t, B.open + .1, B.swap - .3);
+  line2(C.ans3, C.ans4, 392 * u, px, P.ink, P.indigo, t, B.swap, B.end - .05);
+  // offer chip
+  const s = spring(t - B.offer, 220, 20), o = ease(t, B.end - .05, B.end + .25, E.inCubic);
+  if (t < B.offer || o >= 1) return;
+  const opx = 24 * u, cw = tw(C.offer, opx, 600, SANS, 0) + 40 * u, y = 530 * u;
+  g.save(); g.globalAlpha = clamp((t - B.offer) / .12) * (1 - o); g.translate(X0, y); g.scale(lerp(.85, 1, s), lerp(.85, 1, s));
+  g.fillStyle = P.indigo; rrect(g, 0, -23 * u, cw, 46 * u, 23 * u); g.fill();
+  text(C.offer, 20 * u, 1, opx, 600, P.white, 'left', SANS, 0);
+  g.restore();
+}
+
+// ---------------------------------------------------------------- scene D: end card at night, logo + CTA on one line
+function drawEnd(t) {
+  if (t < B.end + .05) return;
+  const px = fit(C.end2, 100 * u, 700, X1 - X0, -.045);
+  const ln = (s, y, col, tin) => { const i = spring(t - tin, 170, 20); if (t < tin) return;
+    g.save(); g.globalAlpha = clamp((t - tin) / .16); text(s, X0 - 4 * u, y + (1 - i) * 50 * u, px, 700, col, 'left', SANS, -.045); g.restore(); };
+  ln(C.end1, 640 * u, P.white, B.end + .12);
+  ln(C.end2, 746 * u, P.lilac2, B.end + .26);
+  if (t >= B.end + .42) { const i = spring(t - B.end - .42, 170, 20);
+    g.save(); g.globalAlpha = clamp((t - B.end - .42) / .16); text(C.offer, X0, 856 * u + (1 - i) * 30 * u, 31 * u, 500, 'rgba(255,255,255,.86)', 'left', SANS, -.01); g.restore(); }
+  // CTA pill on the logo line, right edge X1; a press on the final chord
+  const tin = B.end + .6; if (t < tin) return;
+  const i = spring(t - tin, 200, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - B.cta) / .22)), ly = LOGO_Y1 * u;
+  const cpx = 34 * u, cw = tw(C.cta, cpx, 650) + 118 * u, ch = 86 * u, cx = X1 - cw;
+  g.save(); g.globalAlpha = clamp((t - tin) / .15); g.translate(cx + cw / 2, ly); g.scale(lerp(.7, 1, i) * press, lerp(.7, 1, i) * press); g.translate(-(cx + cw / 2), -ly);
+  g.shadowColor = 'rgba(89,80,255,.55)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 10 * u;
+  g.fillStyle = P.violet; rrect(g, cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+  text(C.cta, cx + 36 * u, ly + 1, cpx, 650, P.white, 'left', SANS, -.02);
+  const nx = X1 - 36 * u - 26 * u;
+  g.strokeStyle = P.white; g.lineWidth = 4 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 26 * u, ly); g.moveTo(nx + 15 * u, ly - 11 * u); g.lineTo(nx + 26 * u, ly); g.lineTo(nx + 15 * u, ly + 11 * u); g.stroke();
+  g.restore();
+}
+
+function draw(t) {
+  t = clamp(t, 0, DUR);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  drawGround(t); drawLock(t); drawNotifs(t); drawPanel(t); drawAnswer(t); drawEnd(t); drawLogo(t);
+}
+window.draw = window.seek = draw;
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
+window.renderFrame = (i, opts = {}) => {
+  const times = subframeTimes(i, { fps: TL.fps || 30, sub: 6, shutter: .5, dur: DUR, fast: [], hardCuts: [B.collapse, B.open], ...opts });
+  times.forEach((ts, k) => { draw(ts); ag.globalAlpha = 1 / (k + 1); ag.drawImage(cv, 0, 0); });
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(acc, 0, 0);
+};
+(async () => {
+  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/${f.file.endsWith('.ttf') ? 'ttf' : 'woff2'};base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
+  await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
+  const probe = window.__PROBE; window.__PROBE = false;                  // notification sprites are scenery: keep them out of the copy check
+  for (let k = 0; k < TL.notifs.length; k++) SPR.push(makeNotif(k));
+  window.__PROBE = probe;
+  draw(0); window.ready = true;
+})();
+</script></body></html>

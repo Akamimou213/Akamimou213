@@ -1,0 +1,294 @@
+{
+ "_doc": "Drumee C09 'Every question ends with you' 9:16, 12.5 s. Owner insight: everything that falls between tools lands on the owner. Lock-screen grammar adapted from the user's reference. Beats on the music edit (music_edit.py, 112 BPM).",
+ "name": "C09-everyquestion-916",
+ "bpm": 112,
+ "duration": 12.5,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "wordmark": "assets/brand/wordmark.svg",
+  "wordmarkWhite": "assets/brand/wordmark-white.svg"
+ },
+ "beats": {
+  "n": [
+   0.27,
+   0.8,
+   1.34,
+   1.87,
+   2.41,
+   2.94
+  ],
+  "collapse": 3.4,
+  "open": 3.65,
+  "rows": [
+   3.92,
+   4.19,
+   4.45,
+   4.72,
+   4.99
+  ],
+  "offer": 4.5,
+  "swap": 5.79,
+  "tabs": [
+   5.79,
+   6.33,
+   6.86,
+   7.4
+  ],
+  "end": 7.94,
+  "cta": 10.07
+ },
+ "scenes": [
+  {
+   "t": 0,
+   "id": "lock"
+  },
+  {
+   "t": 3.65,
+   "id": "panel"
+  },
+  {
+   "t": 5.79,
+   "id": "tabs"
+  },
+  {
+   "t": 7.94,
+   "id": "end"
+  }
+ ],
+ "palette": {
+  "night": "#0B0A21",
+  "night2": "#1E1A64",
+  "indigo": "#433CC5",
+  "violet": "#5950FF",
+  "lilac": "#847EFF",
+  "lilac2": "#B1ADFF",
+  "paper": "#F7F7FB",
+  "paper2": "#E4E3FF",
+  "ink": "#0B0A21",
+  "ink2": "#3A3754",
+  "grey": "#5C5975",
+  "line": "#ECEBF4",
+  "white": "#FFFFFF",
+  "unread": "#4C44E0"
+ },
+ "notifs": [
+  [
+   "Jem",
+   "Where's the final budget file?",
+   "message-circle",
+   "#2E8B74"
+  ],
+  [
+   "Lumen Co.",
+   "The link says access denied.",
+   "mail",
+   "#C0622B"
+  ],
+  [
+   "Paolo",
+   "Can you add the new hire to the folder?",
+   "message-circle",
+   "#4C44E0"
+  ],
+  [
+   "Calendar",
+   "Client review in 10 min. Agenda?",
+   "calendar",
+   "#D04A5C"
+  ],
+  [
+   "Aisha",
+   "Which deck did we send them?",
+   "message-circle",
+   "#7A3FC4"
+  ],
+  [
+   "Billing",
+   "2 more seats added to your plan.",
+   "credit-card",
+   "#5B6378"
+  ]
+ ],
+ "rows": [
+  [
+   "Files",
+   "JM",
+   "#21705D",
+   "Jem",
+   "uploaded",
+   "Budget_FINAL.xlsx",
+   "",
+   "2 min ago"
+  ],
+  [
+   "Chat",
+   "LC",
+   "#A04D1C",
+   "Lumen Co.",
+   "sent a message in",
+   "Lumen rebrand",
+   "(3)",
+   "5 min ago"
+  ],
+  [
+   "Task",
+   "PA",
+   "#433CC5",
+   "Paolo",
+   "moved",
+   "Add Mia to the workspace",
+   "to Complete",
+   "8 min ago"
+  ],
+  [
+   "Meeting",
+   "AI",
+   "#6A33B0",
+   "Aisha",
+   "started a meeting in",
+   "Lumen rebrand",
+   "",
+   "12 min ago"
+  ],
+  [
+   "Files",
+   "AI",
+   "#6A33B0",
+   "Aisha",
+   "uploaded",
+   "Lumen_deck_v3.pptx",
+   "",
+   "15 min ago"
+  ]
+ ],
+ "tabs": [
+  [
+   "All",
+   5
+  ],
+  [
+   "Files",
+   2
+  ],
+  [
+   "Task",
+   1
+  ],
+  [
+   "Meeting",
+   1
+  ],
+  [
+   "Chat",
+   1
+  ]
+ ],
+ "copy": {
+  "en": {
+   "head1": "Every question",
+   "head2": "ends with you.",
+   "date": "Thursday, December 4",
+   "clock": "9:47",
+   "now": "now",
+   "ans1": "Files, chat, tasks and meetings",
+   "ans2": "in one workspace.",
+   "ans3": "Your team finds it",
+   "ans4": "without asking you.",
+   "ptitle": "Notifications",
+   "mark": "Mark all as read",
+   "today": "TODAY",
+   "offer": "US$1 first month, then US$29/mo for the team",
+   "end1": "Be the owner,",
+   "end2": "not the help desk.",
+   "cta": "Start for $1"
+  }
+ },
+ "sources": {
+  "ans1+ans2": "Brand Core claims table, approved wording",
+  "offer": "Plan v6 offer; member count omitted on purpose",
+  "panel": "rebuilt from the Drumee notification panel (screen recording, UI reference only, no private data)",
+  "icons": "lucide-static (ISC)",
+  "music": "ElevenLabs: 'After the Tension' 0-3.4 s + 'Calm After The Rush' (user-generated), edited by music_edit.py"
+ },
+ "icons": {
+  "bell": [
+   "M10.268 21a2 2 0 0 0 3.464 0",
+   "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+  ],
+  "filter": [
+   "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
+  ],
+  "check-check": [
+   "M18 6 7 17l-5-5",
+   "m22 10-7.5 7.5L13 16"
+  ],
+  "x": [
+   "M18 6 6 18",
+   "m6 6 12 12"
+  ],
+  "calendar": [
+   "M8 2v3",
+   "M16 2v3",
+   "M3 9h18",
+   "M5.0 3.0h14.0a2.0 2.0 0 0 1 2.0 2.0v14.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-14.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "credit-card": [
+   "M6 14h2",
+   "M4.0 5.0h16.0a2.0 2.0 0 0 1 2.0 2.0v10.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-10.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "message-circle": [
+   "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"
+  ],
+  "mail": [
+   "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",
+   "M4.0 4.0h16.0a2.0 2.0 0 0 1 2.0 2.0v12.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-12.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "file-spreadsheet": [
+   "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+   "M14 2v5a1 1 0 0 0 1 1h5",
+   "M8 13h2",
+   "M14 13h2",
+   "M8 17h2",
+   "M14 17h2"
+  ],
+  "video": [
+   "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
+   "M4.0 6.0h10.0a2.0 2.0 0 0 1 2.0 2.0v8.0a2.0 2.0 0 0 1 -2.0 2.0h-10.0a2.0 2.0 0 0 1 -2.0 -2.0v-8.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "user-plus": [
+   "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+   "M5.0 7.0a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0"
+  ],
+  "circle-check": [
+   "m16 9-5.5 5.5L8 12",
+   "M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0"
+  ],
+  "paperclip": [
+   "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"
+  ],
+  "lock": [
+   "M7 11V7a5 5 0 0 1 10 0v4",
+   "M5.0 11.0h14.0a2.0 2.0 0 0 1 2.0 2.0v7.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-7.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ]
+ }
+}
