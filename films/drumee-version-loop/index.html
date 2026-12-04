@@ -1,11 +1,11 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<style>html,body{margin:0;overflow:hidden;background:#0C0A22}canvas{display:block}</style>
+<style>html,body{margin:0;overflow:hidden;background:#F7F7FB}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-// Drumee C08 loop "Who has the latest version?" One canvas, one pure draw(t), seamless loop (draw(0) === draw(DUR)).
-// An endless feed of the same brief re-sent through every channel steps up one row per beat (v3, v3_final, v3_final_FINAL...).
-// Under it, static: the hook, the landing page's answer "Talk about the file next to the file.", the CTA and the Drumee wordmark.
+// Drumee C08 loop "Which one is final?" One canvas, one pure draw(t), seamless loop (draw(0) === draw(DUR)).
+// Light Drumee paper. A white file card where copies of the same Word / Excel / PowerPoint files tick past one per beat; each copy
+// that lands in focus gets a "final?" tag. Everything else is static and shares ONE left edge: hook, answer, then logo + CTA on one line.
 const { clamp, lerp, inv, E, spring, loopT, subframeTimes } = window.Motion;
 const Q = new URLSearchParams(location.search);
 const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
@@ -16,8 +16,9 @@ const g = cv.getContext('2d');
 const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 const u = W / 1080;
 window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
-const X0 = W * .08, X1 = window.SAFEBOX.x1, CX = (X0 + X1) / 2;
-const LIST = { cy: H * .28, top: H * .14, bot: H * .43, pitch: 116 * u, h: 90 * u, x0: 214 * u, x1: X1 - 6 * u };
+const X0 = 96 * u, X1 = 936 * u;                                      // the one left edge, and the right edge of the card / CTA
+const CARD = { y0: 506 * u, y1: 946 * u, r: 36 * u };
+const LIST = { cy: (CARD.y0 + CARD.y1) / 2, pitch: 96 * u, h: 76 * u, x0: X0 + 22 * u, x1: X1 - 22 * u };
 const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
 
 const IM = {}; window.MISSING = [];
@@ -31,70 +32,79 @@ function tw(s, px, wt, fam = SANS, ls = -.02) { g.font = `${wt} ${px}px ${fam}`;
 // ---------------------------------------------------------------- the treadmill: one step per beat, summed springs, periodic
 // off(t) = sum of one spring per beat; four steps from the previous lap are already settled at t = 0, so off(DUR) = off(0) + STEPS.
 const off = t => { let s = -4; for (let k = -4; k < STEPS; k++) s += spring(t - k * BEAT, 150, 20); return s; };
-function drawList(t) {
+function badge(type, x, y, s, on) {
+  rrect(x, y - s / 2, s, s, 14 * u); g.fillStyle = on ? P.white : P[type]; g.fill();
+  text(type, x + s / 2, y + 1, 22 * u, 700, on ? P.indigo : P.white, 'center', MONO, 0);
+}
+function drawCard(t) {
+  const { y0, y1, r } = CARD, w = X1 - X0;
+  g.save(); g.shadowColor = 'rgba(67,60,197,.16)'; g.shadowBlur = 60 * u; g.shadowOffsetY = 24 * u;
+  g.fillStyle = P.white; rrect(X0, y0, w, y1 - y0, r); g.fill(); g.restore();
+  g.save(); rrect(X0, y0, w, y1 - y0, r); g.clip();
   const o = off(t), first = Math.floor(o) - 4;
-  g.save(); g.beginPath(); g.rect(0, LIST.top - 60 * u, W, LIST.bot - LIST.top + 120 * u); g.clip();
   for (let i = first; i <= first + 9; i++) {
     const d = i - o, y = LIST.cy + d * LIST.pitch, ad = Math.abs(d);
-    if (y < LIST.top - LIST.h || y > LIST.bot + LIST.h) continue;
-    const [mon, role, via] = ROWS[((i % ROWS.length) + ROWS.length) % ROWS.length];
-    const a = clamp(1 - Math.pow(ad / 2.55, 2.2)), focus = clamp(1 - ad);          // rows dim toward the edges of the window
+    if (y < y0 - LIST.h || y > y1 + LIST.h) continue;
+    const [type, name, time] = ROWS[((i % ROWS.length) + ROWS.length) % ROWS.length];
+    const a = clamp(1 - Math.pow(ad / 2.6, 2.4)), f = clamp(1 - ad * 1.4);       // fade toward the card edges; f = in focus
     if (a <= 0) continue;
-    const w = LIST.x1 - LIST.x0, h = LIST.h, sc = lerp(.94, 1, clamp(1 - ad / 2.5));
+    const x0 = LIST.x0, rw = LIST.x1 - LIST.x0, h = LIST.h;
     g.save(); g.globalAlpha = a;
-    text(mon, LIST.x0 - 24 * u, y + 1, 28 * u, 500, focus > .5 ? P.lilac2 : P.grey, 'right', MONO, 0);
-    g.translate(LIST.x0 + w / 2, y); g.scale(sc, sc);
-    g.save(); g.shadowColor = `rgba(89,80,255,${.25 + .35 * focus})`; g.shadowBlur = (20 + 40 * focus) * u; g.shadowOffsetY = 10 * u;
-    const gr = g.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, P.rowTop); gr.addColorStop(1, P.rowBot);
-    g.fillStyle = gr; rrect(-w / 2, -h / 2, w, h, 18 * u); g.fill(); g.restore();
-    const sh = g.createLinearGradient(0, -h / 2, 0, 0); sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = sh; rrect(-w / 2, -h / 2, w, h, 18 * u); g.fill();
-    g.fillStyle = `rgba(11,10,33,${.35 * (1 - focus)})`; rrect(-w / 2, -h / 2, w, h, 18 * u); g.fill();   // rows off focus sit back
-    // file icon + file name
-    g.save(); g.translate(-w / 2 + 26 * u, -17 * u); g.scale(34 * u / 24, 34 * u / 24); g.strokeStyle = P.white; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
-    for (const p of ICON.file) g.stroke(p); g.restore();
-    text(role, -w / 2 + 76 * u, 2 * u, 30 * u, 500, P.white, 'left', SANS, -.01);
-    // the channel it came through: a dark chip with a coloured dot, pops as the row reaches the focus line
-    const pop = 1 + .14 * clamp(1 - Math.abs(d) * 3), cpx = 24 * u, cw = tw(via, cpx, 600) + cpx * 2.1;
-    g.save(); g.translate(w / 2 - 20 * u - cw / 2, 0); g.scale(pop, pop);
-    g.fillStyle = 'rgba(11,10,33,.45)'; rrect(-cw / 2, -cpx * .95, cw, cpx * 1.9, cpx * .95); g.fill();
-    g.fillStyle = P[via]; g.beginPath(); g.arc(-cw / 2 + cpx * .85, 0, cpx * .25, 0, 7); g.fill();
-    text(via, -cw / 2 + cpx * 1.35, 1, cpx, 600, P.white, 'left', SANS, -.01); g.restore();
+    if (f > 0) {                                                                       // the focus row fills indigo
+      g.save(); g.globalAlpha = a * f; g.shadowColor = 'rgba(89,80,255,.35)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u;
+      const gr = g.createLinearGradient(0, y - h / 2, 0, y + h / 2); gr.addColorStop(0, P.violet); gr.addColorStop(1, P.indigo);
+      g.fillStyle = gr; rrect(x0, y - h / 2, rw, h, 20 * u); g.fill(); g.restore();
+    }
+    const on = f > .5;
+    badge(type, x0 + 14 * u, y, 60 * u, on);
+    text(name, x0 + 92 * u, y + 2 * u, 31 * u, 500, on ? P.white : P.ink, 'left', SANS, -.01);
+    // right side: the time a copy was sent, which turns into the "final?" tag when the row is in focus
+    const tpx = 24 * u, tg = clamp(f * 1.6 - .4), rx = x0 + rw - 18 * u;
+    if (tg < 1) text(time, rx, y + 2 * u, tpx, 500, P.grey, 'right', MONO, 0);
+    if (tg > 0) {
+      const cw = tw(C.tag, 26 * u, 600) + 30 * u, sc = lerp(.6, 1, tg);
+      g.save(); g.translate(rx - cw / 2, y); g.scale(sc, sc); g.globalAlpha = a * tg;
+      g.fillStyle = P.white; rrect(-cw / 2, -21 * u, cw, 42 * u, 21 * u); g.fill();
+      text(C.tag, 0, 1, 26 * u, 600, P.indigo, 'center', SANS, -.01); g.restore();
+    }
+    if (i < first + 9 && !on) { g.fillStyle = P.line; g.fillRect(x0 + 14 * u, y + LIST.pitch / 2, rw - 28 * u, 2 * u); }
     g.restore();
   }
   g.restore();
 }
 
-// ---------------------------------------------------------------- static block (the reference's grammar: never moves)
+// ---------------------------------------------------------------- static block: one left edge (X0) for every line and the logo
 function drawStatic() {
-  const px = 72 * u, y0 = 880 * u;
-  text(C.head1, CX, y0, px, 600, P.white, 'center', SANS, -.04);
-  text(C.head2, CX, y0 + 78 * u, px, 600, P.white, 'center', SANS, -.04);
-  text(C.accent, CX, y0 + 150 * u, 44 * u, 500, P.lilac, 'center', SANS, -.02);
-  const cpx = 42 * u, cw = tw(C.cta, cpx, 600), ay = 1110 * u, ax = CX - 26 * u;
-  text(C.cta, ax, ay, cpx, 600, P.white, 'center', SANS, -.02);
-  const nx = ax + cw / 2 + 18 * u;
-  g.strokeStyle = P.white; g.lineWidth = 4.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(nx, ay); g.lineTo(nx + 30 * u, ay); g.moveTo(nx + 17 * u, ay - 13 * u); g.lineTo(nx + 30 * u, ay); g.lineTo(nx + 17 * u, ay + 13 * u); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(ax - cw / 2, ay + 32 * u, cw + 48 * u, 3 * u);   // text-link underline
-  const im = IM.wordmarkWhite; if (im) { const lh = 58 * u, lw = lh * im.naturalWidth / im.naturalHeight; g.drawImage(im, CX - lw / 2, 1194 * u - lh / 2, lw, lh); }
+  text(C.head1, X0 - 4 * u, 316 * u, 104 * u, 700, P.ink, 'left', SANS, -.045);
+  text(C.head2, X0 - 4 * u, 416 * u, 104 * u, 700, P.indigo, 'left', SANS, -.045);
+  text(C.ans1, X0, 1016 * u, 41 * u, 500, P.ink2, 'left', SANS, -.02);
+  text(C.ans2, X0, 1068 * u, 41 * u, 500, P.ink2, 'left', SANS, -.02);
+  // logo + CTA share one line: wordmark left on X0, CTA pill right on X1, both centred on the same y
+  const ly = 1176 * u, im = IM.wordmark;
+  if (im) { const lh = 52 * u, lw = lh * im.naturalWidth / im.naturalHeight; g.drawImage(im, X0, ly - lh / 2, lw, lh); }
+  const cpx = 34 * u, cw = tw(C.cta, cpx, 600) + 118 * u, ch = 84 * u, cx = X1 - cw;
+  g.save(); g.shadowColor = 'rgba(67,60,197,.3)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 8 * u;
+  g.fillStyle = P.indigo; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.restore();
+  text(C.cta, cx + 34 * u, ly + 1, cpx, 600, P.white, 'left', SANS, -.02);
+  const nx = X1 - 34 * u - 26 * u;
+  g.strokeStyle = P.white; g.lineWidth = 4 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 26 * u, ly); g.moveTo(nx + 15 * u, ly - 11 * u); g.lineTo(nx + 26 * u, ly); g.lineTo(nx + 15 * u, ly + 11 * u); g.stroke();
 }
 
-// ---------------------------------------------------------------- ground: Drumee's static-ad background (sampled)
-function glow(x, y, r, col, a) { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(.45, col + '88'); rg.addColorStop(1, col + '00'); g.save(); g.globalAlpha = a; g.fillStyle = rg; g.fillRect(0, 0, W, H); g.restore(); }
+// ---------------------------------------------------------------- ground: drumee.com's light paper + lavender, a soft dot grid
 function drawGround() {
-  g.fillStyle = P.ground; g.fillRect(0, 0, W, H);
-  glow(W, 0, 620 * u, P.glow, .9); glow(0, H, 480 * u, P.glow2, .55);
-  g.strokeStyle = 'rgba(255,255,255,.03)'; g.lineWidth = 1.5 * u; g.beginPath();
-  for (let x = 120 * u; x < W; x += 120 * u) { g.moveTo(x, 0); g.lineTo(x, H); }
-  for (let y = 120 * u; y < H; y += 120 * u) { g.moveTo(0, y); g.lineTo(W, y); }
-  g.stroke();
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, P.paper); gr.addColorStop(.55, '#EFEEFE'); gr.addColorStop(1, P.paper2);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const rg = g.createRadialGradient(W * .92, H * .3, 0, W * .92, H * .3, 700 * u); rg.addColorStop(0, 'rgba(177,173,255,.45)'); rg.addColorStop(1, 'rgba(177,173,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(67,60,197,.10)';
+  for (let x = 48 * u; x < W; x += 48 * u) for (let y = 48 * u; y < H; y += 48 * u) { g.beginPath(); g.arc(x, y, 2 * u, 0, 7); g.fill(); }
 }
 
 function draw(T) {
   const t = loopT(T, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  drawGround(); drawList(t); drawStatic();
+  drawGround(); drawCard(t); drawStatic();
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');

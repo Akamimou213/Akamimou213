@@ -1,7 +1,10 @@
 # Decisions
-- Not the per-seat concept (user, 4 Dec: "we already did this"). C08 targets the second pain in the plan: scattered files and feedback.
-- Loop grammar (rows ticking past a fixed headline) is borrowed from the reference; its stat, wording, product, UI and colours are not.
-- Filenames, times and channel names are ours and generic: no tool or competitor names (email / chat / drive / DM).
-- Brand ground, Geist type, white wordmark: same as C03, matched to Drumee's static ad.
-- Music: two bars of the user's ElevenLabs "Warm Reset" looped, seam bridged with a 25 ms L-cut; soft beat blips on each row step.
-- Safe zones: all copy in the top 14–65 % band, clear of the right rail.
+- Rule from the user (4 Dec): every concept gets its own look and its own music. C08 = light paper look + original score.
+- "Who has the latest version? / Talk about the file next to the file." rejected as generic. Replaced by the plan's agency pain
+  ("which version is final?") and the plan's approved C08 answer, which names what Drumee does (co-editing in the browser).
+- Word, Excel and PowerPoint are named because they are the file formats users work in and the approved claim names them; no
+  competitor logos, colours or UI. File badges use Drumee indigo shades, not Office colours.
+- Logo and all text share one left edge (x = 96); the CTA pill sits on the logo's line, right-aligned to the card edge.
+- Rows (file names, times) are ours and generic: no people, clients or data.
+- Loop grammar (rows ticking past fixed copy) from the user's reference; nothing else from it.
+- Safe zones: everything between 14 % and 65 % of the height, inside the right-rail margin (text check clean).

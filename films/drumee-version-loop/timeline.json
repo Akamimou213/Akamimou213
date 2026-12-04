@@ -1,8 +1,8 @@
 {
-  "_doc": "Drumee C08 loop 'Who has the latest version?' 9:16, seamless 8.889 s loop (4 bars at 108 BPM). Grammar adapted from a scrolling-calendar loop reference (endless list of the pain + static line that answers it). Copy: plan hook + landing-page line; file names, times and channels are ours (generic, no brands).",
-  "name": "C08-versionloop-916",
-  "bpm": 108,
-  "duration": 8.889,
+  "_doc": "Drumee C08 'Which one is final?' 9:16 seamless loop (light paper look). Times on a 120 BPM grid (beat 0.5 s), 16 steps per loop. Copy sources in 'sources'.",
+  "name": "C08-whichfinal-916",
+  "bpm": 120,
+  "duration": 8.0,
   "fps": 30,
   "loop": true,
   "langs": [
@@ -26,84 +26,85 @@
     }
   ],
   "images": {
-    "wordmarkWhite": "assets/brand/wordmark-white.svg"
+    "wordmark": "assets/brand/wordmark.svg"
   },
   "palette": {
-    "ground": "#0C0A22",
-    "glow": "#403CB7",
-    "glow2": "#302E93",
-    "rowTop": "#6A61FF",
-    "rowBot": "#433CC5",
+    "paper": "#F7F7FB",
+    "paper2": "#E4E3FF",
+    "ink": "#0B0A21",
+    "ink2": "#3A3754",
+    "grey": "#6E6B86",
+    "line": "#E9E8F4",
+    "indigo": "#433CC5",
     "violet": "#5950FF",
-    "lilac": "#9993FF",
+    "lilac": "#847EFF",
     "lilac2": "#B1ADFF",
-    "lavender": "#E4E3FF",
     "white": "#FFFFFF",
-    "grey": "#8E8BA8",
-    "email": "#FFB86B",
-    "chat": "#7FE0C2",
-    "drive": "#8FB7FF",
-    "DM": "#FF8FC7"
+    "DOC": "#4C44E0",
+    "XLS": "#433CC5",
+    "PPT": "#282538"
   },
   "rows": [
     [
-      "9:02",
-      "Brand_brief_v3.pdf",
-      "email"
+      "DOC",
+      "Proposal_v2.docx",
+      "9:02"
     ],
     [
-      "9:47",
-      "Brand_brief_v3_final.pdf",
-      "chat"
+      "XLS",
+      "Budget_FINAL.xlsx",
+      "9:47"
     ],
     [
-      "10:31",
-      "Brand_brief_v3_final_FINAL.pdf",
-      "drive"
+      "PPT",
+      "Pitch_v4_client.pptx",
+      "10:31"
     ],
     [
-      "11:15",
-      "Brand_brief_v4_client-edits.pdf",
-      "email"
+      "DOC",
+      "Proposal_v2_final.docx",
+      "11:15"
     ],
     [
-      "12:40",
-      "Brand_brief_v4_USE-THIS.pdf",
-      "DM"
+      "XLS",
+      "Budget_FINAL(1).xlsx",
+      "12:40"
     ],
     [
-      "1:58",
-      "Brand_brief_v4_final_v2.pdf",
-      "chat"
+      "PPT",
+      "Pitch_v4_USE-THIS.pptx",
+      "1:58"
     ],
     [
-      "3:12",
-      "Brand_brief_v5_FINAL-final.pdf",
-      "email"
+      "DOC",
+      "Proposal_v3_FINAL-final.docx",
+      "3:12"
     ],
     [
-      "4:36",
-      "Brand_brief_v5_real-final.pdf",
-      "drive"
+      "XLS",
+      "Budget_FINAL_v2(3).xlsx",
+      "4:36"
     ]
   ],
   "steps_per_loop": 16,
   "copy": {
     "en": {
-      "head1": "Who has the",
-      "head2": "latest version?",
-      "accent": "Talk about the file next to the file.",
+      "head1": "Which one",
+      "head2": "is final?",
+      "ans1": "Co-edit Word, Excel and PowerPoint",
+      "ans2": "files in the browser.",
+      "tag": "final?",
       "cta": "Start for $1"
     }
   },
   "sources": {
-    "head1+head2": "December plan v6, approved hook C08 'Who has the latest version?' (ICP table: agencies ask \"which version is final?\")",
-    "accent": "Landing page: 'Talk about the file next to the file. No copying links between apps, no hunting for the latest version.'",
+    "head1+head2": "December plan v6, agency pain column: \"which version is final?\" (tightened to a 3-word hook)",
+    "ans1+ans2": "December plan v6, approved C08 answer: 'Co-edit Word, Excel and PowerPoint files in the browser.' (verbatim)",
     "cta": "Landing page button 'Start for $1'",
-    "rows": "ours: one generic file name re-sent through generic channels (email, chat, drive, DM); no product names, no people",
-    "ground": "Drumee static ad (sampled)",
-    "logo": "wordmark-white.svg, as on Drumee's static ad",
-    "grammar": "reference loop: endless scrolling list + static headline + text CTA + logo; its stat, wording, product and colours are not used"
+    "tag": "ours",
+    "rows": "ours: generic file names, times and types; no people, brands or data",
+    "wordmark": "official Drumee wordmark SVG (indigo mark, dark letters) from drumee.com",
+    "music": "original, music.py (no stock, no sample)"
   },
   "icons": {
     "file": [
