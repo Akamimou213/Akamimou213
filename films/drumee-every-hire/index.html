@@ -77,7 +77,7 @@ function tileFace(T, x, y, s, a = 1) {
   const k = s / TS;
   if (T.icon === 'mark') { const im = IM.markWhite; if (im) { const w = 196 * k * u, h = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, x - w / 2, y - 44 * k * u - h / 2, w, h); } }
   else icon(T.icon, x, y - 48 * k * u, 168 * k * u, P.white, 1.9);
-  const lx = x - s / 2 + 40 * k * u, ly = y + s / 2 - 112 * k * u;
+  const lx = x - s / 2 + 40 * k * u, ly = y + s / 2 - 124 * k * u;
   text(T.label, lx, ly, 46 * k * u, 600, P.white, 'left', SANS, -.03);
   const jp = 28 * k * u, jw = tw(T.job, jp, 500, MONO, .01) + jp * 1.2;
   g.fillStyle = 'rgba(11,10,33,.3)'; rrect(lx, ly + 34 * k * u, jw, jp * 1.8, jp * .9); g.fill();
