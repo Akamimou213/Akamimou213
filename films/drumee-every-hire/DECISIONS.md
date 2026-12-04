@@ -7,3 +7,4 @@
 - Tool sounds: a register "chk" on each hire (the bill), a warm rising pluck on each join inside Drumee (the bill doesn't move).
 - The ad dates out: pull it after 31 Dec 2026.
 - Brand pass from Drumee's own static ad: white wordmark top left from frame 0 (replaces the generic 'Workspace for client work' line), outlined offer pill top right, its background (ink + indigo corner glow + grid), and its '$1' offer block on the end card instead of a second, centred logo.
+- The seats → price change is staged in three readable steps (hold, strike-through, flip at 6.75 s with a chime) instead of one cut at the merge; the screen opens 0.55 s later (7.2 s) so '1 price' reads on its own first.

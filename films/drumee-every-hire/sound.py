@@ -114,6 +114,8 @@ for i, b in enumerate(EV['bills']):
     put(sfx, b + .02, chk(), .55, .25)
 put(sfx, M - .22, whoosh(.3), .5)
 put(sfx, EV['proof'] - .3, whoosh(.45), .55, -.2)
+# the badge flips from seats to '1 price': a soft two-note glass chime (D major), after the strike-through
+if 'badge' in EV: put(sfx, EV['badge'], glass(86), .22, .3); put(sfx, EV['badge'] + .09, glass(93), .18, .3)
 # each person who joins inside Drumee gets a warm, rising pluck (no register 'chk': the bill doesn't move)
 for i, j in enumerate(EV.get('joins', [])): put(sfx, j - .01, pluck([74, 78, 81, 86][i % 4], .6, .6), .3, -.3 + .2 * i)
 put(sfx, EV['cta'] - .25, whoosh(.35), .4, .2)

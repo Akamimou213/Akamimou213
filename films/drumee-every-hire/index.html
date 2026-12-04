@@ -174,14 +174,22 @@ function members(t, s, a) {
 // ---------------------------------------------------------------- badge: seats climb on the hires, then "1 price" that never moves
 function curTile(t) { let T = HIRES[0]; for (const x of HIRES) if (t >= x.t) T = x; return t >= B.merge ? DRUMEE : T; }
 function drawBadge(t) {
+  // the seat count holds through the fold, gets struck through, THEN flips to "1 price": three readable steps, not one cut
   const gone = inv(B.cta - .08, B.cta + .06, t); if (gone >= 1) return;
-  let n = 0; for (const b of TL.events.bills) if (t >= b) n++;
-  const after = t >= B.merge, lab = after ? C.price : `${n} ${n === 1 ? C.seat : C.seats}`;
-  const last = after ? B.merge : HIRES[Math.max(0, n - 1)].t, pk = 1 + .18 * pulse(t - last, 300, 20, .1);
+  let n = 0; for (const x of TL.events.bills) if (t >= x) n++;
+  const after = t >= B.merge, priced = t >= B.badge, lab = priced ? C.price : `${n} ${n === 1 ? C.seat : C.seats}`;
+  const last = priced ? B.badge : after ? B.merge : HIRES[Math.max(0, n - 1)].t, pk = 1 + .18 * pulse(t - last, 300, 20, .1);
+  const out = priced ? 1 : 1 - .25 * E.inOutCubic(inv(B.badge - .14, B.badge, t));            // old label shrinks a touch before the flip
   const s = after ? shp(t) : { w: TS, h: TS }, X = after ? heroXform(t) : { y: CY, k: 1 };
-  const bx = CX + Math.min(s.w / 2 + 30 * u, 400 * u), by = X.y - s.h / 2 + 4 * u;
-  const T = curTile(t), fold = t >= B.merge - .05 && t < B.merge + .2 ? 1 - .3 * pulse(t - B.merge + .05, 300, 24, .15) : 1;
-  chip(lab, bx, by, 38 * u, after ? P.violet : T.bot, P.ink, 'right', pk * fold, 1 - gone);
+  const bx = CX + Math.min(s.w / 2 + 30 * u, 400 * u), by = X.y - s.h / 2 + 4 * u, px = 38 * u;
+  const T = curTile(t), k = pk * out;
+  chip(lab, bx, by, px, priced ? P.violet : T.bot, P.ink, 'right', k, 1 - gone);
+  const st = after && !priced ? E.outCubic(inv(B.strike[0], B.strike[1], t)) : 0;
+  if (st > 0) {                                                                                  // the strike-through
+    const w = tw(lab, px, 600) + px * 2.1, cx = bx - w / 2, x0 = cx + (-w / 2 + px * 1.5) * k, x1 = x0 + tw(lab, px, 600) * k;
+    g.save(); g.strokeStyle = P.indigo; g.lineWidth = 4.5 * u; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x0 - 4 * u, by + 1); g.lineTo(lerp(x0 - 4 * u, x1 + 4 * u, st), by + 1); g.stroke(); g.restore();
+  }
 }
 
 // ---------------------------------------------------------------- headline block: brand line + headline (swaps once, at the turn) + line 2
