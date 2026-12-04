@@ -12,4 +12,4 @@ Pay per plan, not per seat.
 
 4
 00:00:11,660 --> 00:00:15,500
-First month US$1, then US$29/mo. Start for $1.
+$1 first month for your team. $29/month after, cancel anytime. Start for $1.

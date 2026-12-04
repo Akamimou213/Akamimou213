@@ -21,9 +21,9 @@ const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 // ---------------------------------------------------------------- layout (9:16; Meta Reels safe zone: top 14 %, bottom 35 %, right rail)
 const u = W / 1080;
 window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
-const X0 = W * .08, CX = (window.SAFEBOX.x0 + window.SAFEBOX.x1) / 2, CY = H * .535;
+const X0 = W * .08, CX = (window.SAFEBOX.x0 + window.SAFEBOX.x1) / 2, CY = H * .54;
 const TS = 500 * u, TR = 112 * u;
-const Y = { eyebrow: H * .158, h1: H * .203, h2: H * .255, line: H * .302 };
+const Y = { logo: H * .157, h1: H * .218, h2: H * .266, line: H * .309 };
 
 // ---------------------------------------------------------------- helpers
 const IM = {}; window.MISSING = [];
@@ -108,7 +108,7 @@ const shp = t => { const k = i => track(t, SHP.map(s => [s[0], s[i]]), 210, 23);
 const heroGone = t => E.inOutCubic(inv(B.end - .1, B.end + .12, t));   // the check shrinks away before the logo lands
 function heroXform(t) {
   const pop = lerp(.86, 1, spring(t - B.merge, 260, 17)), press = 1 - .06 * pulse(t - B.click + .02, 320, 26, .1);
-  return { k: pop * press * (1 - heroGone(t)), y: lerp(CY, H * .44, heroGone(t)) };
+  return { k: pop * press * (1 - heroGone(t)), y: lerp(CY, H * .47, heroGone(t)) };
 }
 function drawHero(t) {
   if (t < B.merge || heroGone(t) >= 1) return;
@@ -191,14 +191,17 @@ function lineIn(t, t0, t1, first) {
   return { a: Math.min(ai, ao), dx: 70 * u * (1 - lerp(.6, 1, e)) + xo };
 }
 function drawHead(t) {
-  const im = IM.markWhite, mh = 34 * u;                              // the Drumee mark leads the brand line from frame 0
-  if (im) { const mw = mh * im.naturalWidth / im.naturalHeight; g.drawImage(im, X0, Y.eyebrow - mh / 2, mw, mh); }
-  text(C.eyebrow, X0 + 58 * u, Y.eyebrow + 1, 30 * u, 500, P.lilac2, 'left', MONO, .06);
+  // the brand's own static-ad layout: the white Drumee wordmark top left, an outlined offer pill top right, from frame 0
+  const im = IM.wordmarkWhite, lh = 60 * u;
+  if (im) { const lw = lh * im.naturalWidth / im.naturalHeight; g.drawImage(im, X0, Y.logo - lh / 2, lw, lh); }
+  const ppx = 30 * u, pw = tw(C.pill, ppx, 600) + ppx * 1.8, ph = ppx * 2.3, px1 = window.SAFEBOX.x1;
+  g.save(); g.strokeStyle = 'rgba(228,227,255,.55)'; g.lineWidth = 3 * u; rrect(px1 - pw, Y.logo - ph / 2, pw, ph, ph / 2); g.stroke(); g.restore();
+  text(C.pill, px1 - pw / 2, Y.logo + 1, ppx, 600, P.white, 'center', SANS, -.01);
   for (const hd of TL.heads) {
     if (t < hd.t0 - .01 || t >= hd.t1) continue;
     [hd.a, hd.b].forEach((k, i) => {
       const L = lineIn(t, hd.t0 + i * .06, hd.t1 - (1 - i) * .04, hd.t0 <= 0); if (L.a <= 0) return;
-      g.save(); g.globalAlpha = L.a; text(C[k], X0 - 4 * u + L.dx * 1.4, i ? Y.h2 : Y.h1, 104 * u, 600, P.white, 'left', SANS, -.045); g.restore();
+      g.save(); g.globalAlpha = L.a; text(C[k], X0 - 4 * u + L.dx * 1.4, i ? Y.h2 : Y.h1, 98 * u, 600, P.white, 'left', SANS, -.045); g.restore();
     });
   }
   for (const Ln of TL.lines) {
@@ -214,22 +217,20 @@ function drawHead(t) {
 // ---------------------------------------------------------------- end card
 function drawEnd(t) {
   const t0 = B.end + .02; if (t < t0) return;
-  const wy = H * .44, ww = 470 * u, im = IM.wordmarkWhite;
-  if (im) {
-    const wh = ww * im.naturalHeight / im.naturalWidth, mk = spring(t - t0, 260, 18), wipe = E.outCubic(inv(t0 + .2, t0 + .7, t)), markW = ww * (61 / 202);
-    const mx = CX - ww / 2 + markW / 2;
-    g.save(); g.beginPath(); g.rect(CX - ww / 2 - 10, wy - wh, markW + 20 + (ww - markW) * wipe, wh * 2); g.clip();
-    g.translate(mx, wy); g.scale(lerp(.5, 1, mk), lerp(.5, 1, mk)); g.translate(-mx, -wy);
-    g.globalAlpha = clamp(mk * 2); g.drawImage(im, CX - ww / 2, wy - wh / 2, ww, wh); g.restore();
-  }
   const rise = s0 => { const e = E.outExpo(inv(s0, s0 + .55, t)); return { a: inv(s0, s0 + .15, t), dy: 40 * u * (1 - e) }; };
-  let r = rise(t0 + .5);
-  if (r.a > 0) { g.save(); g.globalAlpha = r.a; text(C.offer, CX, H * .515 + r.dy, 52 * u, 600, P.white, 'center', SANS, -.03); g.restore(); }
-  r = rise(t0 + .65);
-  if (r.a > 0) { g.save(); g.globalAlpha = r.a; chip(C.chip, CX, H * .565 + r.dy, 34 * u, P.violet, P.indigo, 'center'); g.restore(); }
-  r = rise(t0 + .85);
+  // "$1" lands first (the check became it), then its two lines, as in the brand's static ad
+  const bpx = 200 * u, bw = tw(C.big, bpx, 600, SANS, -.05), spx = 40 * u, sw = Math.max(tw(C.offer1, spx, 500), tw(C.offer2, spx, 500));
+  const gap = 28 * u, x0 = CX - (bw + gap + sw) / 2, y = H * .47;
+  const mk = spring(t - t0, 260, 18);
+  g.save(); g.globalAlpha = clamp(mk * 2); g.translate(x0 + bw / 2, y); g.scale(lerp(.6, 1, mk), lerp(.6, 1, mk));
+  text(C.big, -bw / 2, 8 * u, bpx, 600, P.white, 'left', SANS, -.05); g.restore();
+  [C.offer1, C.offer2].forEach((s, i) => {
+    const r = rise(t0 + .25 + i * .08); if (r.a <= 0) return;
+    g.save(); g.globalAlpha = r.a; text(s, x0 + bw + gap + r.dy, y + (i ? 34 : -30) * u, spx, 500, i ? P.lilac2 : P.lavender, 'left', SANS, -.02); g.restore();
+  });
+  const r = rise(t0 + .6);
   if (r.a > 0) {
-    const px = 46 * u, w = tw(C.cta, px, 600) + 150 * u, h = 116 * u, y = H * .628 + r.dy;
+    const px = 46 * u, w = tw(C.cta, px, 600) + 150 * u, h = 116 * u, y = H * .6 + r.dy;
     g.save(); g.globalAlpha = r.a;
     g.save(); g.shadowColor = 'rgba(132,126,255,.5)'; g.shadowBlur = 60 * u; g.shadowOffsetY = 16 * u; g.fillStyle = P.violet; rrect(CX - w / 2, y - h / 2, w, h, h / 2); g.fill(); g.restore();
     text(C.cta, CX - 22 * u, y + 2 * u, px, 600, P.white, 'center', SANS, -.02);
@@ -259,11 +260,23 @@ function drawCursor(t) {
   g.restore();
 }
 
+// ---------------------------------------------------------------- ground: sampled from Drumee's static ad (#0C0A22 + #403CB7 corner glow + grid)
+function glow(x, y, r, col, a) { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(.45, col + '88'); rg.addColorStop(1, col + '00'); g.save(); g.globalAlpha = a; g.fillStyle = rg; g.fillRect(0, 0, W, H); g.restore(); }
+function drawGround() {
+  g.fillStyle = P.ground; g.fillRect(0, 0, W, H);
+  glow(W, 0, 620 * u, P.glow, .9);
+  glow(0, H, 480 * u, P.glow2, .55);
+  g.strokeStyle = 'rgba(255,255,255,.03)'; g.lineWidth = 1.5 * u; g.beginPath();
+  for (let x = 120 * u; x < W; x += 120 * u) { g.moveTo(x, 0); g.lineTo(x, H); }
+  for (let y = 120 * u; y < H; y += 120 * u) { g.moveTo(0, y); g.lineTo(W, y); }
+  g.stroke();
+}
+
 // ---------------------------------------------------------------- draw(t)
 function draw(T) {
   const t = clamp(T, 0, DUR - 1e-4);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  g.fillStyle = P.ink; g.fillRect(0, 0, W, H);
+  drawGround();
   const Tc = curTile(t), pool = 1 - inv(B.card, B.card + .4, t);
   if (pool > 0) { const rg = g.createRadialGradient(CX, CY + 60 * u, 0, CX, CY + 60 * u, 620 * u); rg.addColorStop(0, Tc.bot + '30'); rg.addColorStop(1, Tc.bot + '00'); g.globalAlpha = pool; g.fillStyle = rg; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   drawHead(t);

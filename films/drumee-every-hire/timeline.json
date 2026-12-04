@@ -40,7 +40,10 @@
     "lavender": "#E4E3FF",
     "paper": "#F7F7F9",
     "white": "#FFFFFF",
-    "grey": "#9A98B0"
+    "grey": "#9A98B0",
+    "ground": "#0C0A22",
+    "glow": "#403CB7",
+    "glow2": "#302E93"
   },
   "tiles": [
     {
@@ -222,7 +225,6 @@
   "hardCuts": [],
   "copy": {
     "en": {
-      "eyebrow": "DRUMEE · WORKSPACE FOR CLIENT WORK",
       "headA1": "Every hire,",
       "headA2": "another bill.",
       "headB1": "One team,",
@@ -230,13 +232,15 @@
       "pain": "Each one charges per person.",
       "proof": "Add a teammate or a freelancer without adding to the bill.",
       "plan": "Pay per plan, not per seat.",
-      "offer": "First month US$1, then US$29/mo.",
       "seat": "seat",
       "seats": "seats",
       "price": "1 price",
       "people": "people",
       "cta": "Start for $1",
-      "chip": "December price · ends 31 Dec"
+      "pill": "$1 first month · ends 31 Dec",
+      "big": "$1",
+      "offer1": "first month for your team",
+      "offer2": "$29/month after · cancel anytime"
     }
   },
   "sources": {
@@ -245,15 +249,16 @@
     "pain": "December plan v6 p2 pain line: 'Each one charges per person.'",
     "proof": "Landing page: 'Add a teammate or a freelancer without adding to the bill.'",
     "plan": "Landing page: 'Pay per plan, not per seat.'",
-    "offer": "Landing page offer: US$1 first month, then US$29; member count left out of the copy. Team plan covers up to 10 people (confirmed by the user 4 Dec 2026); the ad shows at most 9 people in the workspace",
     "cta": "Landing page button 'Start for $1'",
-    "chip": "Landing page 'December price · ends 31 Dec'",
-    "eyebrow": "December plan masthead brand line",
     "roles": "ours: generic agency roles (no real people, names or photos)",
     "seat counter / '+1 seat' / '1 price' / 'n people'": "ours, illustrate the plan's pain line and the landing page's flat price; no per-seat price is claimed",
     "tile colours": "sampled from drumee.com hero video (Developer green approximated)",
     "icons": "lucide-static 1.87.0 (ISC), the style of the Drumee hero tiles",
-    "stage": "drumee.com/assets team_offer_stage (landing page product image)"
+    "stage": "drumee.com/assets team_offer_stage (landing page product image)",
+    "pill": "Drumee static ad ('$1 first month for your team', 'Ends …' pill) + landing page 'ends 31 Dec'",
+    "big+offer1+offer2": "Drumee's own static ad (Look organised to every client): '$1', 'first month for your team', '$29/month after · cancel anytime'",
+    "ground": "sampled from Drumee's static ad: #0C0A22 base, #403CB7 top-right glow, #302E93 bottom-left, 120 px grid at 3 % white",
+    "logo": "wordmark-white.svg: the all-white logo, as used on Drumee's own static ad"
   },
   "heads": [
     {
