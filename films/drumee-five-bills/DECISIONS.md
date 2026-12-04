@@ -10,3 +10,4 @@
 - No voice-over: feeds autoplay muted; every line is on screen.
 - Temporary score is scripted to the story (a clashing pile of plucks that resolves to D major at the merge); swap in the ElevenLabs track when ready.
 - The ad dates out: pull it after 31 Dec 2026.
+- Music: ElevenLabs 'Warm Reset' (same 108 BPM grid, D major like the SFX). Its content ends at ~8 s, so it is re-edited from its own bars, not looped blindly or regenerated; no notes added. Mastered with a −3 dB ceiling: true peak −2.8 dBTP (was −0.2).

@@ -26,8 +26,15 @@ python3 -I $S/scripts/master.py $P/out/audio.wav $P/out/music.wav:1 $P/out/sfx.w
 SEGS=4 CAPTIONS=0 bash $S/scripts/render-all.sh $P C04-fivetools en $P/out/audio.wav V=1080x1920
 bash $S/scripts/qa.sh $P/out/C04-fivetools-en-nocap-V.mp4 $P/timeline.json
 ```
-To use an ElevenLabs track: save it as `out/music.wav` (skip the `sound.py` step) and re-run master + `AUDIO_ONLY=1 render-all.sh`.
-The prompt is in `docs/elevenlabs-music-prompt.md`.
+**Music (current): ElevenLabs "Warm Reset"** (108 BPM, D major), fitted to picture on the bar grid by `edit_music.py` (true rest at
+5.6–6.1 s, its own bars re-used to carry the proof and CTA, its natural ending landing on the last frame). `sound.py` still makes
+`sfx.wav`; its `music.wav` is the earlier temporary score.
+```bash
+python3 -I $P/edit_music.py $P/timeline.json <Warm_Reset.wav> $P/out/music-el.wav
+python3 -I $S/scripts/master.py $P/out/audio-el.wav $P/out/music-el.wav:1 $P/out/sfx.wav:.9 --duration 15.5 --ceiling -3
+AUDIO_ONLY=1 SEGS=4 CAPTIONS=0 bash $S/scripts/render-all.sh $P C04-fivetools en $P/out/audio-el.wav V=1080x1920
+```
+The source wav is not committed (keep it with the campaign assets). Prompt: `docs/elevenlabs-music-prompt.md`.
 
 ## Real vs ours
 - **Verbatim:** headline (plan C04 hook), "Each one charges per person." (plan pain line), every landing-page line, the CTA, the chip, the price.
