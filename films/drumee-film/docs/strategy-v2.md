@@ -54,7 +54,7 @@ understands the "one more tool, one more bill" pattern before second 2.
 ### 4. Call to action (9.5–15 s), as in the reference's CTA → check → logo
 - The tile shrinks into a white pill: **Start for $1** (the landing page button).
 - A cursor clicks it, and the pill becomes a check.
-- The offer line: "First month US$1, then US$29/mo for up to 10 people."
+- The offer line: "First month US$1, then US$29/mo." (no member count, decision of 4 Dec)
 - The Drumee wordmark builds in and holds ≥ 2 s.
 
 ## Look and sound

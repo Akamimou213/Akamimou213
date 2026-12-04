@@ -1,0 +1,12 @@
+# Decisions (one line each)
+- Concept C04 (cost consolidation × agency owner) because it is the plan's pillar pain and maps 1:1 onto the reference's "one tile, many apps" grammar.
+- Swapped-out tools don't leave: they drop into a stack behind. The pile and the `n bills` badge make the pain visible without a single invented price.
+- Static headline for the whole ad (the reference's choice); line 2 carries the story: pain → turn → proof → offer terms.
+- Ink ground (#0B0A21), Drumee hero tile colours and lucide icons (the hero's own icon style), Geist + Geist Mono: on-brand, not the reference's look.
+- One big hit only (the merge at 6.1 s), after 0.55 s of total stillness in picture and sound.
+- Proof is the landing page's own product image, so the ad and the page show the same product.
+- The CTA and end card repeat the landing page exactly ("Start for $1", December price chip) so the click lands on a matching page.
+- No "up to 10 people" (user decision; drumee.com/pricing disagrees). Offer reads "First month US$1, then US$29/mo."
+- No voice-over: feeds autoplay muted; every line is on screen.
+- Temporary score is scripted to the story (a clashing pile of plucks that resolves to D major at the merge); swap in the ElevenLabs track when ready.
+- The ad dates out: pull it after 31 Dec 2026.
