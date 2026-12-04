@@ -9,3 +9,4 @@
   sprites (scenery), so the text check measures the ad copy only.
 - Wordmark on frame 0 (brand in the first 2 s); hook fully set on frame 0 (thumbnail).
 - Member count left out of the offer line (user decision, 4 Dec).
+- Workflow rule (user, 4 Dec): for every new concept, send the music prompt first and wait for the track before rendering the video.

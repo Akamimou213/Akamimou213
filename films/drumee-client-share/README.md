@@ -13,7 +13,7 @@ Meta ad for the Team US$1 campaign. Audience: whoever buys, the owner or team le
 | 19.6–23.4 s | End card | "Share on your terms." (plan masthead) · Start for $1 · First month US$1, then US$29/mo |
 
 Look: cold grey email world, then full Drumee indigo (different from C03 dark and C08 light paper).
-Music: to come from ElevenLabs (docs/elevenlabs-music-prompt.md); `sfx.py` carries every picture event.
+Music: ElevenLabs "Warm Lift" (from docs/elevenlabs-music-prompt.md), used from 0 s: its re-entry hit lands at 6.02 s on the wave, its final chord at 19.24 s as the chat window leaves for the end card; `sfx.py` carries every picture event.
 
 ## Build
 ```bash
