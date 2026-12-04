@@ -8,3 +8,5 @@
 - Rows (file names, times) are ours and generic: no people, clients or data.
 - Loop grammar (rows ticking past fixed copy) from the user's reference; nothing else from it.
 - Safe zones: everything between 14 % and 65 % of the height, inside the right-rail margin (text check clean).
+- Music swapped (user, 4 Dec: 'we already use this music'): marimba/plucks/bells banned for C08; user generated 'Open Loop' in
+  ElevenLabs from our prompts (docs/elevenlabs-music-prompts.md). Loop = 4.0–12.0 s of the track, best seam of the 4-bar windows.

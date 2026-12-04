@@ -10,12 +10,14 @@ The fixed copy gives the real fix: Drumee co-edits the one file in the browser, 
 - Answer: "Co-edit Word, Excel and PowerPoint files in the browser." (plan v6, approved C08 answer, verbatim)
 - Lockup: official Drumee wordmark and "Start for $1 →" pill on one line; every element shares one left edge
 - Look: drumee.com light paper + lavender, indigo accents, dot grid (deliberately unlike C03's dark ground)
-- Music: original, `music.py` (120 BPM, F major marimba loop; a bell motif rises every bar like a question). Not reused from C03.
+- Music: ElevenLabs "Open Loop" (user-generated for C08, 120 BPM), bars 3–6 cut into a seamless 8 s loop by `loop_music.py`.
+  Paper ticks and "final?" pops come from `music.py` (its own score is no longer used: marimba was too close to earlier ads).
 
 ## Build
 ```bash
-python3 -I music.py timeline.json out/music.wav out/sfx.wav
-python3 -I $S/scripts/master.py out/audio.wav out/music.wav:1 out/sfx.wav:.5 --duration 8.0 --ceiling -4 --loop
+python3 -I music.py timeline.json /tmp/score.wav out/sfx.wav          # sfx only
+python3 -I loop_music.py timeline.json <Open_Loop.wav> out/music.wav 4.0
+python3 -I $S/scripts/master.py out/audio.wav out/music.wav:1 out/sfx.wav:.35 --duration 8.0 --ceiling -4 --loop
 SEGS=3 CAPTIONS=0 bash $S/scripts/render-all.sh . C08-whichfinal en out/audio.wav V=1080x1920
 ```
-Output `out/C08-whichfinal-916.mp4`: −14.1 LUFS, −3.9 dBFS peak, BT.709, QA clean, loop seam SSIM 0.993, audio wrap click-free.
+Output `out/C08-whichfinal-916.mp4`: −14.1 LUFS, −1.5 dBFS peak, BT.709, QA clean, loop seam SSIM 0.993, audio wrap click-free.
