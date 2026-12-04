@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:06,100
+Every hire, another bill. Each one charges per person.
+
+2
+00:00:06,100 --> 00:00:10,000
+One team, one price. Add a teammate or a freelancer without adding to the bill.
+
+3
+00:00:10,000 --> 00:00:11,660
+Pay per plan, not per seat.
+
+4
+00:00:11,660 --> 00:00:15,500
+First month US$1, then US$29/mo. Start for $1.

@@ -1,0 +1,289 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:#0B0A21}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// Drumee C03 "Every hire, another bill." One canvas, one pure draw(t). Everything timed in timeline.json (window.TL).
+// Act 1: every hire swaps in as a role tile with "+1 seat"; the last hire drops into a stack behind, the seat badge climbs.
+// Turn: the stack folds into ONE Drumee tile, badge "1 price", headline swaps to "One team, one price."
+// Proof: the tile opens onto the real Drumee screen; the five hires sit in the member strip and four more join, the price badge
+// never moves. CTA: card -> "Start for $1" pill -> click -> check -> logo -> offer.
+// No timers, no Math.random, no state between frames.
+const { clamp, lerp, inv, E, spring, track, mixOklab, subframeTimes } = window.Motion;
+const Q = new URLSearchParams(location.search);
+const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
+const TL = window.TL, LANG = Q.get('lang') || TL.langs[0], C = TL.copy[LANG], P = TL.palette, DUR = TL.duration, B = TL.beats;
+const TILES = TL.tiles, HIRES = TILES.slice(0, 5), DRUMEE = TILES[5];
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
+
+// ---------------------------------------------------------------- layout (9:16; Meta Reels safe zone: top 14 %, bottom 35 %, right rail)
+const u = W / 1080;
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+const X0 = W * .08, CX = (window.SAFEBOX.x0 + window.SAFEBOX.x1) / 2, CY = H * .535;
+const TS = 500 * u, TR = 112 * u;
+const Y = { eyebrow: H * .158, h1: H * .203, h2: H * .255, line: H * .302 };
+
+// ---------------------------------------------------------------- helpers
+const IM = {}; window.MISSING = [];
+const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
+const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
+const hex = c => c[0] === '#' ? c : '#' + c.match(/[\d.]+/g).slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, '0')).join('');
+const mix3 = (a, b, c, x, y) => mixOklab(hex(mixOklab(a, b, x)), c, y);
+function rrect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function setFont(px, wt = 500, fam = SANS) { g.font = `${wt} ${px}px ${fam}`; }
+function text(s, x, y, px, wt, col, align = 'left', fam = SANS, ls = -.02) {
+  setFont(px, wt, fam); g.letterSpacing = `${ls * px}px`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); g.letterSpacing = '0px';
+}
+function tw(s, px, wt, fam = SANS, ls = -.02) { setFont(px, wt, fam); g.letterSpacing = `${ls * px}px`; const w = g.measureText(s).width; g.letterSpacing = '0px'; return w; }
+const pulse = (t, a = 260, d = 24, w = .12) => spring(t, a, d) - spring(t - w, a, d);
+function icon(name, cx, cy, size, col = P.white, lw = 2, prog = 1) {
+  g.save(); g.translate(cx - size / 2, cy - size / 2); g.scale(size / 24, size / 24);
+  g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (prog < 1) g.setLineDash([30 * prog, 60]);
+  for (const p of ICON[name]) g.stroke(p);
+  g.restore();
+}
+function chip(s, x, y, px, dot, col, align = 'left', k = 1, a = 1) {           // hero-style chip: white pill, dot, text
+  if (a <= 0 || k <= 0) return;
+  const w = tw(s, px, 600) + px * 2.1, h = px * 2.05, x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+  g.save(); g.globalAlpha *= a; g.translate(x0 + w / 2, y); g.scale(k, k);
+  g.save(); g.shadowColor = 'rgba(11,10,33,.35)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 8 * u; g.fillStyle = P.white; rrect(-w / 2, -h / 2, w, h, h / 2); g.fill(); g.restore();
+  g.fillStyle = dot; g.beginPath(); g.arc(-w / 2 + px * .95, 0, px * .26, 0, 7); g.fill();
+  text(s, -w / 2 + px * 1.5, 1, px, 600, col, 'left', SANS, -.01);
+  g.restore();
+}
+// wrap a string to lines that fit maxW
+function wrap(s, px, wt, maxW) {
+  const out = [[]]; for (const w of s.split(' ')) { const cur = out[out.length - 1]; if (cur.length && tw([...cur, w].join(' '), px, wt) > maxW) out.push([w]); else cur.push(w); }
+  return out.map(l => l.join(' '));
+}
+
+// ---------------------------------------------------------------- the stack: each hire that came before drops one level back
+const merged = t => spring(t - B.merge, 230, 24);
+function levelOf(j, t) { return HIRES.slice(j + 1).reduce((s, x) => s + spring(t - x.t, 190, 21), 0) * (1 - merged(t)); }
+function tileBody(T, x, y, s, r, dark = 0, glow = 1) {
+  g.save(); g.shadowColor = T.bot + '88'; g.shadowBlur = 90 * u * glow; g.shadowOffsetY = 34 * u;
+  const gr = g.createLinearGradient(0, y - s / 2, 0, y + s / 2); gr.addColorStop(0, T.top); gr.addColorStop(1, T.bot);
+  g.fillStyle = gr; rrect(x - s / 2, y - s / 2, s, s, r); g.fill(); g.restore();
+  const sh = g.createLinearGradient(0, y - s / 2, 0, y); sh.addColorStop(0, 'rgba(255,255,255,.16)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = sh; rrect(x - s / 2, y - s / 2, s, s, r); g.fill();
+  if (dark > 0) { g.fillStyle = `rgba(11,10,33,${dark})`; rrect(x - s / 2, y - s / 2, s, s, r); g.fill(); }
+}
+function tileFace(T, x, y, s, a = 1) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha *= a;
+  const k = s / TS;
+  if (T.icon === 'mark') { const im = IM.markWhite; if (im) { const w = 196 * k * u, h = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, x - w / 2, y - 44 * k * u - h / 2, w, h); } }
+  else icon(T.icon, x, y - 48 * k * u, 168 * k * u, P.white, 1.9);
+  const lx = x - s / 2 + 40 * k * u, ly = y + s / 2 - 112 * k * u;
+  text(T.label, lx, ly, 46 * k * u, 600, P.white, 'left', SANS, -.03);
+  const jp = 28 * k * u, jw = tw(T.job, jp, 500, MONO, .01) + jp * 1.2;
+  g.fillStyle = 'rgba(11,10,33,.3)'; rrect(lx, ly + 34 * k * u, jw, jp * 1.8, jp * .9); g.fill();
+  text(T.job, lx + jp * .6, ly + 34 * k * u + jp * .9 + 1, jp, 500, P.white, 'left', MONO, .01);
+  g.restore();
+}
+function drawStack(t) {
+  if (t > B.merge + .3) return;
+  for (let j = 0; j < 5; j++) {                                        // deepest first
+    const T = HIRES[j]; if (t < T.t - .01) continue;
+    const lv = levelOf(j, t);
+    // a new hire scales through from slightly big (no cross-dissolve: the old face is gone before the new one lands)
+    const born = j === 0 ? 1 : E.outCubic(inv(T.t, T.t + .05, t));
+    const pop = j === 0 ? 1 : lerp(1.07, 1, spring(t - T.t, 260, 20));
+    const fold = spring(t - B.merge + .02, 260, 26);                       // the stack folds into the front tile
+    const s = TS * (1 - .06 * lv) * pop * lerp(1, .9, fold), y = CY - 40 * u * lv;
+    const a = born * (1 - inv(B.merge + .02, B.merge + .14, t)); if (a <= 0) continue;
+    g.save(); g.globalAlpha = a;
+    tileBody(T, CX, y, s, TR * s / TS, clamp(.22 * lv, 0, .6), lv < .5 ? 1 : .35);
+    tileFace(T, CX, y, s, clamp(1 - lv * 8) * (j === 0 ? 1 : inv(T.t + .07, T.t + .17, t)));   // old face gone before the new one shows
+    g.restore();
+  }
+}
+
+// ---------------------------------------------------------------- the one Drumee object: tile -> screen card -> CTA pill -> check
+const SHP = [[B.merge, 500, 500, 112], [B.card, 860, 600, 44], [B.cta, 540, 132, 66], [B.click + .12, 132, 132, 66]];
+const shp = t => { const k = i => track(t, SHP.map(s => [s[0], s[i]]), 210, 23); return { w: k(1) * u, h: k(2) * u, r: k(3) * u }; };
+const heroGone = t => E.inOutCubic(inv(B.end - .1, B.end + .12, t));   // the check shrinks away before the logo lands
+function heroXform(t) {
+  const pop = lerp(.86, 1, spring(t - B.merge, 260, 17)), press = 1 - .06 * pulse(t - B.click + .02, 320, 26, .1);
+  return { k: pop * press * (1 - heroGone(t)), y: lerp(CY, H * .44, heroGone(t)) };
+}
+function drawHero(t) {
+  if (t < B.merge || heroGone(t) >= 1) return;
+  const s = shp(t), X = heroXform(t), born = E.outCubic(inv(B.merge, B.merge + .14, t));
+  const toCard = inv(B.card, B.card + .3, t), toPill = inv(B.cta, B.cta + .3, t);
+  g.save(); g.globalAlpha = born; g.translate(CX, X.y); g.scale(X.k, X.k);
+  const rb = t - B.merge; if (rb > 0 && rb < .7) { g.save(); g.strokeStyle = P.lilac2; g.globalAlpha *= (1 - rb / .7) * .8; g.lineWidth = 6 * u; const R = 250 * u + 300 * u * E.outCubic(rb / .7); rrect(-R, -R, 2 * R, 2 * R, R * .23); g.stroke(); g.restore(); }
+  g.save(); g.shadowColor = toPill > .5 ? 'rgba(132,126,255,.45)' : DRUMEE.bot + 'aa'; g.shadowBlur = 110 * u * (1 - heroGone(t)); g.shadowOffsetY = 30 * u;
+  const gr = g.createLinearGradient(0, -s.h / 2, 0, s.h / 2);
+  gr.addColorStop(0, mix3(DRUMEE.top, P.lavender, P.white, toCard, toPill)); gr.addColorStop(1, mix3(DRUMEE.bot, '#D9D6FF', P.white, toCard, toPill));
+  g.fillStyle = gr; rrect(-s.w / 2, -s.h / 2, s.w, s.h, s.r); g.fill(); g.restore();
+  g.save(); rrect(-s.w / 2, -s.h / 2, s.w, s.h, s.r); g.clip();
+  const fa = 1 - inv(B.card - .02, B.card + .1, t);                        // 1) Drumee tile face
+  if (fa > 0) tileFace(DRUMEE, 0, 0, s.w, fa);
+  // 2) the real screen: in as the card opens, and it SHRINKS WITH the card into the pill (never an empty slab)
+  const pa = Math.min(inv(B.card + .06, B.card + .22, t), 1 - inv(B.cta - .02, B.cta + .14, t));
+  if (pa > 0 && IM.stage) {
+    const im = IM.stage, ar = im.naturalWidth / im.naturalHeight, push = 1 + .04 * inv(B.card, B.cta, t);
+    const cw = Math.max(s.w, s.h * ar) * push, ch = cw / ar;
+    g.save(); g.globalAlpha *= pa; g.drawImage(im, -cw / 2, -ch / 2 + 40 * u * (s.h / (600 * u)), cw, ch); g.restore();
+    members(t, s, pa);
+  }
+  const ca = Math.min(inv(B.cta + .12, B.cta + .26, t), 1 - inv(B.click, B.click + .08, t));   // 3) CTA label
+  if (ca > 0) {
+    const px = 50 * u, w0 = tw(C.cta, px, 600), ax = w0 / 2 + 22 * u;
+    g.save(); g.globalAlpha *= ca; g.translate(-22 * u, 0);
+    text(C.cta, -w0 / 2, 2 * u, px, 600, P.ink, 'left', SANS, -.02);
+    g.strokeStyle = P.indigo; g.lineWidth = 5.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(ax, 0); g.lineTo(ax + 30 * u, 0); g.moveTo(ax + 16 * u, -14 * u); g.lineTo(ax + 30 * u, 0); g.lineTo(ax + 16 * u, 14 * u); g.stroke();
+    g.restore();
+  }
+  const ck = E.outCubic(inv(B.click + .16, B.click + .4, t));            // 4) the check draws on once the pill is a circle
+  if (ck > 0) icon('check', 0, 0, 74 * u, P.indigo, 3.2, ck);
+  g.restore(); g.restore();
+}
+// member strip on the screen: the five hires are already in; four more join on the beat; the people count climbs
+function members(t, s, a) {
+  const cols = [...HIRES.map(h => h.top), ...TL.joinColors], joins = B.joins;
+  const n = 5 + joins.filter(j => t >= j).length;
+  const R = 34 * u, step = 46 * u, pad = 18 * u, x0 = -s.w / 2 + 34 * u, y = -s.h / 2 + 64 * u;
+  const lab = `${n} ${C.people}`, lpx = 34 * u, lw = tw(lab, lpx, 600);
+  const k5 = inv(B.card + .12, B.card + .3, t);
+  const nf = 5 + joins.reduce((q, j) => q + spring(t - j, 260, 22), 0);       // the strip grows smoothly with each join
+  const wStrip = pad + 2 * R + step * (nf - 1) + pad + lw + pad * 1.4;
+  g.save(); g.globalAlpha *= a * k5;
+  g.save(); g.shadowColor = 'rgba(11,10,33,.25)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u; g.fillStyle = P.white;
+  rrect(x0, y - R - pad, wStrip, 2 * (R + pad), R + pad); g.fill(); g.restore();
+  for (let i = 0; i < 9; i++) {
+    const tin = i < 5 ? B.card + .14 + i * .05 : joins[i - 5]; if (t < tin) continue;
+    const e = spring(t - tin, 300, 17), cx = x0 + pad + R + i * step;
+    g.save(); g.translate(cx, y); g.scale(lerp(.4, 1, e), lerp(.4, 1, e)); g.globalAlpha *= clamp(e * 3);
+    g.fillStyle = P.white; g.beginPath(); g.arc(0, 0, R + 4 * u, 0, 7); g.fill();
+    g.fillStyle = cols[i]; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+    icon('user', 0, 1 * u, R * 1.15, P.white, 2.2);
+    g.restore();
+  }
+  const nk = 1 + .12 * Math.max(...joins.map(j => pulse(t - j, 300, 22, .1)));
+  g.save(); g.translate(x0 + pad + 2 * R + step * (nf - 1) + pad + lw / 2, y); g.scale(nk, nk);
+  text(lab, 0, 1, lpx, 600, P.ink, 'center', SANS, -.02); g.restore();
+  g.restore();
+}
+
+// ---------------------------------------------------------------- badge: seats climb on the hires, then "1 price" that never moves
+function curTile(t) { let T = HIRES[0]; for (const x of HIRES) if (t >= x.t) T = x; return t >= B.merge ? DRUMEE : T; }
+function drawBadge(t) {
+  const gone = inv(B.cta - .08, B.cta + .06, t); if (gone >= 1) return;
+  let n = 0; for (const b of TL.events.bills) if (t >= b) n++;
+  const after = t >= B.merge, lab = after ? C.price : `${n} ${n === 1 ? C.seat : C.seats}`;
+  const last = after ? B.merge : HIRES[Math.max(0, n - 1)].t, pk = 1 + .18 * pulse(t - last, 300, 20, .1);
+  const s = after ? shp(t) : { w: TS, h: TS }, X = after ? heroXform(t) : { y: CY, k: 1 };
+  const bx = CX + Math.min(s.w / 2 + 30 * u, 400 * u), by = X.y - s.h / 2 + 4 * u;
+  const T = curTile(t), fold = t >= B.merge - .05 && t < B.merge + .2 ? 1 - .3 * pulse(t - B.merge + .05, 300, 24, .15) : 1;
+  chip(lab, bx, by, 38 * u, after ? P.violet : T.bot, P.ink, 'right', pk * fold, 1 - gone);
+}
+
+// ---------------------------------------------------------------- headline block: brand line + headline (swaps once, at the turn) + line 2
+function lineIn(t, t0, t1, first) {
+  const e = first ? 1 : E.outExpo(inv(t0, t0 + .5, t)), ai = first ? 1 : inv(t0, t0 + .14, t);
+  const xo = -50 * u * Math.pow(inv(t1 - .22, t1, t), 3), ao = 1 - inv(t1 - .14, t1, t);
+  return { a: Math.min(ai, ao), dx: 70 * u * (1 - lerp(.6, 1, e)) + xo };
+}
+function drawHead(t) {
+  const im = IM.markWhite, mh = 34 * u;                              // the Drumee mark leads the brand line from frame 0
+  if (im) { const mw = mh * im.naturalWidth / im.naturalHeight; g.drawImage(im, X0, Y.eyebrow - mh / 2, mw, mh); }
+  text(C.eyebrow, X0 + 58 * u, Y.eyebrow + 1, 30 * u, 500, P.lilac2, 'left', MONO, .06);
+  for (const hd of TL.heads) {
+    if (t < hd.t0 - .01 || t >= hd.t1) continue;
+    [hd.a, hd.b].forEach((k, i) => {
+      const L = lineIn(t, hd.t0 + i * .06, hd.t1 - (1 - i) * .04, hd.t0 <= 0); if (L.a <= 0) return;
+      g.save(); g.globalAlpha = L.a; text(C[k], X0 - 4 * u + L.dx * 1.4, i ? Y.h2 : Y.h1, 104 * u, 600, P.white, 'left', SANS, -.045); g.restore();
+    });
+  }
+  for (const Ln of TL.lines) {
+    if (t < Ln.t0 - .01 || t >= Ln.t1) continue;
+    const L = lineIn(t, Ln.t0 + (Ln.t0 > 0 ? .02 : 0), Ln.t1, Ln.t0 <= 0); if (L.a <= 0) continue;
+    const ls = wrap(C[Ln.key], 44 * u, 500, W * .8);
+    g.save(); g.globalAlpha = L.a;
+    ls.forEach((s, i) => text(s, X0 + L.dx, Y.line + i * 54 * u, 44 * u, 500, Ln.key === 'pain' ? P.grey : P.lavender, 'left', SANS, -.02));
+    g.restore();
+  }
+}
+
+// ---------------------------------------------------------------- end card
+function drawEnd(t) {
+  const t0 = B.end + .02; if (t < t0) return;
+  const wy = H * .44, ww = 470 * u, im = IM.wordmarkWhite;
+  if (im) {
+    const wh = ww * im.naturalHeight / im.naturalWidth, mk = spring(t - t0, 260, 18), wipe = E.outCubic(inv(t0 + .2, t0 + .7, t)), markW = ww * (61 / 202);
+    const mx = CX - ww / 2 + markW / 2;
+    g.save(); g.beginPath(); g.rect(CX - ww / 2 - 10, wy - wh, markW + 20 + (ww - markW) * wipe, wh * 2); g.clip();
+    g.translate(mx, wy); g.scale(lerp(.5, 1, mk), lerp(.5, 1, mk)); g.translate(-mx, -wy);
+    g.globalAlpha = clamp(mk * 2); g.drawImage(im, CX - ww / 2, wy - wh / 2, ww, wh); g.restore();
+  }
+  const rise = s0 => { const e = E.outExpo(inv(s0, s0 + .55, t)); return { a: inv(s0, s0 + .15, t), dy: 40 * u * (1 - e) }; };
+  let r = rise(t0 + .5);
+  if (r.a > 0) { g.save(); g.globalAlpha = r.a; text(C.offer, CX, H * .515 + r.dy, 52 * u, 600, P.white, 'center', SANS, -.03); g.restore(); }
+  r = rise(t0 + .65);
+  if (r.a > 0) { g.save(); g.globalAlpha = r.a; chip(C.chip, CX, H * .565 + r.dy, 34 * u, P.violet, P.indigo, 'center'); g.restore(); }
+  r = rise(t0 + .85);
+  if (r.a > 0) {
+    const px = 46 * u, w = tw(C.cta, px, 600) + 150 * u, h = 116 * u, y = H * .628 + r.dy;
+    g.save(); g.globalAlpha = r.a;
+    g.save(); g.shadowColor = 'rgba(132,126,255,.5)'; g.shadowBlur = 60 * u; g.shadowOffsetY = 16 * u; g.fillStyle = P.violet; rrect(CX - w / 2, y - h / 2, w, h, h / 2); g.fill(); g.restore();
+    text(C.cta, CX - 22 * u, y + 2 * u, px, 600, P.white, 'center', SANS, -.02);
+    const nx = CX - 22 * u + tw(C.cta, px, 600) / 2 + 22 * u;
+    g.strokeStyle = P.white; g.lineWidth = 5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(nx, y); g.lineTo(nx + 28 * u, y); g.moveTo(nx + 15 * u, y - 13 * u); g.lineTo(nx + 28 * u, y); g.lineTo(nx + 15 * u, y + 13 * u); g.stroke();
+    g.restore();
+  }
+}
+
+// ---------------------------------------------------------------- cursor (enters bottom right, clicks the pill, leaves before the logo)
+function cursorAt(t) {
+  const off = [W + 120 * u, H * .8], at = [CX + 150 * u, CY + 30 * u], away = [W + 160 * u, H * .78];
+  const e1 = spring(t - B.cursorIn, 120, 20), e2 = spring(t - (B.click + .25), 150, 22);
+  return [off[0] + (at[0] - off[0]) * e1 + (away[0] - at[0]) * e2, off[1] + (at[1] - off[1]) * e1 + (away[1] - at[1]) * e2];
+}
+function drawCursor(t) {
+  if (t < B.cursorIn || t > B.click + 1.2) return;
+  const [x, y] = cursorAt(t); if (x > W + 80 * u) return;
+  const press = pulse(t - B.click + .04, 300, 26, .1), d = t - B.click;
+  if (d >= 0 && d < .45) { g.save(); g.strokeStyle = P.lilac2; g.globalAlpha = (1 - d / .45) * .8; g.lineWidth = 4 * u; g.beginPath(); g.arc(x, y, (14 + 50 * E.outCubic(d / .45)) * u, 0, 7); g.stroke(); g.restore(); }
+  const k = 1.5 * u * (1 - .14 * press);
+  g.save(); g.translate(x, y); g.scale(k, k);
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 36); g.lineTo(9, 28); g.lineTo(16, 43); g.lineTo(23, 40); g.lineTo(16, 25); g.lineTo(28, 25); g.closePath();
+  g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 12; g.shadowOffsetY = 4; g.fillStyle = P.white; g.fill();
+  g.shadowColor = 'transparent'; g.strokeStyle = P.ink; g.lineWidth = 2.5; g.lineJoin = 'round'; g.stroke();
+  g.restore();
+}
+
+// ---------------------------------------------------------------- draw(t)
+function draw(T) {
+  const t = clamp(T, 0, DUR - 1e-4);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  g.fillStyle = P.ink; g.fillRect(0, 0, W, H);
+  const Tc = curTile(t), pool = 1 - inv(B.card, B.card + .4, t);
+  if (pool > 0) { const rg = g.createRadialGradient(CX, CY + 60 * u, 0, CX, CY + 60 * u, 620 * u); rg.addColorStop(0, Tc.bot + '30'); rg.addColorStop(1, Tc.bot + '00'); g.globalAlpha = pool; g.fillStyle = rg; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  drawHead(t);
+  drawStack(t);
+  drawHero(t);
+  drawBadge(t);
+  drawEnd(t);
+  drawCursor(t);
+}
+window.draw = window.seek = draw;
+
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
+window.renderFrame = (i, opts = {}) => {
+  const times = subframeTimes(i, { fps: TL.fps || 30, sub: 6, shutter: .5, fast: TL.fast || [], hardCuts: TL.hardCuts || [], dur: DUR, ...opts });
+  times.forEach((ts, k) => { draw(ts); ag.globalAlpha = 1 / (k + 1); ag.drawImage(cv, 0, 0); });
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.drawImage(acc, 0, 0);
+};
+(async () => {
+  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/${f.file.endsWith('.ttf') ? 'ttf' : 'woff2'};base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
+  await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
+  draw(0); window.ready = true;
+})();
+</script></body></html>
