@@ -1,0 +1,373 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:#ECEEF3}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// Drumee C02 "Still emailing attachments?" 9:16. One canvas, one pure draw(t).
+// Grammar adapted from the user's reference: an inbox of attachments -> it bursts into floating mail cards -> a wave of Drumee indigo
+// rises with the answer -> share a client folder on your terms (real Drumee share panel) -> the file and its chat side by side
+// (real Drumee chat) -> end card. Two worlds: the cold grey of email, then Drumee indigo.
+const { clamp, lerp, inv, E, spring, track, swapAlpha, hash, subframeTimes } = window.Motion;
+const Q = new URLSearchParams(location.search);
+const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
+const TL = window.TL, C = TL.copy[Q.get('lang') || TL.langs[0]], P = TL.palette, B = TL.beats, DUR = TL.duration, MAIL = TL.mail;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
+const u = W / 1080;
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+const X0 = 96 * u;                                                     // one left edge for every line of copy
+const VP = { x: 90 * u, y: 520 * u, w: 900 * u, h: 1380 * u, r: 36 * u };   // product window viewport (bleeds under the Reels UI)
+const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
+
+const IM = {}; window.MISSING = [];
+const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function text(s, x, y, px, wt, col, align = 'left', fam = SANS, ls = -.02, c = g) {
+  c.font = `${wt} ${px}px ${fam}`; c.letterSpacing = `${ls * px}px`; c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); c.letterSpacing = '0px';
+}
+function tw(s, px, wt, fam = SANS, ls = -.02, c = g) { c.font = `${wt} ${px}px ${fam}`; c.letterSpacing = `${ls * px}px`; const w = c.measureText(s).width; c.letterSpacing = '0px'; return w; }
+const ease = (t, a, b, f = E.inOutCubic) => f(inv(a, b, t));
+
+// ---------------------------------------------------------------- mail cards: pre-rendered sprites (scenery, like the screenshots)
+const CW = 880, CH = 136, SS = 1.6;                                      // card size in 1080-wide units, sprite supersampling
+const AV = ['#E8A87C', '#7FB3D5', '#C39BD3', '#82C9A6', '#F2C26B', '#E59AA6', '#8FA8E8', '#B8C77A', '#D9A0C9', '#7CC6C2'];
+const CARDS = [];
+function makeCard(i) {
+  const [name, subj, file, client] = MAIL[i], c2 = document.createElement('canvas'); c2.width = CW * SS; c2.height = CH * SS;
+  const c = c2.getContext('2d'); c.scale(SS, SS);
+  c.fillStyle = P.card; rrect(c, 0, 0, CW, CH, 22); c.fill();
+  c.strokeStyle = P.line; c.lineWidth = 2; rrect(c, 1, 1, CW - 2, CH - 2, 21); c.stroke();
+  c.fillStyle = AV[i % AV.length]; c.beginPath(); c.arc(56, 50, 26, 0, 7); c.fill();
+  text(name[0], 56, 51, 26, 600, P.white, 'center', SANS, 0, c);
+  text(name, 100, 38, 28, 600, P.ink, 'left', SANS, -.01, c);
+  if (client) { const nw = tw(name, 28, 600, SANS, -.01, c), tx = 100 + nw + 14, tg = tw(C.client, 20, 600, SANS, 0, c) + 22;
+    c.fillStyle = P.tag; rrect(c, tx, 25, tg, 28, 14); c.fill(); text(C.client, tx + 11, 39.5, 20, 600, P.tagInk, 'left', SANS, 0, c); }
+  text(['9:02', '9:47', '10:31', '11:15', '12:40', '1:58', '3:12', '4:36', '5:05', '5:41'][i % 10], CW - 30, 38, 22, 500, P.grey, 'right', MONO, 0, c);
+  text(subj, 100, 76, 26, 400, P.ink2, 'left', SANS, -.01, c);
+  if (file) {
+    const fw = tw(file, 21, 500, MONO, 0, c) + 64;
+    c.fillStyle = '#F1F2F7'; rrect(c, 100, 96, fw, 30, 10); c.fill();
+    c.save(); c.translate(110, 99); c.scale(1, 1); c.strokeStyle = P.grey; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const p of ICON.clip) c.stroke(p); c.restore();
+    text(file, 140, 111.5, 21, 500, P.ink2, 'left', MONO, 0, c);
+  }
+  return c2;
+}
+
+// ---------------------------------------------------------------- scene A + B: inbox -> burst into floating cards
+// Card k (0..19): k < 10 starts as inbox row k; k >= 10 arrives from below. Each lands on a scattered spot and drifts up.
+const N = 20, HERO = 3;                                                // the card the cursor clicks: "Which file is the latest?"
+function spot(k) {
+  if (k === HERO) return { x: 540, y: 980, r: -2.5, s: 1.04, z: 1.2, dr: 30 };
+  const col = k % 3, row = Math.floor(k / 3);
+  return { x: [250, 560, 860][col] + (hash(k, 3) - .5) * 160, y: 280 + row * 250 + (hash(k, 5) - .5) * 120,
+           r: (hash(k, 7) - .5) * 14, s: .72 + hash(k, 9) * .26, z: .5 + hash(k, 11) * .7, dr: 50 + hash(k, 13) * 60 };
+}
+function inboxRowY(k, t) { return 720 + k * 150 - 40 * Math.max(0, t - .3); }   // the inbox scrolls slowly up
+function drawInboxCards(t) {
+  if (t > B.wave + 1.2) return;
+  const winIn = spring(t + .6, 140, 20), burst = t - B.burst;
+  // window chrome (fades as it bursts)
+  const wa = 1 - ease(t, B.burst, B.burst + .4);
+  if (wa > 0) {
+    const y = lerp(H, 600 * u, winIn);
+    g.save(); g.globalAlpha = wa; g.shadowColor = 'rgba(30,30,60,.14)'; g.shadowBlur = 50 * u; g.shadowOffsetY = 20 * u;
+    g.fillStyle = '#F7F8FB'; rrect(g, 70 * u, y, 940 * u, H, 40 * u); g.fill(); g.restore();
+    g.save(); g.globalAlpha = wa;
+    for (const [k, x] of [[0, 112], [1, 140], [2, 168]]) { g.fillStyle = ['#F0A49A', '#F2CF7A', '#9FD3A8'][k]; g.beginPath(); g.arc(x * u, y + 40 * u, 9 * u, 0, 7); g.fill(); }
+    g.fillStyle = '#E9EBF2'; rrect(g, 220 * u, y + 22 * u, 560 * u, 36 * u, 18 * u); g.fill();
+    g.restore();
+  }
+  const order = [...Array(N).keys()].sort((a, b) => (spot(a).z - spot(b).z) || (a - b));
+  for (const k of order) {
+    const sp = spot(k), im = CARDS[k % 10];
+    let x, y, r = 0, s = 1, a = 1;
+    const fromRow = k < 10;
+    const rx = 540, ry = (lerp(H, 520 * u, winIn) / u - 520) + inboxRowY(k, Math.min(t, B.burst)) + CH / 2;   // row centre (units)
+    const p = burst > 0 ? spring(burst - (fromRow ? k * .045 : .25 + (k - 10) * .06), 120, 17) : 0;
+    const drift = Math.max(0, burst) * sp.dr * sp.z;                     // parallax: nearer cards drift faster
+    if (fromRow) { x = lerp(rx, sp.x, p); y = lerp(ry, sp.y, p) - drift; r = lerp(0, sp.r, p); s = lerp(1, sp.s, p); }
+    else { if (p <= 0) continue; x = sp.x + (hash(k, 17) - .5) * 300 * (1 - p); y = lerp(H / u + 200, sp.y, p) - drift; r = sp.r * p; s = sp.s; a = clamp(p * 3); }
+    if (fromRow && burst <= 0 && ry > H / u + 100) continue;
+    // the hero card answers the click
+    if (k === HERO) { const c = t - B.click1; s *= 1 + .06 * Math.exp(-Math.max(0, c) * 6) * (c > 0) - .03 * (c > -.08 && c < 0); }
+    g.save(); g.globalAlpha = a; g.translate(x * u, y * u); g.rotate(r * Math.PI / 180); g.scale(s * u, s * u);
+    if (burst > 0) { g.shadowColor = 'rgba(30,30,70,.16)'; g.shadowBlur = 30 * sp.z; g.shadowOffsetY = 12 * sp.z; }
+    g.drawImage(im, -CW / 2, -CH / 2, CW, CH);
+    if (k === HERO && t > B.click1) { g.shadowColor = 'transparent'; g.strokeStyle = P.violet; g.lineWidth = 5; g.globalAlpha = a * clamp((t - B.click1) * 8);
+      rrect(g, -CW / 2 - 3, -CH / 2 - 3, CW + 6, CH + 6, 24); g.stroke(); }
+    g.restore();
+  }
+}
+
+// ---------------------------------------------------------------- grounds: the grey of email, then Drumee indigo
+function drawMist() {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, P.mist); gr.addColorStop(1, P.mist2); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+function indigoGround(t = 0) {
+  const gr = g.createLinearGradient(0, 0, W * .3, H); gr.addColorStop(0, P.violet); gr.addColorStop(.45, P.indigo); gr.addColorStop(1, P.indigoDeep);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const gx = W * (.95 - .012 * t), gy = H * (.16 + .004 * t);                // the glow drifts slowly: the indigo world is never frozen
+  const rg = g.createRadialGradient(gx, gy, 0, gx, gy, 700 * u); rg.addColorStop(0, 'rgba(177,173,255,.45)'); rg.addColorStop(1, 'rgba(177,173,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+}
+// the wave: a lavender lead edge, then indigo, rising from the bottom over 0.95 s
+function waveEdge(base, ph) { g.beginPath(); g.moveTo(0, H + 10); g.lineTo(0, base);
+  for (let x = 0; x <= W; x += 12 * u) g.lineTo(x, base + 38 * u * Math.sin(x / W * 5.2 + ph) + 16 * u * Math.sin(x / W * 11 + ph * 1.7));
+  g.lineTo(W, H + 10); g.closePath(); }
+function drawWave(t) {
+  const p = ease(t, B.wave, B.wave + .95, E.inOutCubic); if (p <= 0) return false;
+  if (p >= 1) { indigoGround(t); return true; }
+  const base = lerp(H + 120 * u, -160 * u, p), ph = t * 3;
+  g.save(); g.fillStyle = P.lavender; waveEdge(base - 90 * u, ph + 1); g.fill(); g.restore();
+  g.save(); waveEdge(base, ph); g.clip(); indigoGround(t); g.restore();
+  return false;
+}
+
+// ---------------------------------------------------------------- copy blocks
+function rise(t, t0, j = 0) { const s = spring(t - t0 - j * .08, 200, 22); return { a: clamp(s * 1.4), dy: (1 - s) * 40 * u }; }
+function line(s, t, t0, t1, j, y, px, wt, col, float = 0) {
+  const r = rise(t, t0, j), out = 1 - ease(t, t1 - .18, t1, E.inOutCubic);
+  const a = r.a * out; if (a <= 0) return;
+  g.save(); g.globalAlpha = a; text(s, X0, y + r.dy - (1 - out) * 30 * u - float * Math.max(0, t - t0) * u, px, wt, col, 'left', SANS, px > 60 ? -.04 : -.02); g.restore();
+}
+function drawHook(t) {
+  // a soft band behind the hook so drifting cards pass under it
+  if (t < B.wave + 1) { const gr = g.createLinearGradient(0, 0, 0, 640 * u); gr.addColorStop(0, 'rgba(236,238,243,1)'); gr.addColorStop(.75, 'rgba(236,238,243,.93)'); gr.addColorStop(1, 'rgba(236,238,243,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, 640 * u); }
+  // brand from frame 0 (official wordmark), then the hook, already set on frame 0
+  const im = IM.wordmark, out = 1 - ease(t, B.wave + .12, B.wave + .3);
+  if (im && out > 0) { const lh = 46 * u, lw = lh * im.naturalWidth / im.naturalHeight; g.save(); g.globalAlpha = out; g.drawImage(im, X0, 300 * u - lh / 2, lw, lh); g.restore(); }
+  line(C.head1, t, -1, B.wave + .3, 0, 404 * u, 96 * u, 700, P.ink);
+  line(C.head2, t, -1, B.wave + .3, 1, 506 * u, 96 * u, 700, P.indigo);
+}
+function drawAnswer(t) {
+  const t0 = B.answer, t1 = B.share;
+  line(C.ans1, t, t0, t1, 0, 740 * u, 92 * u, 700, P.white, 9);
+  line(C.ans2, t, t0, t1, 1, 842 * u, 92 * u, 700, P.white, 9);
+  line(C.ans3, t, t0 + .25, t1, 2, 946 * u, 42 * u, 500, P.lavender, 9);
+}
+function caption(t, a1, a2, t0, t1) { line(a1, t, t0, t1, 0, 326 * u, 64 * u, 700, P.white); line(a2, t, t0, t1, 1, 404 * u, 64 * u, 700, P.white); }
+
+// ---------------------------------------------------------------- product windows (real Drumee screens)
+function winFrame(y, a, fn) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.shadowColor = 'rgba(10,8,60,.4)'; g.shadowBlur = 70 * u; g.shadowOffsetY = 30 * u;
+  g.fillStyle = P.white; rrect(g, VP.x, y, VP.w, VP.h, VP.r); g.fill(); g.restore();
+  g.save(); g.globalAlpha = a; rrect(g, VP.x, y, VP.w, VP.h, VP.r); g.clip(); fn(); g.restore();
+}
+// window position: enters from below, leaves upward (one direction of travel, scene to scene)
+function winY(t, tin, tout) { const i = spring(t - tin, 100, 18), o = ease(t, tout - .15, tout + .65, E.inOutCubic); return VP.y + (1 - i) * (H - VP.y + 80 * u) - o * (VP.y + VP.h + 200 * u); }
+
+// share panel: source crop x 950..1977, y 97..2041
+const SH = { x0: 950, y0: 97, w: 1027 }, shS = () => VP.w / SH.w;
+function drawShare(t) {
+  const tin = B.share, tout = B.chat; if (t < tin - .05 || t > tout + .6) return;
+  const im = IM.share; if (!im) return;
+  const y = winY(t, tin, tout), s = shS();
+  const pan = track(t, [[tin, 80], [tin + .7, 250], [B.scrollLink, 1000]], 60, 15);   // source px scrolled
+  const sy = src => y + (src - SH.y0 - pan) * s, sx = src => VP.x + (src - SH.x0) * s;
+  winFrame(y, 1, () => {
+    g.drawImage(im, SH.x0, SH.y0, SH.w, 1944, VP.x, y - pan * s, VP.w, 1944 * s);
+    // "Can Chat" gets ticked: the same checked style the panel uses for "Can Download"
+    const ck = t - B.clickChat;
+    if (ck > 0) {
+      const pp = spring(ck, 260, 18);
+      g.strokeStyle = P.violet; g.lineWidth = 3 * s; g.globalAlpha = clamp(ck * 8);
+      rrect(g, sx(998), sy(734), 925 * s, 71 * s, 12 * s); g.stroke(); g.globalAlpha = 1;
+      g.save(); g.translate(sx(1883.5), sy(769.5)); g.scale(pp, pp);
+      g.fillStyle = P.check; rrect(g, -16 * s, -16 * s, 32 * s, 32 * s, 7 * s); g.fill();
+      g.strokeStyle = P.white; g.lineWidth = 3.6 * s; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(-8 * s, 0); g.lineTo(-2.5 * s, 6 * s); g.lineTo(8.5 * s, -6 * s); g.stroke(); g.restore();
+    }
+    // "Get link" press: the button dips, a ripple, then the link field glows
+    const cl = t - B.clickLink;
+    if (cl > -.08) {
+      const bx = sx(998), by = sy(1716), bw = 925 * s, bh = 95 * s;
+      if (cl < .12) { g.fillStyle = 'rgba(0,0,30,.18)'; rrect(g, bx, by, bw, bh, 16 * s); g.fill(); }
+      if (cl > 0 && cl < .7) { g.save(); rrect(g, bx, by, bw, bh, 16 * s); g.clip(); g.fillStyle = `rgba(255,255,255,${.35 * (1 - cl / .7)})`;
+        g.beginPath(); g.arc(sx(1460), by + bh / 2, 40 * s + cl * 900 * s, 0, 7); g.fill(); g.restore(); }
+      if (cl > .15) { g.strokeStyle = P.violet; g.lineWidth = 4 * s; g.globalAlpha = clamp((cl - .15) * 5) * (.6 + .4 * Math.cos((cl - .15) * 6) ** 2);
+        rrect(g, sx(998), sy(1838), 700 * s, 80 * s, 14 * s); g.stroke(); g.globalAlpha = 1; }
+    }
+  });
+}
+
+// chat: rebuilt 1:1 from the drumee.com hero video (Product launch / #Launch): a file is dropped into the chat, feedback lands under
+// it, and "Create task" turns the feedback into a To-do card. Drawn natively so it stays sharp at phone size.
+const HC = { blue: '#2563EB', ink: '#16141F', grey: '#68657E', line: '#E6E5EE', soft: '#F6F6F9', lav: '#EEEDFF', pres: '#4A3FE0', icon: '#3A3754', send: '#3F37C9', col: '#ECECF3', dark: '#5A5679', prio: '#2563EB', prioBg: '#EAF1FF' };
+function icon(name, x, y, size, col, lw = 2, fill = false) {
+  g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 24, size / 24);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const p of ICON[name]) { if (fill) g.fill(p); g.stroke(p); } g.restore();
+}
+function avatar(k, x, y, r) { const im = IM[k]; g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip();
+  if (im) { const c = im.naturalWidth / 2, rr = c * .9; g.drawImage(im, c - rr, c - rr, rr * 2, rr * 2, x - r, y - r, r * 2, r * 2); } g.restore(); }
+function bubble(s, x, y, px) { const w = tw(s, px, 400, SANS, -.01) + 48 * u, h = 64 * u;
+  g.fillStyle = P.white; rrect(g, x, y, w, h, h / 2); g.fill(); g.strokeStyle = HC.line; g.lineWidth = 2 * u; g.stroke();
+  text(s, x + 24 * u, y + h / 2 + 1, px, 400, HC.ink, 'left', SANS, -.01); return w; }
+function fileGlyph(x, y, s) { g.fillStyle = HC.lav; rrect(g, x, y, s, s, 14 * u * s / (68 * u)); g.fill(); icon('presentation', x + s / 2, y + s / 2, s * .55, HC.pres, 2.2); }
+function pop(t, t0) { const r = spring(t - t0, 260, 20); return { a: clamp(r * 2), s: lerp(.92, 1, r) }; }
+function drawChat(t) {
+  const tin = B.chat, tout = B.end; if (t < tin - .05 || t > tout + .8) return;
+  const y = winY(t, tin, tout), x = VP.x, L = x + 40 * u, R = x + 860 * u, WH = 730 * u;
+  const pan = 200 * u * spring(t - B.createTask - .05, 120, 19);          // content scrolls up to make room for the task
+  // window
+  g.save(); g.shadowColor = 'rgba(10,8,60,.4)'; g.shadowBlur = 70 * u; g.shadowOffsetY = 30 * u;
+  g.fillStyle = P.white; rrect(g, x, y, VP.w, WH, VP.r); g.fill(); g.restore();
+  // scrolling content, clipped under the header
+  g.save(); g.beginPath(); g.rect(x, y + 128 * u, VP.w, 470 * u); g.clip(); g.translate(0, -pan);
+  const gone = yy => yy * u - pan < 118 * u;                              // scrolled away under the header: not drawn
+  if (!gone(190)) {
+  g.strokeStyle = HC.line; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(L, y + 170 * u); g.lineTo(x + 390 * u, y + 170 * u); g.moveTo(x + 510 * u, y + 170 * u); g.lineTo(R, y + 170 * u); g.stroke();
+  text(C.today, x + 450 * u, y + 170 * u, 24 * u, 500, HC.grey, 'center', SANS, 0); }
+  const za = 1 - ease(t, B.drop, B.drop + .25);                            // drop zone, until the file lands
+  if (za > 0) { g.save(); g.globalAlpha = za; g.setLineDash([10 * u, 8 * u]); g.strokeStyle = '#8F89F0'; g.lineWidth = 2.5 * u;
+    rrect(g, L, y + 205 * u, R - L, 380 * u, 20 * u); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#5B4FF5'; g.beginPath(); g.arc(x + 450 * u, y + 355 * u, 34 * u, 0, 7); g.fill(); icon('arrow-up', x + 450 * u, y + 355 * u, 36 * u, P.white, 2.6);
+    text(C.drop, x + 450 * u, y + 425 * u, 26 * u, 600, HC.ink, 'center', SANS, -.01); g.restore(); }
+  const f = pop(t, B.drop + .05);                                         // the file, now a message in the chat
+  if (f.a > 0 && !gone(300)) { g.save(); g.globalAlpha = f.a; g.translate(x + 430 * u, y + 260 * u); g.scale(f.s, f.s); g.translate(-(x + 430 * u), -(y + 260 * u));
+    const cx = L + 70 * u, cw = 640 * u;
+    g.fillStyle = P.white; rrect(g, cx, y + 205 * u, cw, 110 * u, 18 * u); g.fill(); g.strokeStyle = HC.line; g.lineWidth = 2 * u; g.stroke();
+    fileGlyph(cx + 18 * u, y + 226 * u, 68 * u);
+    text(C.file, cx + 104 * u, y + 245 * u, 30 * u, 500, HC.ink, 'left', SANS, -.01);
+    text(C.fileMeta, cx + 104 * u, y + 284 * u, 24 * u, 400, HC.grey, 'left', SANS, 0);
+    icon('download', cx + cw - 40 * u, y + 260 * u, 32 * u, HC.icon, 2);
+    avatar('uploader', R - 30 * u, y + 230 * u, 25 * u); g.restore(); }
+  for (const [k, t0, yy, name, msg, time] of [['bob', B.bob, 340, C.bobName, C.bobMsg, C.bobTime], ['sarah', B.sarah, 478, C.sarahName, C.sarahMsg, C.sarahTime]]) {
+    const m = pop(t, t0); if (m.a <= 0) continue;
+    g.save(); g.globalAlpha = m.a; g.translate(0, (1 - m.s) * 120 * u);
+    avatar(k, L + 25 * u, y + (yy + 40) * u, 25 * u);
+    text(name, L + 70 * u, y + yy * u, 24 * u, 500, HC.grey, 'left', SANS, 0);
+    if (k === 'sarah' && t > B.hover) { g.fillStyle = `rgba(89,80,255,${.06 * clamp((t - B.hover) * 6)})`; rrect(g, L - 10 * u, y + (yy - 20) * u, R - L + 20 * u, 130 * u, 14 * u); g.fill(); }
+    bubble(msg, L + 70 * u, y + (yy + 16) * u, 28 * u);
+    text(time, L + 70 * u, y + (yy + 106) * u, 22 * u, 400, HC.grey, 'left', SANS, 0); g.restore();
+  }
+  // hover action bar on Sarah's message, with the "Create task" tooltip
+  const hb = pop(t, B.hover), bx = L + 330 * u, by = y + 452 * u;
+  if (hb.a > 0) { g.save(); g.globalAlpha = hb.a * (1 - ease(t, B.createTask + .25, B.createTask + .45));
+    g.shadowColor = 'rgba(20,20,50,.12)'; g.shadowBlur = 16 * u; g.shadowOffsetY = 4 * u; g.fillStyle = P.white; rrect(g, bx, by, 250 * u, 54 * u, 16 * u); g.fill(); g.shadowColor = 'transparent';
+    g.strokeStyle = HC.line; g.lineWidth = 2 * u; g.stroke();
+    ['reply', 'copy', 'layers', 'trash-2', 'smile'].forEach((n, i) => icon(n, bx + 33 * u + i * 46 * u, by + 27 * u, 26 * u, HC.icon, 2.2, n === 'layers' && t > B.createTask));
+    const tp = pop(t, B.hover + .15); if (tp.a > 0) { const tx = bx + 125 * u, tw_ = tw(C.tip, 22 * u, 500) + 28 * u; g.globalAlpha *= tp.a;
+      g.fillStyle = '#111'; rrect(g, tx - tw_ / 2, by - 52 * u, tw_, 40 * u, 10 * u); g.fill(); text(C.tip, tx, by - 31 * u, 22 * u, 500, P.white, 'center', SANS, 0); }
+    g.restore(); }
+  g.restore();
+  // pinned header
+  g.fillStyle = HC.blue; rrect(g, L, y + 28 * u, 72 * u, 72 * u, 18 * u); g.fill(); text('Q', L + 36 * u, y + 65 * u, 34 * u, 600, P.white, 'center', SANS, 0);
+  text(C.room, L + 92 * u, y + 50 * u, 32 * u, 600, HC.ink, 'left', SANS, -.01);
+  text(C.channel, L + 92 * u, y + 88 * u, 26 * u, 400, HC.grey, 'left', SANS, 0);
+  icon('video', R - 100 * u, y + 64 * u, 36 * u, HC.dark, 2, true); icon('ellipsis-vertical', R - 30 * u, y + 64 * u, 32 * u, HC.dark, 2.4);
+  g.strokeStyle = HC.line; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(x, y + 128 * u); g.lineTo(x + VP.w, y + 128 * u); g.stroke();
+  // composer
+  icon('paperclip', L + 18 * u, y + 660 * u, 30 * u, HC.icon, 2); icon('mic', L + 66 * u, y + 660 * u, 30 * u, HC.icon, 2);
+  g.fillStyle = HC.soft; rrect(g, L + 100 * u, y + 628 * u, R - L - 190 * u, 64 * u, 14 * u); g.fill();
+  if (spring(t - B.createTask - .1, 140, 19) < .3) text(C.compose, L + 124 * u, y + 661 * u, 24 * u, 400, HC.grey, 'left', SANS, 0);
+  g.fillStyle = HC.send; rrect(g, R - 72 * u, y + 624 * u, 72 * u, 72 * u, 18 * u); g.fill(); icon('send', R - 36 * u, y + 660 * u, 32 * u, P.white, 2.2);
+  // the To-do column slides up over the composer, and the new task card drops in
+  const tc = spring(t - B.createTask - .1, 140, 19);
+  if (tc > 0) {
+    const px = x + 150 * u, pw = 620 * u, py = y + lerp(1100, 430, tc) * u;
+    g.save(); g.shadowColor = 'rgba(10,8,60,.3)'; g.shadowBlur = 50 * u; g.shadowOffsetY = 20 * u; g.fillStyle = HC.col; rrect(g, px, py, pw, 420 * u, 26 * u); g.fill(); g.restore();
+    g.fillStyle = HC.dark; g.beginPath(); g.arc(px + 36 * u, py + 46 * u, 9 * u, 0, 7); g.fill();
+    text(C.todo, px + 58 * u, py + 47 * u, 28 * u, 600, HC.ink, 'left', SANS, -.01);
+    g.fillStyle = HC.dark; g.beginPath(); g.arc(px + pw - 150 * u, py + 46 * u, 22 * u, 0, 7); g.fill(); text(C.count, px + pw - 150 * u, py + 47 * u, 22 * u, 600, P.white, 'center', SANS, 0);
+    icon('bell', px + pw - 90 * u, py + 46 * u, 28 * u, HC.dark, 2); icon('ellipsis-vertical', px + pw - 36 * u, py + 46 * u, 28 * u, HC.dark, 2.4);
+    const cd = spring(t - B.createTask - .3, 170, 16), cy = py + 92 * u - (1 - cd) * 60 * u;
+    if (cd > 0) { g.save(); g.globalAlpha = clamp(cd * 2); g.translate(px + pw / 2, cy + 110 * u); g.rotate(lerp(-5, -1.5, cd) * Math.PI / 180); g.translate(-(px + pw / 2), -(cy + 110 * u));
+      g.shadowColor = 'rgba(20,20,60,.16)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 8 * u; g.fillStyle = P.white; rrect(g, px + 24 * u, cy, pw - 48 * u, 220 * u, 20 * u); g.fill(); g.shadowColor = 'transparent';
+      text(C.task1, px + 56 * u, cy + 46 * u, 30 * u, 700, HC.ink, 'left', SANS, -.015);
+      text(C.task2, px + 56 * u, cy + 86 * u, 30 * u, 700, HC.ink, 'left', SANS, -.015);
+      const cw1 = tw(C.prio, 23 * u, 500) + 56 * u; g.fillStyle = HC.prioBg; rrect(g, px + 50 * u, cy + 120 * u, cw1, 40 * u, 12 * u); g.fill();
+      g.fillStyle = HC.prio; g.beginPath(); g.arc(px + 70 * u, cy + 140 * u, 6 * u, 0, 7); g.fill(); text(C.prio, px + 86 * u, cy + 141 * u, 23 * u, 500, HC.prio, 'left', SANS, 0);
+      text(C.due, px + 66 * u + cw1, cy + 141 * u, 23 * u, 500, HC.grey, 'left', SANS, 0);
+      const cw2 = tw(C.todo, 23 * u, 500) + 56 * u; g.fillStyle = HC.soft; rrect(g, px + 50 * u, cy + 168 * u, cw2, 40 * u, 12 * u); g.fill();
+      g.fillStyle = HC.dark; g.beginPath(); g.arc(px + 70 * u, cy + 188 * u, 6 * u, 0, 7); g.fill(); text(C.todo, px + 86 * u, cy + 189 * u, 23 * u, 500, HC.icon, 'left', SANS, 0);
+      avatar('sarah', px + pw - 70 * u, cy + 180 * u, 22 * u); g.restore(); }
+  }
+  // the dragged file, carried by the cursor until it drops
+  if (t > CUR[2].on[0] && t < B.drop + .08) {
+    const cx_ = track(t, CUR[2].keys.map(([k, p]) => [k, p[0]]), 120, 19) * u, cy_ = track(t, CUR[2].keys.map(([k, p]) => [k, p[1]]), 120, 19) * u;
+    const a = Math.min(clamp((t - CUR[2].on[0]) * 6), 1 - ease(t, B.drop - .02, B.drop + .08));
+    g.save(); g.globalAlpha = a; g.translate(cx_ - 190 * u, cy_ - 40 * u); g.rotate(4 * Math.PI / 180);
+    g.shadowColor = 'rgba(20,20,60,.25)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.white; rrect(g, -200 * u, -50 * u, 400 * u, 100 * u, 18 * u); g.fill(); g.shadowColor = 'transparent';
+    fileGlyph(-184 * u, -34 * u, 68 * u); text(C.file, -100 * u, -16 * u, 30 * u, 600, HC.ink, 'left', SANS, -.01); text(C.filePres, -100 * u, 25 * u, 22 * u, 400, HC.grey, 'left', SANS, 0);
+    g.restore();
+  }
+}
+
+// ---------------------------------------------------------------- end card: logo, line, CTA, offer, all on X0
+function drawEnd(t) {
+  const t0 = B.end; if (t < t0) return;
+  const im = IM.wordmarkWhite, r0 = rise(t, t0 + .15);
+  if (im) { const lh = 66 * u, lw = lh * im.naturalWidth / im.naturalHeight; g.save(); g.globalAlpha = r0.a; g.drawImage(im, X0, 470 * u - lh / 2 + r0.dy, lw, lh); g.restore(); }
+  line(C.end1, t, t0 + .3, 99, 0, 680 * u, 112 * u, 700, P.white);
+  line(C.end2, t, t0 + .3, 99, 1, 800 * u, 112 * u, 700, P.white);
+  const rc = rise(t, B.cta), press = t - (B.cta + 1.3), dip = press > -.06 && press < .1 ? .96 : 1;
+  if (rc.a > 0) {
+    const px = 40 * u, cw = tw(C.cta, px, 600) + 136 * u, ch = 100 * u, y = 960 * u + rc.dy;
+    g.save(); g.globalAlpha = rc.a; g.translate(X0 + cw / 2, y); g.scale(dip, dip);
+    g.shadowColor = 'rgba(10,8,60,.35)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u;
+    g.fillStyle = P.white; rrect(g, -cw / 2, -ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+    text(C.cta, -cw / 2 + 44 * u, 1, px, 600, P.indigo, 'left', SANS, -.02);
+    const nx = cw / 2 - 44 * u - 30 * u; g.strokeStyle = P.indigo; g.lineWidth = 4.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(nx, 0); g.lineTo(nx + 30 * u, 0); g.moveTo(nx + 17 * u, -13 * u); g.lineTo(nx + 30 * u, 0); g.lineTo(nx + 17 * u, 13 * u); g.stroke();
+    g.restore();
+  }
+  line(C.offer, t, B.cta + .2, 99, 0, 1076 * u, 38 * u, 500, P.lavender);
+}
+
+// ---------------------------------------------------------------- cursor: one pointer through the film, clicks with a dip
+const CUR = [
+  { on: [3.5, 5.5], keys: [[3.5, [1010, 1500]], [4.25, [700, 1010]]], click: B.click1 },
+  { on: [10.7, 14.0], keys: [[10.7, [1010, 1400]], [11.2, [915, 900]], [12.2, [915, 900]], [12.85, [560, 1110]]], click: B.clickChat, click2: B.clickLink },
+  { on: [14.9, 17.75], keys: [[14.9, [940, 1120]], [15.45, [740, 800]], [16.3, [760, 830]], [16.95, [582, 1000]]], click: B.drop, click2: B.createTask },
+  { on: [20.9, 22.3], keys: [[20.9, [900, 1250]], [21.4, [400, 975]]], click: B.cta + 1.3 },
+];
+function drawCursor(t) {
+  for (const c of CUR) {
+    if (t < c.on[0] || t > c.on[1]) continue;
+    const a = Math.min(clamp((t - c.on[0]) * 6), clamp((c.on[1] - t) * 6));
+    const x = track(t, c.keys.map(([k, p]) => [k, p[0]]), 120, 19), y = track(t, c.keys.map(([k, p]) => [k, p[1]]), 120, 19);
+    let s = 1; for (const ck of [c.click, c.click2]) if (ck !== undefined) { const d = t - ck; if (d > -.08 && d < .14) s = .86; }
+    g.save(); g.globalAlpha = a; g.translate(x * u, y * u); g.scale(s * 2.6 * u, s * 2.6 * u); g.translate(-3, -3);
+    g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
+    g.fillStyle = '#111'; g.strokeStyle = P.white; g.lineWidth = 1.6; g.lineJoin = 'round';
+    for (const p of ICON.pointer) { g.fill(p); g.shadowColor = 'transparent'; g.stroke(p); }
+    g.restore();
+  }
+}
+
+function draw(T) {
+  const t = clamp(T, 0, DUR - 1e-6);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  if (t < B.wave + 1) { drawMist(); drawInboxCards(t); drawHook(t); }
+  const covered = drawWave(t);
+  if (t >= B.wave) {
+    drawAnswer(t);
+    caption(t, C.share1, C.share2, B.share + .1, B.chat);
+    drawShare(t);
+    caption(t, C.chat1, C.chat2, B.chat + .1, B.end);
+    drawChat(t);
+    drawEnd(t);
+  }
+  drawCursor(t);
+}
+window.draw = window.seek = draw;
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
+window.renderFrame = (i, opts = {}) => {
+  const times = subframeTimes(i, { fps: TL.fps || 30, sub: 6, shutter: .5, fast: [], hardCuts: [], dur: DUR, ...opts });
+  times.forEach((ts, k) => { draw(ts); ag.globalAlpha = 1 / (k + 1); ag.drawImage(cv, 0, 0); });
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(acc, 0, 0);
+};
+(async () => {
+  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/${f.file.endsWith('.ttf') ? 'ttf' : 'woff2'};base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
+  await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
+  const probe = window.__PROBE; window.__PROBE = false;                 // card sprites are scenery: keep them out of the copy check
+  for (let i = 0; i < 10; i++) CARDS.push(makeCard(i));
+  window.__PROBE = probe;
+  draw(0); window.ready = true;
+})();
+</script></body></html>

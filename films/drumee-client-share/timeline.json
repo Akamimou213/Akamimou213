@@ -1,0 +1,288 @@
+{
+  "_doc": "Drumee C02 'Still emailing attachments?' 9:16 Meta ad, adapted from the user's reference (inbox -> card chaos -> wave reveal -> add people -> shared space -> end card). Audience: the owner / team lead who buys (plan v6 buyer). Times in s; copy sources in 'sources'.",
+  "name": "C02-attachments-916",
+  "bpm": 100,
+  "duration": 23.4,
+  "fps": 30,
+  "loop": false,
+  "langs": [
+    "en"
+  ],
+  "formats": {
+    "V": "1080x1920"
+  },
+  "fonts": [
+    {
+      "family": "Geist",
+      "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+      "style": "normal",
+      "weight": "100 900"
+    },
+    {
+      "family": "Geist Mono",
+      "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+      "style": "normal",
+      "weight": "100 900"
+    }
+  ],
+  "images": {
+    "share": "assets/lp/team_offer_space_sharing-B_IbC5Lv.webp",
+    "wordmarkWhite": "assets/brand/wordmark-white.svg",
+    "wordmark": "assets/brand/wordmark.svg",
+    "bob": "assets/hero/bob.png",
+    "uploader": "assets/hero/uploader.png",
+    "sarah": "assets/hero/sarah.png"
+  },
+  "palette": {
+    "mist": "#ECEEF3",
+    "mist2": "#DADDE6",
+    "card": "#FFFFFF",
+    "ink": "#0B0A21",
+    "ink2": "#3A3754",
+    "grey": "#7A7890",
+    "line": "#E6E7EE",
+    "tag": "#FFE7A8",
+    "tagInk": "#6B4E00",
+    "indigo": "#433CC5",
+    "indigoDeep": "#2E2A93",
+    "violet": "#5950FF",
+    "lilac": "#B1ADFF",
+    "lavender": "#E4E3FF",
+    "white": "#FFFFFF",
+    "check": "#443DC8",
+    "chatBg": "#F2F1F6"
+  },
+  "beats": {
+    "inbox": 0.0,
+    "burst": 2.4,
+    "click1": 4.8,
+    "wave": 6.0,
+    "answer": 6.6,
+    "share": 9.8,
+    "clickChat": 11.5,
+    "scrollLink": 12.2,
+    "clickLink": 13.4,
+    "chat": 14.4,
+    "end": 19.6,
+    "cta": 20.3,
+    "drop": 15.7,
+    "bob": 16.2,
+    "sarah": 16.6,
+    "hover": 17.0,
+    "createTask": 17.5
+  },
+  "mail": [
+    [
+      "Maria Santos",
+      "Re: Logo options",
+      "Logo_v4_final.pdf",
+      false
+    ],
+    [
+      "Wei Ling",
+      "Fwd: Contract (signed)",
+      "Contract_signed(2).pdf",
+      true
+    ],
+    [
+      "Jun Reyes",
+      "Re: Re: Feedback round 3",
+      "Deck_v7.pptx",
+      false
+    ],
+    [
+      "Aiman",
+      "Which file is the latest?",
+      "",
+      true
+    ],
+    [
+      "Carla Cruz",
+      "Updated budget attached",
+      "Budget_FINAL.xlsx",
+      false
+    ],
+    [
+      "Raj Kumar",
+      "Can you resend the link?",
+      "",
+      true
+    ],
+    [
+      "Nurul Huda",
+      "Photos for review",
+      "Shoot_selects.zip",
+      true
+    ],
+    [
+      "Paolo Lim",
+      "Fwd: Fwd: Brief",
+      "Brief_v3_final.pdf",
+      false
+    ],
+    [
+      "Siti Aminah",
+      "Re: Invoice + files",
+      "Invoice_0412.pdf",
+      true
+    ],
+    [
+      "Ben Tan",
+      "Comments on page 4",
+      "Report_draft(3).docx",
+      false
+    ]
+  ],
+  "icons": {
+    "clip": [
+      "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"
+    ],
+    "pointer": [
+      "M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z"
+    ],
+    "presentation": [
+      "M2 3h20",
+      "M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3",
+      "m7 21 5-5 5 5"
+    ],
+    "download": [
+      "M12 15V3",
+      "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+      "m7 10 5 5 5-5"
+    ],
+    "video": [
+      "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
+      "M2 6h14v12h-14z"
+    ],
+    "ellipsis-vertical": [
+      "M12 12m-1 0a1 1 0 1 0 2.0 0a1 1 0 1 0 -2.0 0",
+      "M12 5m-1 0a1 1 0 1 0 2.0 0a1 1 0 1 0 -2.0 0",
+      "M12 19m-1 0a1 1 0 1 0 2.0 0a1 1 0 1 0 -2.0 0"
+    ],
+    "reply": [
+      "M20 18v-2a4 4 0 0 0-4-4H4",
+      "m9 17-5-5 5-5"
+    ],
+    "copy": [
+      "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+      "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"
+    ],
+    "layers": [
+      "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+      "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+      "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+    ],
+    "trash-2": [
+      "M10 11v6",
+      "M14 11v6",
+      "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",
+      "M3 6h18",
+      "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+    ],
+    "smile": [
+      "M15 10V9",
+      "M16.472 15a6 6 0 0 1-8.943 0",
+      "M9 10V9",
+      "M12 12m-10 0a10 10 0 1 0 20.0 0a10 10 0 1 0 -20.0 0"
+    ],
+    "bell": [
+      "M10.268 21a2 2 0 0 0 3.464 0",
+      "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+    ],
+    "mic": [
+      "M12 19v3",
+      "M19 10v2a7 7 0 0 1-14 0v-2",
+      "M9 2h6v13h-6z"
+    ],
+    "send": [
+      "M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z",
+      "M20.7 3.3 9.34 14.66"
+    ],
+    "paperclip": [
+      "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"
+    ],
+    "arrow-up": [
+      "m5 12 7-7 7 7",
+      "M12 19V5"
+    ]
+  },
+  "copy": {
+    "en": {
+      "head1": "Still emailing",
+      "head2": "attachments?",
+      "ans1": "Each client gets",
+      "ans2": "one workspace",
+      "ans3": "with files, chat, tasks and meetings.",
+      "share1": "Give clients view-only",
+      "share2": "or chat access.",
+      "chat1": "The file, the feedback",
+      "chat2": "and the next task.",
+      "end1": "Share on",
+      "end2": "your terms.",
+      "cta": "Start for $1",
+      "offer": "First month US$1, then US$29/mo",
+      "client": "Client",
+      "inbox": "Inbox",
+      "room": "Product launch",
+      "channel": "#Launch",
+      "today": "Today",
+      "drop": "Drop files to upload here",
+      "file": "Launch_deck.pptx",
+      "fileMeta": "4.2MB · Show in folder",
+      "filePres": "Presentation · 4.2MB",
+      "bobName": "Bob Le",
+      "bobMsg": "Slide 4 needs the new pricing",
+      "bobTime": "9:48 AM",
+      "sarahName": "Sarah",
+      "sarahMsg": "Sarah finalizes pricing slide by Fri",
+      "sarahTime": "10:08 AM",
+      "tip": "Create task",
+      "todo": "To do",
+      "count": "3",
+      "task1": "Sarah finalizes pricing",
+      "task2": "slide by Fri",
+      "prio": "Medium",
+      "due": "Nov 20",
+      "compose": "Write a message..."
+    }
+  },
+  "sources": {
+    "head1+head2": "December plan v6, approved hook C02 'Still emailing attachments?'",
+    "ans1..ans3": "December plan v6, approved C02 answer 'Each client gets one workspace with files, chat, tasks and meetings.' (verbatim, split in 3 lines)",
+    "share1+share2": "December plan v6, approved C05 answer 'Give clients view-only or chat access.'",
+    "end1+end2": "December plan v6 masthead brand line 'Share on your terms.'",
+    "cta": "Landing page button 'Start for $1'",
+    "offer": "Plan closing line 'First month US$1, then $29 a month' (member count left out: user decision 4 Dec)",
+    "mail": "ours: generic, fictional PH/MY names and file names; no real people, clients or companies; mail UI drawn generic (no mail-app look)",
+    "icons": "lucide-static 1.87.0 (ISC)",
+    "chat1+chat2": "December plan v6, approved C01 answer 'The file, the feedback and the next task sit in one client workspace.' (first half, verbatim)",
+    "share screen": "real Drumee share panel from the landing page (team_offer_space_sharing), cropped",
+    "chat scene": "rebuilt 1:1 from the drumee.com homepage hero video (hero_desktop_av1, 8-18 s): same layout, demo data (Product launch, Launch_deck.pptx, Bob Le, Sarah), steps and avatars (cropped from the video). The user's own screen recording was used only as a reference for the current app UI; none of its frames or data appear (it contains private names and files)."
+  },
+  "scenes": [
+    {
+      "t": 0.0,
+      "id": "inbox"
+    },
+    {
+      "t": 2.4,
+      "id": "burst"
+    },
+    {
+      "t": 6.0,
+      "id": "answer"
+    },
+    {
+      "t": 9.8,
+      "id": "share"
+    },
+    {
+      "t": 14.4,
+      "id": "chat"
+    },
+    {
+      "t": 19.6,
+      "id": "end"
+    }
+  ]
+}
