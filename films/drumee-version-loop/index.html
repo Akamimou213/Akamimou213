@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:#0C0A22}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// Drumee C08 loop "Who has the latest version?" One canvas, one pure draw(t), seamless loop (draw(0) === draw(DUR)).
+// An endless feed of the same brief re-sent through every channel steps up one row per beat (v3, v3_final, v3_final_FINAL...).
+// Under it, static: the hook, the landing page's answer "Talk about the file next to the file.", the CTA and the Drumee wordmark.
+const { clamp, lerp, inv, E, spring, loopT, subframeTimes } = window.Motion;
+const Q = new URLSearchParams(location.search);
+const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
+const TL = window.TL, C = TL.copy[Q.get('lang') || TL.langs[0]], P = TL.palette, DUR = TL.duration, ROWS = TL.rows;
+const BEAT = 60 / TL.bpm, STEPS = TL.steps_per_loop;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
+const u = W / 1080;
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+const X0 = W * .08, X1 = window.SAFEBOX.x1, CX = (X0 + X1) / 2;
+const LIST = { cy: H * .28, top: H * .14, bot: H * .43, pitch: 116 * u, h: 90 * u, x0: 214 * u, x1: X1 - 6 * u };
+const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
+
+const IM = {}; window.MISSING = [];
+const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
+function rrect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function text(s, x, y, px, wt, col, align = 'left', fam = SANS, ls = -.02) {
+  g.font = `${wt} ${px}px ${fam}`; g.letterSpacing = `${ls * px}px`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); g.letterSpacing = '0px';
+}
+function tw(s, px, wt, fam = SANS, ls = -.02) { g.font = `${wt} ${px}px ${fam}`; g.letterSpacing = `${ls * px}px`; const w = g.measureText(s).width; g.letterSpacing = '0px'; return w; }
+
+// ---------------------------------------------------------------- the treadmill: one step per beat, summed springs, periodic
+// off(t) = sum of one spring per beat; four steps from the previous lap are already settled at t = 0, so off(DUR) = off(0) + STEPS.
+const off = t => { let s = -4; for (let k = -4; k < STEPS; k++) s += spring(t - k * BEAT, 150, 20); return s; };
+function drawList(t) {
+  const o = off(t), first = Math.floor(o) - 4;
+  g.save(); g.beginPath(); g.rect(0, LIST.top - 60 * u, W, LIST.bot - LIST.top + 120 * u); g.clip();
+  for (let i = first; i <= first + 9; i++) {
+    const d = i - o, y = LIST.cy + d * LIST.pitch, ad = Math.abs(d);
+    if (y < LIST.top - LIST.h || y > LIST.bot + LIST.h) continue;
+    const [mon, role, via] = ROWS[((i % ROWS.length) + ROWS.length) % ROWS.length];
+    const a = clamp(1 - Math.pow(ad / 2.55, 2.2)), focus = clamp(1 - ad);          // rows dim toward the edges of the window
+    if (a <= 0) continue;
+    const w = LIST.x1 - LIST.x0, h = LIST.h, sc = lerp(.94, 1, clamp(1 - ad / 2.5));
+    g.save(); g.globalAlpha = a;
+    text(mon, LIST.x0 - 24 * u, y + 1, 28 * u, 500, focus > .5 ? P.lilac2 : P.grey, 'right', MONO, 0);
+    g.translate(LIST.x0 + w / 2, y); g.scale(sc, sc);
+    g.save(); g.shadowColor = `rgba(89,80,255,${.25 + .35 * focus})`; g.shadowBlur = (20 + 40 * focus) * u; g.shadowOffsetY = 10 * u;
+    const gr = g.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, P.rowTop); gr.addColorStop(1, P.rowBot);
+    g.fillStyle = gr; rrect(-w / 2, -h / 2, w, h, 18 * u); g.fill(); g.restore();
+    const sh = g.createLinearGradient(0, -h / 2, 0, 0); sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sh; rrect(-w / 2, -h / 2, w, h, 18 * u); g.fill();
+    g.fillStyle = `rgba(11,10,33,${.35 * (1 - focus)})`; rrect(-w / 2, -h / 2, w, h, 18 * u); g.fill();   // rows off focus sit back
+    // file icon + file name
+    g.save(); g.translate(-w / 2 + 26 * u, -17 * u); g.scale(34 * u / 24, 34 * u / 24); g.strokeStyle = P.white; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const p of ICON.file) g.stroke(p); g.restore();
+    text(role, -w / 2 + 76 * u, 2 * u, 30 * u, 500, P.white, 'left', SANS, -.01);
+    // the channel it came through: a dark chip with a coloured dot, pops as the row reaches the focus line
+    const pop = 1 + .14 * clamp(1 - Math.abs(d) * 3), cpx = 24 * u, cw = tw(via, cpx, 600) + cpx * 2.1;
+    g.save(); g.translate(w / 2 - 20 * u - cw / 2, 0); g.scale(pop, pop);
+    g.fillStyle = 'rgba(11,10,33,.45)'; rrect(-cw / 2, -cpx * .95, cw, cpx * 1.9, cpx * .95); g.fill();
+    g.fillStyle = P[via]; g.beginPath(); g.arc(-cw / 2 + cpx * .85, 0, cpx * .25, 0, 7); g.fill();
+    text(via, -cw / 2 + cpx * 1.35, 1, cpx, 600, P.white, 'left', SANS, -.01); g.restore();
+    g.restore();
+  }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- static block (the reference's grammar: never moves)
+function drawStatic() {
+  const px = 72 * u, y0 = 880 * u;
+  text(C.head1, CX, y0, px, 600, P.white, 'center', SANS, -.04);
+  text(C.head2, CX, y0 + 78 * u, px, 600, P.white, 'center', SANS, -.04);
+  text(C.accent, CX, y0 + 150 * u, 44 * u, 500, P.lilac, 'center', SANS, -.02);
+  const cpx = 42 * u, cw = tw(C.cta, cpx, 600), ay = 1110 * u, ax = CX - 26 * u;
+  text(C.cta, ax, ay, cpx, 600, P.white, 'center', SANS, -.02);
+  const nx = ax + cw / 2 + 18 * u;
+  g.strokeStyle = P.white; g.lineWidth = 4.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(nx, ay); g.lineTo(nx + 30 * u, ay); g.moveTo(nx + 17 * u, ay - 13 * u); g.lineTo(nx + 30 * u, ay); g.lineTo(nx + 17 * u, ay + 13 * u); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(ax - cw / 2, ay + 32 * u, cw + 48 * u, 3 * u);   // text-link underline
+  const im = IM.wordmarkWhite; if (im) { const lh = 58 * u, lw = lh * im.naturalWidth / im.naturalHeight; g.drawImage(im, CX - lw / 2, 1194 * u - lh / 2, lw, lh); }
+}
+
+// ---------------------------------------------------------------- ground: Drumee's static-ad background (sampled)
+function glow(x, y, r, col, a) { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(.45, col + '88'); rg.addColorStop(1, col + '00'); g.save(); g.globalAlpha = a; g.fillStyle = rg; g.fillRect(0, 0, W, H); g.restore(); }
+function drawGround() {
+  g.fillStyle = P.ground; g.fillRect(0, 0, W, H);
+  glow(W, 0, 620 * u, P.glow, .9); glow(0, H, 480 * u, P.glow2, .55);
+  g.strokeStyle = 'rgba(255,255,255,.03)'; g.lineWidth = 1.5 * u; g.beginPath();
+  for (let x = 120 * u; x < W; x += 120 * u) { g.moveTo(x, 0); g.lineTo(x, H); }
+  for (let y = 120 * u; y < H; y += 120 * u) { g.moveTo(0, y); g.lineTo(W, y); }
+  g.stroke();
+}
+
+function draw(T) {
+  const t = loopT(T, DUR);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  drawGround(); drawList(t); drawStatic();
+}
+window.draw = window.seek = draw;
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
+window.renderFrame = (i, opts = {}) => {
+  const times = subframeTimes(i, { fps: TL.fps || 30, sub: 6, shutter: .5, fast: [], hardCuts: [], ...opts });   // no dur clamp: loopT wraps
+  times.forEach((ts, k) => { draw(ts); ag.globalAlpha = 1 / (k + 1); ag.drawImage(cv, 0, 0); });
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(acc, 0, 0);
+};
+(async () => {
+  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/${f.file.endsWith('.ttf') ? 'ttf' : 'woff2'};base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
+  await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
+  draw(0); window.ready = true;
+})();
+</script></body></html>

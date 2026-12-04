@@ -1,0 +1,116 @@
+{
+  "_doc": "Drumee C08 loop 'Who has the latest version?' 9:16, seamless 8.889 s loop (4 bars at 108 BPM). Grammar adapted from a scrolling-calendar loop reference (endless list of the pain + static line that answers it). Copy: plan hook + landing-page line; file names, times and channels are ours (generic, no brands).",
+  "name": "C08-versionloop-916",
+  "bpm": 108,
+  "duration": 8.889,
+  "fps": 30,
+  "loop": true,
+  "langs": [
+    "en"
+  ],
+  "formats": {
+    "V": "1080x1920"
+  },
+  "fonts": [
+    {
+      "family": "Geist",
+      "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+      "style": "normal",
+      "weight": "100 900"
+    },
+    {
+      "family": "Geist Mono",
+      "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+      "style": "normal",
+      "weight": "100 900"
+    }
+  ],
+  "images": {
+    "wordmarkWhite": "assets/brand/wordmark-white.svg"
+  },
+  "palette": {
+    "ground": "#0C0A22",
+    "glow": "#403CB7",
+    "glow2": "#302E93",
+    "rowTop": "#6A61FF",
+    "rowBot": "#433CC5",
+    "violet": "#5950FF",
+    "lilac": "#9993FF",
+    "lilac2": "#B1ADFF",
+    "lavender": "#E4E3FF",
+    "white": "#FFFFFF",
+    "grey": "#8E8BA8",
+    "email": "#FFB86B",
+    "chat": "#7FE0C2",
+    "drive": "#8FB7FF",
+    "DM": "#FF8FC7"
+  },
+  "rows": [
+    [
+      "9:02",
+      "Brand_brief_v3.pdf",
+      "email"
+    ],
+    [
+      "9:47",
+      "Brand_brief_v3_final.pdf",
+      "chat"
+    ],
+    [
+      "10:31",
+      "Brand_brief_v3_final_FINAL.pdf",
+      "drive"
+    ],
+    [
+      "11:15",
+      "Brand_brief_v4_client-edits.pdf",
+      "email"
+    ],
+    [
+      "12:40",
+      "Brand_brief_v4_USE-THIS.pdf",
+      "DM"
+    ],
+    [
+      "1:58",
+      "Brand_brief_v4_final_v2.pdf",
+      "chat"
+    ],
+    [
+      "3:12",
+      "Brand_brief_v5_FINAL-final.pdf",
+      "email"
+    ],
+    [
+      "4:36",
+      "Brand_brief_v5_real-final.pdf",
+      "drive"
+    ]
+  ],
+  "steps_per_loop": 16,
+  "copy": {
+    "en": {
+      "head1": "Who has the",
+      "head2": "latest version?",
+      "accent": "Talk about the file next to the file.",
+      "cta": "Start for $1"
+    }
+  },
+  "sources": {
+    "head1+head2": "December plan v6, approved hook C08 'Who has the latest version?' (ICP table: agencies ask \"which version is final?\")",
+    "accent": "Landing page: 'Talk about the file next to the file. No copying links between apps, no hunting for the latest version.'",
+    "cta": "Landing page button 'Start for $1'",
+    "rows": "ours: one generic file name re-sent through generic channels (email, chat, drive, DM); no product names, no people",
+    "ground": "Drumee static ad (sampled)",
+    "logo": "wordmark-white.svg, as on Drumee's static ad",
+    "grammar": "reference loop: endless scrolling list + static headline + text CTA + logo; its stat, wording, product and colours are not used"
+  },
+  "icons": {
+    "file": [
+      "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+      "M14 2v5a1 1 0 0 0 1 1h5",
+      "M16 13H8",
+      "M16 17H8"
+    ]
+  }
+}
