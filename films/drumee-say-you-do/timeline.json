@@ -1,0 +1,442 @@
+{
+ "_doc": "Drumee C10 'Let's say you do' 9:16, 37.6 s, voice-over. Future-pacing grammar adapted from the user's reference; continues C09's owner insight. Times are on the edited audio (audio_edit.py).",
+ "name": "C10-sayyoudo-916",
+ "bpm": 118,
+ "duration": 37.6,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "wordmark": "assets/brand/wordmark.svg",
+  "wordmarkWhite": "assets/brand/wordmark-white.svg",
+  "lp": "assets/lp/lp_hero.png",
+  "stage": "assets/lp/team_offer_stage-CU3JwyQJ.webp",
+  "files": "assets/lp/team_offer_space_files-BwL8AFE3.webp",
+  "chat": "assets/lp/team_offer_space_chat-LhyjbKcN.webp",
+  "docs": "assets/lp/team_offer_space_docs-DStZbCMJ.webp",
+  "sharing": "assets/lp/team_offer_space_sharing-B_IbC5Lv.webp"
+ },
+ "caps": [
+  [
+   0.1,
+   0.98,
+   "Let's talk about"
+  ],
+  [
+   0.98,
+   1.96,
+   "this moment."
+  ],
+  [
+   1.96,
+   2.84,
+   "You're deciding whether"
+  ],
+  [
+   2.84,
+   3.7,
+   "to try Drumee"
+  ],
+  [
+   3.7,
+   4.42,
+   "for $1\u2026"
+  ],
+  [
+   4.9,
+   5.7,
+   "or go back"
+  ],
+  [
+   5.7,
+   6.1,
+   "to answering"
+  ],
+  [
+   6.1,
+   7.46,
+   "everyone's questions."
+  ],
+  [
+   7.46,
+   7.82,
+   "Let's say"
+  ],
+  [
+   7.82,
+   8.42,
+   "you do."
+  ],
+  [
+   8.42,
+   9.0,
+   "You make one"
+  ],
+  [
+   9.0,
+   9.64,
+   "workspace for"
+  ],
+  [
+   9.64,
+   10.36,
+   "the team."
+  ],
+  [
+   10.36,
+   10.74,
+   "The files"
+  ],
+  [
+   10.74,
+   11.5,
+   "go in."
+  ],
+  [
+   11.5,
+   12.26,
+   "The chat sits"
+  ],
+  [
+   12.26,
+   12.8,
+   "right next"
+  ],
+  [
+   12.8,
+   13.34,
+   "to them."
+  ],
+  [
+   13.34,
+   14.2,
+   "A message becomes"
+  ],
+  [
+   14.2,
+   14.98,
+   "a task."
+  ],
+  [
+   14.98,
+   15.56,
+   "And your client"
+  ],
+  [
+   15.56,
+   16.52,
+   "gets one link"
+  ],
+  [
+   16.52,
+   17.3,
+   "with a password"
+  ],
+  [
+   17.3,
+   18.02,
+   "and an"
+  ],
+  [
+   18.02,
+   18.94,
+   "expiry date."
+  ],
+  [
+   18.94,
+   19.76,
+   "Pretty soon,"
+  ],
+  [
+   19.76,
+   20.54,
+   "nobody's asking you"
+  ],
+  [
+   20.54,
+   21.06,
+   "where the final"
+  ],
+  [
+   21.06,
+   21.92,
+   "file is."
+  ],
+  [
+   21.92,
+   22.82,
+   "New hires find"
+  ],
+  [
+   22.82,
+   23.66,
+   "everything on"
+  ],
+  [
+   23.66,
+   24.46,
+   "day one."
+  ],
+  [
+   24.46,
+   24.8,
+   "And the"
+  ],
+  [
+   24.8,
+   25.64,
+   "tool bills?"
+  ],
+  [
+   25.64,
+   26.42,
+   "One plan for"
+  ],
+  [
+   26.42,
+   27.5,
+   "the whole team."
+  ],
+  [
+   27.5,
+   27.9,
+   "Heck,"
+  ],
+  [
+   27.9,
+   28.56,
+   "you might even"
+  ],
+  [
+   28.56,
+   29.12,
+   "switch your phone"
+  ],
+  [
+   29.12,
+   29.7,
+   "off at dinner."
+  ],
+  [
+   29.7,
+   30.82,
+   "Because your team"
+  ],
+  [
+   30.82,
+   31.6,
+   "isn't waiting on"
+  ],
+  [
+   31.6,
+   32.1,
+   "you anymore."
+  ],
+  [
+   32.56,
+   33.16,
+   "They're just getting"
+  ],
+  [
+   33.16,
+   34.06,
+   "on with it."
+  ],
+  [
+   34.55,
+   35.31,
+   "Drumee."
+  ],
+  [
+   35.31,
+   37.0,
+   "Start for $1."
+  ]
+ ],
+ "palette": {
+  "ground": "#5B54F2",
+  "ground2": "#4840D8",
+  "night": "#0B0A21",
+  "indigo": "#433CC5",
+  "violet": "#5950FF",
+  "lilac2": "#B1ADFF",
+  "paper": "#F7F7FB",
+  "lav": "#E4E3FF",
+  "ink": "#0B0A21",
+  "ink2": "#3A3754",
+  "grey": "#5C5975",
+  "line": "#ECEBF4",
+  "white": "#FFFFFF",
+  "green": "#1F8A5B"
+ },
+ "copy": {
+  "en": {
+   "wsTitle": "Create a workspace",
+   "wsLabel": "Workspace name",
+   "wsName": "Lumen Studio",
+   "wsBtn": "Create",
+   "bubble": "Can someone update slide 4 with the new pricing?",
+   "bubbleWho": "Sarah",
+   "createTask": "Create task",
+   "todo": "To do",
+   "taskName": "Update slide 4 pricing",
+   "planName": "Team",
+   "planPrice": "$29",
+   "planPer": "/mo",
+   "planNote": "One price for the team, not per seat",
+   "planOffer": "US$1 first month",
+   "planFeat": [
+    "Files, chat, tasks and meetings",
+    "Guest access and share links",
+    "Admin panel"
+   ],
+   "lockDate": "Thursday, December 4",
+   "lockClock": "9:47",
+   "lockNone": "No notifications",
+   "end1": "Run your team's client work",
+   "end2": "in one workspace.",
+   "offer": "US$1 first month, then US$29/mo for the team",
+   "cta": "Start for $1",
+   "joined": "Mia joined Lumen Studio"
+  }
+ },
+ "sources": {
+  "end1+end2": "Team US$1 landing page H1 (verbatim)",
+  "planFeat": "drumee.com/pricing Team features (Guest access, Admin panel) + approved wording",
+  "screens": "Team US$1 landing page product images (real)",
+  "music": "ElevenLabs 'Bright Brief' (user), audio_edit.py",
+  "vo": "ElevenLabs Wyman (user)"
+ },
+ "icons": {
+  "bell": [
+   "M10.268 21a2 2 0 0 0 3.464 0",
+   "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+  ],
+  "filter": [
+   "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
+  ],
+  "check-check": [
+   "M18 6 7 17l-5-5",
+   "m22 10-7.5 7.5L13 16"
+  ],
+  "x": [
+   "M18 6 6 18",
+   "m6 6 12 12"
+  ],
+  "calendar": [
+   "M8 2v3",
+   "M16 2v3",
+   "M3 9h18",
+   "M5.0 3.0h14.0a2.0 2.0 0 0 1 2.0 2.0v14.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-14.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "credit-card": [
+   "M6 14h2",
+   "M4.0 5.0h16.0a2.0 2.0 0 0 1 2.0 2.0v10.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-10.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "message-circle": [
+   "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"
+  ],
+  "mail": [
+   "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",
+   "M4.0 4.0h16.0a2.0 2.0 0 0 1 2.0 2.0v12.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-12.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "file-spreadsheet": [
+   "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+   "M14 2v5a1 1 0 0 0 1 1h5",
+   "M8 13h2",
+   "M14 13h2",
+   "M8 17h2",
+   "M14 17h2"
+  ],
+  "video": [
+   "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
+   "M4.0 6.0h10.0a2.0 2.0 0 0 1 2.0 2.0v8.0a2.0 2.0 0 0 1 -2.0 2.0h-10.0a2.0 2.0 0 0 1 -2.0 -2.0v-8.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "user-plus": [
+   "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+   "M5.0 7.0a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0"
+  ],
+  "circle-check": [
+   "m16 9-5.5 5.5L8 12",
+   "M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0"
+  ],
+  "paperclip": [
+   "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"
+  ],
+  "lock": [
+   "M7 11V7a5 5 0 0 1 10 0v4",
+   "M5.0 11.0h14.0a2.0 2.0 0 0 1 2.0 2.0v7.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-7.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "list-checks": [
+   "M13 5h8",
+   "M13 12h8",
+   "M13 19h8",
+   "m3 17 2 2 4-4",
+   "m3 7 2 2 4-4"
+  ]
+ },
+ "scenes": [
+  {
+   "t": 0,
+   "id": "hook"
+  },
+  {
+   "t": 8.154,
+   "id": "ws"
+  },
+  {
+   "t": 10.36,
+   "id": "files"
+  },
+  {
+   "t": 13.34,
+   "id": "task"
+  },
+  {
+   "t": 14.98,
+   "id": "link"
+  },
+  {
+   "t": 18.94,
+   "id": "soon"
+  },
+  {
+   "t": 21.92,
+   "id": "hire"
+  },
+  {
+   "t": 24.46,
+   "id": "bills"
+  },
+  {
+   "t": 27.5,
+   "id": "lock"
+  },
+  {
+   "t": 29.7,
+   "id": "mont"
+  },
+  {
+   "t": 34.35,
+   "id": "end"
+  }
+ ]
+}
