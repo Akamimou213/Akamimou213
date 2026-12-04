@@ -4,18 +4,18 @@ Meta ad for the Team US$1 campaign, aimed at owners. Future-pacing grammar adapt
 
 | Time | Picture | VO (captions as word pills in the safe zone) |
 |---|---|---|
-| 0–8.15 | Real Team US$1 landing page; cursor finds "Get started for $1", a pause icon freezes the moment; click on "do" | "Let's talk about this moment… Let's say you do." |
-| 8.15 | Kick drop. Native "Create a workspace" (Lumen Studio) | "You make one workspace for the team." |
-| 10.4 | Real files + chat screen: files drop into the grid, the camera pans to the chat beside them | "The files go in. The chat sits right next to them." |
-| 13.3 | Native: hover → Create task → card lands in To do | "A message becomes a task." |
+| 0–8.15 | Real Team US$1 landing page, almost full-bleed; a pause icon freezes the moment; on "or go back to answering everyone's questions" five notifications pile in, one per word beat (buzz each); the click on "do" sweeps them away | "Let's talk about this moment… Let's say you do." |
+| 8.15–15.0 | One continuous shot: native "Create a workspace" (Lumen Studio) → Create → the real files screen, empty; files drop into the grid → camera pans to the chat beside them → hover Sarah's real message → Create task → "Review branding sections" lands in To do | "You make one workspace for the team. The files go in. The chat sits right next to them. A message becomes a task." |
 | 15.0 | Real landing-page share card; Password and Link expires light up on the words | "…one link with a password and an expiry date." |
 | 18.9 / 21.9 | Real team chat; real doc + "Mia joined Lumen Studio" | "Pretty soon… New hires find everything on day one." |
-| 24.5 | Native Team plan card: $29/mo, "One price for the team, not per seat", US$1 first month | "And the tool bills? One plan for the whole team." |
+| 24.5 | Four generic "per seat" tool bills stack up (no prices, no brands), then collapse into the Team plan card: $29/mo, "One price for the team, not per seat", US$1 first month | "And the tool bills? One plan for the whole team." |
 | 27.5 | C09 lock screen 9:47, "No notifications", phone switches off on "off" | "Heck, you might even switch your phone off at dinner." |
-| 29.7 | Montage of the real screens, cut on the music's 2-beat grid | "Because your team isn't waiting on you anymore…" |
-| 34.35 | End card: the landing page H1 "Run your team's client work in one workspace.", offer, wordmark + CTA on one line; final music hit on "Drumee." | "Drumee. Start for $1." |
+| 29.7 | Native task board: five cards move To do → In progress → Complete by themselves, one move per beat, until everything is done | "Because your team isn't waiting on you anymore. They're just getting on with it." |
+| 34.35 | End card filling the frame: the landing page H1 "Run your team's / client work / in one workspace.", offer, wordmark + CTA on one line | "Drumee. Start for $1." |
 
 Claims: client sharing is shown as a share link (password, expiry, view only), not as a guest in the workspace (Team = 1 workspace). No AI, no stats, no member count. The plan card lists only Team features from drumee.com/pricing plus approved wording. Names are fictional.
+
+v2 (after feedback): product window almost full-bleed (runs on under Meta's bottom UI, no copy there), notifications fill the hook's dead air, the build is one continuous shot, the bills beat is shown, the repeated montage is replaced by the self-running board, bigger end card.
 
 ## Build
 ```bash

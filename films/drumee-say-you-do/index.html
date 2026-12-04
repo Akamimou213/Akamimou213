@@ -18,7 +18,8 @@ const SANS = '"Geist", sans-serif';
 const u = W / 1080;
 window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
 const X0 = 96 * u, X1 = 936 * u, CX = W / 2;
-const WIN = { x: 70 * u, y: 292 * u, w: 940 * u, h: 820 * u, r: 36 * u };      // the product window
+const WIN = { x: 40 * u, y: 262 * u, w: 1000 * u, h: 1500 * u, r: 40 * u };     // the product window: full width, runs on behind Meta's bottom UI (no copy below the safe line)
+const FY = 750 * u;                                                             // camera focus line: middle of the safe zone
 const CAP_Y = 1192 * u;
 const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
 
@@ -36,11 +37,11 @@ function icon(name, x, y, size, col, lw = 2) {
   g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; for (const p of ICON[name]) g.stroke(p); g.restore();
 }
 // camera on an image inside the window: (cx, cy) image point at window centre, s = screen px per image px
-function camImage(k, cx, cy, s) {
+function camImage(k, cx, cy, s) {   // image point (cx, cy) lands on (CX, FY)
   const im = IM[k]; if (!im) return;
-  g.drawImage(im, WIN.x + WIN.w / 2 - cx * s, WIN.y + WIN.h / 2 - cy * s, im.naturalWidth * s, im.naturalHeight * s);
+  g.drawImage(im, CX - cx * s, FY - cy * s, im.naturalWidth * s, im.naturalHeight * s);
 }
-const imToScreen = (cx, cy, s, x, y) => [WIN.x + WIN.w / 2 + (x - cx) * s, WIN.y + WIN.h / 2 + (y - cy) * s];
+const imToScreen = (cx, cy, s, x, y) => [CX + (x - cx) * s, FY + (y - cy) * s];
 function windowFrame(fn, enter, bg = P.white) {
   const sp = spring(enter, 210, 21);
   g.save(); const sc = lerp(.9, 1, sp), cy = WIN.y + WIN.h / 2; g.translate(CX, cy + (1 - sp) * 80 * u); g.scale(sc, sc); g.translate(-CX, -cy);
@@ -60,138 +61,166 @@ function ripple(x, y, t0, t) { const k = (t - t0) / .45; if (k < 0 || k > 1) ret
 const path = (t, kf) => { let [x, y] = kf[0].slice(1); for (let i = 1; i < kf.length; i++) { const [t1, x1, y1] = kf[i], t0 = kf[i - 1][0], e = ease(t, t0, t1); x = lerp(x, x1, e); y = lerp(y, y1, e); } return [x * u, y * u]; };
 
 // ---------------------------------------------------------------- shots
-const T = { hook: 0, ws: 8.154, files: 10.36, chat: 11.5, task: 13.34, link: 14.98, soon: 18.94, hire: 21.92, bills: 24.46, lock: 27.5, off: 29.12, mont: 29.7, end: 34.35 };
+const T = { hook: 0, build: 8.154, files: 10.36, chat: 11.5, task: 13.34, link: 14.98, soon: 18.94, hire: 21.92, bills: 24.46, one: 25.64, lock: 27.5, off: 29.12, board: 29.7, end: 34.35 };
 
-function shotHook(t) {   // real Team US$1 landing page; the cursor finds the CTA; the moment freezes; "let's say you do" -> click
+// ---- notification sprites (C09 style): the "answering everyone's questions" path
+const NW = 800, NH = 78, SS = 2, SPR = [];
+const NOTE = [['Jem', "Where's the final file?", 'message-circle', '#21705D'], ['Lumen Co.', 'The link says access denied.', 'mail', '#A04D1C'],
+              ['Paolo', 'Can you add the new hire?', 'message-circle', '#433CC5'], ['Aisha', 'Which deck did we send?', 'message-circle', '#6A33B0'],
+              ['Billing', '2 more seats added.', 'credit-card', '#4A5266']];
+const NT = [4.95, 5.42, 5.86, 6.22, 6.78], NPOS = [[520, 430, -2.2], [560, 560, 1.8], [515, 690, -1.2], [565, 820, 2.1], [530, 950, -1.6]];
+function makeNotif(k) {
+  const [who, msg, ic, col] = NOTE[k], c2 = document.createElement('canvas'); c2.width = NW * SS; c2.height = NH * SS;
+  const c = c2.getContext('2d'); c.scale(SS, SS);
+  c.fillStyle = 'rgba(250,250,255,.97)'; c.beginPath(); c.roundRect(0, 0, NW, NH, 26); c.fill();
+  c.fillStyle = col; c.beginPath(); c.roundRect(16, 15, 48, 48, 13); c.fill();
+  c.save(); c.translate(27, 26); c.strokeStyle = '#fff'; c.lineWidth = 2.2; c.lineCap = 'round'; c.lineJoin = 'round'; for (const p of ICON[ic]) c.stroke(p); c.restore();
+  c.font = `650 29px ${SANS}`; c.fillStyle = P.ink; c.textBaseline = 'middle'; c.fillText(who, 82, 40); const ww = c.measureText(who).width;
+  c.font = `450 29px ${SANS}`; c.fillStyle = P.ink2; c.fillText(msg, 94 + ww, 40);
+  c.font = `500 21px ${SANS}`; c.fillStyle = P.grey; c.textAlign = 'right'; c.fillText('now', NW - 22, 40);
+  return c2;
+}
+
+function shotHook(t) {   // real Team US$1 landing page; the moment freezes; the other path (everyone's questions) piles in; the click sweeps it away
   const im = IM.lp; if (!im) return;
-  const s = 940 / 1080, h = im.naturalHeight * s;                          // page fills the window width
-  windowFrame(() => { g.drawImage(im, WIN.x, WIN.y - 8 * u, WIN.w, h * u);
-    const fr = ease(t, 1.05, 1.35) * (1 - ease(t, 7.45, 7.7));            // freeze: dim + pause icon
+  const s = 1000 / 1080, fr = ease(t, 1.05, 1.35) * (1 - ease(t, 7.45, 7.7));
+  windowFrame(() => { g.fillStyle = P.white; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); g.drawImage(im, WIN.x, WIN.y - 6 * u, WIN.w, im.naturalHeight * s * u);
     if (fr > 0) { g.fillStyle = `rgba(30,26,80,${.16 * fr})`; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); }
   }, t + 1);
-  const bx = WIN.x + 540 * s * u, by = WIN.y - 8 * u + 827 * s * u;          // "Get started for $1" centre
-  const fr = ease(t, 1.05, 1.35) * (1 - ease(t, 7.45, 7.7)), pop = spring(t - 1.05, 300, 18) * (1 - ease(t, 7.45, 7.7));
-  if (fr > 0) {                                                              // pause icon
-    g.save(); g.globalAlpha = fr * .92; g.translate(214 * u, 1004 * u); g.scale(.62, .62); g.scale(lerp(.6, 1, pop), lerp(.6, 1, pop));
-    g.fillStyle = 'rgba(255,255,255,.8)'; rrect(-80 * u, -80 * u, 160 * u, 160 * u, 40 * u); g.fill();
+  const bx = WIN.x + 540 * s * u, by = WIN.y - 6 * u + 827 * s * u;          // "Get started for $1"
+  const pop = spring(t - 1.05, 300, 18);
+  if (fr > 0) {                                                              // pause icon, left of the button
+    g.save(); g.globalAlpha = fr * .92; g.translate(190 * u, by); g.scale(.62 * lerp(.6, 1, pop), .62 * lerp(.6, 1, pop));
+    g.fillStyle = 'rgba(255,255,255,.85)'; rrect(-80 * u, -80 * u, 160 * u, 160 * u, 40 * u); g.fill();
     g.fillStyle = P.indigo; rrect(-42 * u, -48 * u, 28 * u, 96 * u, 8 * u); g.fill(); rrect(14 * u, -48 * u, 28 * u, 96 * u, 8 * u); g.fill(); g.restore();
   }
+  // "…try Drumee for $1": the button glows on "$1"
+  const glow = ease(t, 3.75, 4.0) * (1 - ease(t, 4.8, 5.1));
+  if (glow > 0) { g.save(); g.globalAlpha = glow; g.strokeStyle = '#fff'; g.lineWidth = 6 * u; g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 30 * u; rrect(bx - 205 * u, by - 52 * u, 410 * u, 104 * u, 52 * u); g.stroke(); g.restore(); }
+  // "…or go back to answering everyone's questions": the notifications pile in, one per beat, the page shakes; the click blows them away
+  let shake = 0; for (const tn of NT) if (t >= tn && t < tn + .2) shake += Math.sin((t - tn) * 2 * Math.PI * 36) * (1 - (t - tn) / .2);
+  const sweep = clamp((t - 7.9) / .3);
+  SPR.forEach((spr, k) => {
+    if (t < NT[k] || sweep >= 1) return;
+    const a = spring(t - NT[k], 260, 19), [x, y, r] = NPOS[k], dir = k % 2 ? 1 : -1;
+    const sx = x * u + shake * 5 * u + dir * E.inCubic(sweep) * 900 * u, sy = y * u - (1 - a) * 50 * u;
+    g.save(); g.globalAlpha = clamp((t - NT[k]) / .08) * (1 - sweep); g.translate(sx, sy); g.rotate((r * a + dir * sweep * 25) * Math.PI / 180); g.scale(lerp(1.08, 1, a) * u, lerp(1.08, 1, a) * u);
+    g.shadowColor = 'rgba(20,14,90,.35)'; g.shadowBlur = 30; g.shadowOffsetY = 10; g.drawImage(spr, -NW / 2, -NH / 2, NW, NH); g.restore();
+  });
   const [x, y] = path(t, [[0, 900, 1500], [.9, bx / u + 30, by / u + 8], [4.9, bx / u + 34, by / u + 10], [6.2, bx / u + 10, by / u + 14], [7.6, bx / u + 22, by / u + 6]]);
-  const press = Math.sin(Math.PI * clamp((t - 7.88) / .2));
-  ripple(x, y, 7.9, t); cursor(x, y, press);
+  ripple(x, y, 7.9, t); cursor(x, y, Math.sin(Math.PI * clamp((t - 7.88) / .2)));
 }
 
-function shotWorkspace(t) {   // native "Create a workspace" modal: the name types in, Create is clicked
+// ---- one continuous shot: create the workspace -> it becomes the real files screen -> files drop in -> pan to the chat -> a message becomes a task
+const CELLS = []; for (let r = 0; r < 3; r++) for (let c = 0; c < (r < 2 ? 5 : 2); c++) CELLS.push([186 + c * 288, 656 + r * 368, 240, 340]);
+const MSG = [1938, 556, 640, 112];                                           // Sarah K.'s message in the real chat screenshot
+function shotBuild(t) {    // t from T.build
+  const tf = T.files - T.build, tc = T.chat - T.build, tk = T.task - T.build;
+  const pan = ease(t, tc - .05, tc + .7, E.inOutQuart), push = (1 - pan) * t * .01;
+  const cx = lerp(905, 2350, pan), cy = lerp(700, 640, pan), s = lerp(.68, .97, pan) * (1 + push) * u;
   windowFrame(() => {
-    g.fillStyle = '#F4F4FA'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
-    const mx = 150 * u, my = 470 * u, mw = 780 * u, mh = 470 * u;
-    g.save(); g.shadowColor = 'rgba(20,14,90,.18)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.white; rrect(mx, my, mw, mh, 28 * u); g.fill(); g.restore();
-    text(C.wsTitle, mx + 50 * u, my + 70 * u, 40 * u, 700, P.ink, 'left', -.03);
-    text(C.wsLabel, mx + 50 * u, my + 150 * u, 25 * u, 550, P.ink2, 'left', 0);
-    g.strokeStyle = P.violet; g.lineWidth = 3 * u; rrect(mx + 50 * u, my + 180 * u, mw - 100 * u, 84 * u, 18 * u); g.stroke();
-    const n = Math.floor(clamp((t - .45) / .8) * C.wsName.length), typed = C.wsName.slice(0, n);
-    text(typed, mx + 76 * u, my + 223 * u, 34 * u, 550, P.ink, 'left', -.01);
-    if (Math.floor(t * 3) % 2 === 0 || n < C.wsName.length) { const cx2 = mx + 80 * u + tw(typed, 34 * u, 550, -.01); g.fillStyle = P.violet; g.fillRect(cx2, my + 202 * u, 3 * u, 42 * u); }
-    const bw = 210 * u, bh = 80 * u, bx = mx + mw - 50 * u - bw, by = my + 320 * u, pr = Math.sin(Math.PI * clamp((t - 1.55) / .2));
-    g.save(); g.translate(bx + bw / 2, by + bh / 2); g.scale(1 - .05 * pr, 1 - .05 * pr); g.fillStyle = P.indigo; rrect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill();
-    text(C.wsBtn, 0, 1, 31 * u, 650, P.white, 'center', -.01); g.restore();
-    const ok = spring(t - 1.75, 260, 20);
-    if (t > 1.75) { g.save(); g.globalAlpha = clamp((t - 1.75) / .1); g.fillStyle = P.green; g.beginPath(); g.arc(mx + 74 * u, by + bh / 2, 22 * u * ok, 0, 7); g.fill();
-      icon('circle-check', mx + 74 * u, by + bh / 2, 30 * u * ok, P.white, 2.4); g.restore(); }
-  }, t);
-  const [x, y] = path(t, [[0, 980, 1060], [1.35, 820, 880], [1.9, 840, 900]]);
-  ripple(x, y, 1.57, t); cursor(x, y, Math.sin(Math.PI * clamp((t - 1.5) / .2)));
-}
-
-// files + chat: ONE real screenshot, the camera pans from the files grid to the chat beside it
-const CELLS = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) CELLS.push([186 + c * 288, 656 + r * 368, 240, 340]);
-function shotFiles(t) {    // t from T.files; chat beat at T.chat - T.files
-  const pan = ease(t, T.chat - T.files - .05, T.chat - T.files + .7, E.inOutQuart), push = t * .012;
-  const cx = lerp(930, 2360, pan), cy = lerp(1010, 880, pan), s = lerp(.52, .78, pan) * (1 + push) * u;
-  windowFrame(() => {
+    g.fillStyle = '#F7F8FB'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
     camImage('files', cx, cy, s);
-    CELLS.forEach(([x, y, w, h], i) => {                                   // the files drop into the grid one by one
-      const t0 = .05 + i * .07, sp = spring(t - t0, 260, 19);
-      const [sx, sy] = imToScreen(cx, cy, s, x - 8, y - 8);
+    CELLS.forEach(([x, y, w, h], i) => {                                   // empty workspace until "the files go in"
+      const t0 = tf + .05 + i * .07, sp = spring(t - t0, 260, 19), [sx, sy] = imToScreen(cx, cy, s, x - 8, y - 8);
       g.fillStyle = P.white; g.fillRect(sx, sy, (w + 16) * s, (h + 16) * s);
       if (t < t0) return;
-      const im = IM.files, [dx, dy] = imToScreen(cx, cy, s, x, y), sc = lerp(.6, 1, sp);
+      const [dx, dy] = imToScreen(cx, cy, s, x, y), sc = lerp(.6, 1, sp);
       g.save(); g.globalAlpha = clamp((t - t0) / .08); g.translate(dx + w * s / 2, dy + h * s / 2 - (1 - sp) * 60 * u); g.scale(sc, sc);
-      g.drawImage(im, x, y, w, h, -w * s / 2, -h * s / 2, w * s, h * s); g.restore();
+      g.drawImage(IM.files, x, y, w, h, -w * s / 2, -h * s / 2, w * s, h * s); g.restore();
     });
+    // the "Create a workspace" modal over it, until Create is clicked
+    const mo = ease(t, 1.25, 1.6, E.inCubic);
+    if (mo < 1) {
+      g.save(); g.fillStyle = `rgba(20,16,70,${.42 * (1 - mo)})`; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
+      const mx = 110 * u, my = 470 * u, mw = 860 * u, mh = 470 * u, sc = lerp(1, .85, mo);
+      g.globalAlpha = 1 - mo; g.translate(CX, my + mh / 2); g.scale(sc, sc); g.translate(-CX, -(my + mh / 2));
+      g.shadowColor = 'rgba(20,14,90,.3)'; g.shadowBlur = 50 * u; g.shadowOffsetY = 16 * u; g.fillStyle = P.white; rrect(mx, my, mw, mh, 30 * u); g.fill(); g.shadowColor = 'transparent';
+      text(C.wsTitle, mx + 54 * u, my + 76 * u, 44 * u, 700, P.ink, 'left', -.03);
+      text(C.wsLabel, mx + 54 * u, my + 158 * u, 27 * u, 550, P.ink2, 'left', 0);
+      g.strokeStyle = P.violet; g.lineWidth = 3 * u; rrect(mx + 54 * u, my + 190 * u, mw - 108 * u, 90 * u, 18 * u); g.stroke();
+      const n = Math.floor(clamp((t - .15) / .55) * C.wsName.length), typed = C.wsName.slice(0, n);
+      text(typed, mx + 82 * u, my + 236 * u, 37 * u, 550, P.ink, 'left', -.01);
+      g.fillStyle = P.violet; g.fillRect(mx + 86 * u + tw(typed, 37 * u, 550, -.01), my + 213 * u, 3 * u, 46 * u);
+      const bw = 230 * u, bh = 86 * u, bx = mx + mw - 54 * u - bw, by = my + 334 * u, pr = Math.sin(Math.PI * clamp((t - 1.0) / .2));
+      g.translate(bx + bw / 2, by + bh / 2); g.scale(1 - .05 * pr, 1 - .05 * pr); g.fillStyle = P.indigo; rrect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill();
+      text(C.wsBtn, 0, 1, 33 * u, 650, P.white, 'center', -.01); g.restore();
+    }
+    // a message becomes a task: hover -> "Create task" -> the task card slides up
+    if (t > tk - .1) {
+      const [mx, my] = imToScreen(cx, cy, s, MSG[0], MSG[1]), mw = MSG[2] * s, mh = MSG[3] * s, hov = ease(t, tk + .1, tk + .25);
+      g.save(); g.globalAlpha = hov; g.strokeStyle = P.violet; g.lineWidth = 4 * u; rrect(mx - 4 * u, my - 4 * u, mw + 8 * u, mh + 8 * u, 22 * u); g.stroke(); g.restore();
+      const mm = spring(t - tk - .2, 280, 20), mw2 = tw(C.createTask, 28 * u, 650, 0) + 96 * u, px = mx + mw - mw2, py = my - 52 * u;
+      if (t > tk + .2 && t < tk + .95) { g.save(); g.globalAlpha = clamp((t - tk - .2) / .08) * (1 - ease(t, tk + .8, tk + .95)); g.translate(px + mw2 / 2, py); g.scale(mm, mm);
+        g.shadowColor = 'rgba(20,14,90,.25)'; g.shadowBlur = 24 * u; g.fillStyle = P.white; rrect(-mw2 / 2, -34 * u, mw2, 68 * u, 18 * u); g.fill(); g.shadowColor = 'transparent';
+        icon('list-checks', -mw2 / 2 + 38 * u, 0, 30 * u, P.indigo, 2.2); text(C.createTask, -mw2 / 2 + 66 * u, 1, 28 * u, 650, P.indigo, 'left', 0); g.restore(); }
+      const fly = spring(t - tk - .8, 200, 20);
+      if (t > tk + .8) { const xx = 110 * u, yy = lerp(1300 * u, 930 * u, fly);
+        g.save(); g.globalAlpha = clamp((t - tk - .8) / .1); g.shadowColor = 'rgba(20,14,90,.3)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.white; rrect(xx, yy, 860 * u, 200 * u, 26 * u); g.fill(); g.shadowColor = 'transparent';
+        g.strokeStyle = P.violet; g.lineWidth = 3 * u; rrect(xx, yy, 860 * u, 200 * u, 26 * u); g.stroke();
+        g.fillStyle = '#6E6B86'; g.beginPath(); g.arc(xx + 40 * u, yy + 44 * u, 8 * u, 0, 7); g.fill(); text(C.todo, xx + 60 * u, yy + 45 * u, 25 * u, 600, P.grey, 'left', 0);
+        text(C.taskName, xx + 34 * u, yy + 104 * u, 36 * u, 700, P.ink, 'left', -.02);
+        g.fillStyle = '#FFF1E6'; rrect(xx + 34 * u, yy + 140 * u, 150 * u, 42 * u, 21 * u); g.fill(); text('Medium', xx + 109 * u, yy + 162 * u, 23 * u, 600, '#A0521C', 'center', 0);
+        g.fillStyle = '#94491F'; g.beginPath(); g.arc(xx + 800 * u, yy + 150 * u, 26 * u, 0, 7); g.fill(); text('SK', xx + 800 * u, yy + 151 * u, 22 * u, 650, P.white, 'center', 0); g.restore(); }
+    }
   }, t);
+  // cursor: Create, then the message
+  const [mx, my] = imToScreen(2350, 640, .97 * u, MSG[0] + MSG[2] - 60, MSG[1] + 60);
+  const [x, y] = path(t, [[0, 880, 1300], [.85, 830, 920], [1.3, 860, 960], [tc, 700, 1150], [tk, mx / u, my / u], [tk + .55, mx / u - 120, my / u - 100], [tk + 1.2, mx / u - 60, my / u - 60]]);
+  const ca = 1 - ease(t, tk + 1.3, tk + 1.5);
+  ripple(x, y, 1.02, t); ripple(x, y, tk + .7, t); cursor(x, y, Math.max(Math.sin(Math.PI * clamp((t - .97) / .2)), Math.sin(Math.PI * clamp((t - tk - .62) / .2))), ca);
 }
-function shotTask(t) {     // native: a chat message becomes a task (hover menu -> Create task -> card lands in To do)
+function shotLink(t) {     // real landing-page stage: push into the share card; Password and Link expires light up on the words
+  const z = ease(t, .1, 1.0, E.inOutQuart), cx = lerp(739, 1112, z), cy = lerp(613, 905, z), s = lerp(.68, 1.5, z) * (1 + t * .01) * u;
   windowFrame(() => {
-    g.fillStyle = '#F6F6FB'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
-    const bx = 120 * u, by = 420 * u;
-    g.fillStyle = '#B5653A'; g.beginPath(); g.arc(bx + 26 * u, by + 26 * u, 26 * u, 0, 7); g.fill(); text('S', bx + 26 * u, by + 27 * u, 26 * u, 650, P.white, 'center', 0);
-    text(C.bubbleWho, bx + 70 * u, by + 14 * u, 26 * u, 650, P.ink, 'left', 0);
-    const bw = 700 * u; g.save(); g.shadowColor = 'rgba(20,14,90,.1)'; g.shadowBlur = 20 * u; g.fillStyle = P.white; rrect(bx + 64 * u, by + 36 * u, bw, 104 * u, 22 * u); g.fill(); g.restore();
-    const hov = ease(t, .25, .4); if (hov > 0) { g.save(); g.globalAlpha = hov; g.strokeStyle = P.violet; g.lineWidth = 3 * u; rrect(bx + 64 * u, by + 36 * u, bw, 104 * u, 22 * u); g.stroke(); g.restore(); }
-    let px = 28 * u; while (tw(C.bubble, px, 450, -.01) > bw - 50 * u) px -= .5 * u;
-    text(C.bubble, bx + 88 * u, by + 88 * u, px, 450, P.ink2, 'left', -.01);
-    // hover menu with "Create task"
-    const mm = spring(t - .35, 280, 20), mw2 = tw(C.createTask, 26 * u, 650, 0) + 90 * u, mx = bx + 64 * u + bw - mw2, my = by - 50 * u;
-    if (t > .35 && t < .95) { g.save(); g.globalAlpha = clamp((t - .35) / .08) * (1 - ease(t, .8, .95)); g.translate(mx + mw2 / 2, my + 30 * u); g.scale(mm, mm);
-      g.shadowColor = 'rgba(20,14,90,.2)'; g.shadowBlur = 20 * u; g.fillStyle = P.white; rrect(-mw2 / 2, -32 * u, mw2, 64 * u, 16 * u); g.fill(); g.shadowColor = 'transparent';
-      icon('list-checks', -mw2 / 2 + 36 * u, 0, 28 * u, P.indigo, 2.2); text(C.createTask, -mw2 / 2 + 62 * u, 1, 26 * u, 650, P.indigo, 'left', 0); g.restore(); }
-    // To do column + the task card flying in
-    const cx0 = 120 * u, cy0 = 640 * u;
-    g.fillStyle = '#ECEBFA'; rrect(cx0, cy0, 840 * u, 400 * u, 24 * u); g.fill();
-    g.fillStyle = '#6E6B86'; g.beginPath(); g.arc(cx0 + 36 * u, cy0 + 44 * u, 8 * u, 0, 7); g.fill();
-    text(C.todo, cx0 + 58 * u, cy0 + 45 * u, 28 * u, 650, P.ink, 'left', 0);
-    const fly = spring(t - .82, 200, 20);
-    if (t > .82) { const yy = lerp(by + 40 * u, cy0 + 90 * u, fly), xx = lerp(bx + 64 * u, cx0 + 30 * u, fly);
-      g.save(); g.globalAlpha = clamp((t - .82) / .08); g.shadowColor = 'rgba(20,14,90,.18)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 8 * u; g.fillStyle = P.white; rrect(xx, yy, 780 * u, 150 * u, 20 * u); g.fill(); g.shadowColor = 'transparent';
-      text(C.taskName, xx + 30 * u, yy + 48 * u, 32 * u, 650, P.ink, 'left', -.01);
-      g.fillStyle = '#FFF1E6'; rrect(xx + 30 * u, yy + 88 * u, 150 * u, 40 * u, 20 * u); g.fill(); text('Medium', xx + 105 * u, yy + 109 * u, 22 * u, 600, '#A0521C', 'center', 0);
-      g.fillStyle = '#B5653A'; g.beginPath(); g.arc(xx + 730 * u, yy + 108 * u, 22 * u, 0, 7); g.fill(); text('S', xx + 730 * u, yy + 109 * u, 22 * u, 650, P.white, 'center', 0); g.restore(); }
-  }, t);
-  const [x, y] = path(t, [[0, 700, 760], [.4, mxDummy(), 380], [.75, 800, 382], [1.2, 830, 420]]);
-  ripple(x, y, .72, t); cursor(x, y, Math.sin(Math.PI * clamp((t - .66) / .2)));
-}
-function mxDummy() { return 780; }
-function shotLink(t) {     // real landing-page stage: push into the share card; the password and expiry rows light up on the words
-  const z = ease(t, .1, 1.0, E.inOutQuart), cx = lerp(739, 1112, z), cy = lerp(613, 905, z), s = lerp(.62, 1.42, z) * (1 + t * .01) * u;
-  windowFrame(() => {
-    g.fillStyle = '#ECEBFF'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
-    camImage('stage', cx, cy, s);
-    for (const [y, t0] of [[900, 1.55], [822, 2.4]]) {                     // Password (1.55 s), Link expires (2.4 s)
+    g.fillStyle = '#ECEBFF'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); camImage('stage', cx, cy, s);
+    for (const [y, t0] of [[900, 1.55], [822, 2.4]]) {
       const a = ease(t, t0, t0 + .2); if (a <= 0) continue;
       const [x1, y1] = imToScreen(cx, cy, s, 822, y - 36);
       g.save(); g.globalAlpha = a * .9; g.strokeStyle = P.violet; g.lineWidth = 5 * u; rrect(x1, y1, 588 * s, 72 * s, 16 * s); g.stroke(); g.restore();
     }
   }, t, '#ECEBFF');
 }
-function shotPan(k, t, a, b, d, bg = P.white) {   // generic slow camera move across a real screenshot
+function shotPan(k, t, a, b, d, bg = P.white) {
   const e = ease(t, 0, d, E.inOutCubic);
   windowFrame(() => { g.fillStyle = bg; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); camImage(k, lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e) * u); }, t, bg);
 }
 function shotHire(t) {
-  shotPan('docs', t, [1500, 900, .5], [1450, 800, .62], 2.6);
-  const sp = spring(t - .25, 220, 20); if (t < .25) return;                // "Mia joined" toast
-  const tw2 = tw(C.joined, 28 * u, 600, -.01) + 110 * u, x = CX - tw2 / 2, y = 1010 * u + (1 - sp) * 60 * u;
-  g.save(); g.globalAlpha = clamp((t - .25) / .1); g.shadowColor = 'rgba(20,14,90,.3)'; g.shadowBlur = 30 * u; g.fillStyle = P.ink; rrect(x, y, tw2, 76 * u, 38 * u); g.fill(); g.shadowColor = 'transparent';
-  g.fillStyle = '#7A3FC4'; g.beginPath(); g.arc(x + 42 * u, y + 38 * u, 22 * u, 0, 7); g.fill(); text('M', x + 42 * u, y + 39 * u, 22 * u, 650, P.white, 'center', 0);
-  text(C.joined, x + 80 * u, y + 39 * u, 28 * u, 600, P.white, 'left', -.01); g.restore();
+  shotPan('docs', t, [1300, 700, .62], [1250, 760, .74], 2.6);
+  const sp = spring(t - .25, 220, 20); if (t < .25) return;
+  const tw2 = tw(C.joined, 30 * u, 600, -.01) + 116 * u, x = CX - tw2 / 2, y = 1000 * u + (1 - sp) * 60 * u;
+  g.save(); g.globalAlpha = clamp((t - .25) / .1); g.shadowColor = 'rgba(20,14,90,.3)'; g.shadowBlur = 30 * u; g.fillStyle = P.ink; rrect(x, y, tw2, 80 * u, 40 * u); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = '#7A3FC4'; g.beginPath(); g.arc(x + 44 * u, y + 40 * u, 24 * u, 0, 7); g.fill(); text('M', x + 44 * u, y + 41 * u, 23 * u, 650, P.white, 'center', 0);
+  text(C.joined, x + 84 * u, y + 41 * u, 30 * u, 600, P.white, 'left', -.01); g.restore();
 }
-function shotBills(t) {    // native pricing card: one plan for the whole team
+// ---- bills: per-seat tool bills stack up, then collapse into the one Team plan
+const BILLS = [['Storage', 'paperclip'], ['Team chat', 'message-circle'], ['Docs', 'file-spreadsheet'], ['Video meetings', 'video']];
+function shotBills(t) {
+  const to = T.one - T.bills;
   windowFrame(() => {
     const gr = g.createLinearGradient(0, WIN.y, 0, WIN.y + WIN.h); gr.addColorStop(0, '#F7F7FB'); gr.addColorStop(1, P.lav); g.fillStyle = gr; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
-    const x = 170 * u, y = 380 * u, w = 740 * u, h = 640 * u;
-    g.save(); g.shadowColor = 'rgba(67,60,197,.25)'; g.shadowBlur = 50 * u; g.shadowOffsetY = 20 * u; g.fillStyle = P.white; rrect(x, y, w, h, 32 * u); g.fill(); g.restore();
-    g.strokeStyle = P.violet; g.lineWidth = 4 * u; rrect(x, y, w, h, 32 * u); g.stroke();
-    text(C.planName, x + 50 * u, y + 70 * u, 40 * u, 700, P.ink, 'left', -.02);
-    const ot = spring(t - 1.2, 260, 18), ow = tw(C.planOffer, 24 * u, 650, 0) + 36 * u;
-    if (t > 1.2) { g.save(); g.translate(x + w - 50 * u - ow / 2, y + 70 * u); g.scale(ot, ot); g.fillStyle = P.violet; rrect(-ow / 2, -24 * u, ow, 48 * u, 24 * u); g.fill(); text(C.planOffer, 0, 1, 24 * u, 650, P.white, 'center', 0); g.restore(); }
-    const pw = tw(C.planPrice, 110 * u, 700, -.04);
-    text(C.planPrice, x + 46 * u, y + 190 * u, 110 * u, 700, P.ink, 'left', -.04); text(C.planPer, x + 52 * u + pw, y + 212 * u, 36 * u, 500, P.grey, 'left', 0);
-    const hl = ease(t, 1.2, 1.45);
-    g.save(); g.fillStyle = `rgba(228,227,255,${hl})`; rrect(x + 36 * u, y + 268 * u, w - 72 * u, 66 * u, 16 * u); g.fill(); g.restore();
-    text(C.planNote, x + 54 * u, y + 302 * u, 28 * u, 650, hl > .5 ? P.indigo : P.ink2, 'left', -.01);
-    C.planFeat.forEach((f, i) => { const a = clamp((t - .3 - i * .12) / .15); g.save(); g.globalAlpha = a;
-      icon('circle-check', x + 70 * u, y + 404 * u + i * 66 * u, 32 * u, P.green, 2.2); text(f, x + 104 * u, y + 405 * u + i * 66 * u, 28 * u, 500, P.ink2, 'left', -.01); g.restore(); });
+    const col = ease(t, to - .05, to + .3, E.inCubic);
+    BILLS.forEach(([name, ic], i) => {
+      const t0 = .05 + i * .16; if (t < t0 || col >= 1) return;
+      const sp = spring(t - t0, 280, 19), x = 120 * u, y0 = (330 + i * 190) * u, y = lerp(y0, 640 * u, col) - (1 - sp) * 60 * u, r = [-1.5, 1.2, -1, 1.6][i] * (1 - col);
+      g.save(); g.globalAlpha = clamp((t - t0) / .08) * (1 - col); g.translate(CX, y + 80 * u); g.rotate(r * Math.PI / 180); g.scale(lerp(1, .7, col), lerp(1, .7, col)); g.translate(-CX, -(y + 80 * u));
+      g.shadowColor = 'rgba(20,14,90,.16)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 8 * u; g.fillStyle = P.white; rrect(x, y, 840 * u, 160 * u, 28 * u); g.fill(); g.shadowColor = 'transparent';
+      g.fillStyle = '#EEEDF6'; rrect(x + 30 * u, y + 36 * u, 88 * u, 88 * u, 22 * u); g.fill(); icon(ic, x + 74 * u, y + 80 * u, 44 * u, P.ink2, 2.2);
+      text(name, x + 146 * u, y + 81 * u, 44 * u, 650, P.ink, 'left', -.02);
+      const tg = 'per seat', tgw = tw(tg, 30 * u, 650, 0) + 44 * u; g.fillStyle = '#FDE8EA'; rrect(x + 810 * u - tgw, y + 52 * u, tgw, 56 * u, 28 * u); g.fill(); text(tg, x + 810 * u - tgw / 2, y + 81 * u, 30 * u, 650, '#A3263A', 'center', 0);
+      g.restore();
+    });
+    if (t < to + .15) return;
+    const ap = spring(t - to - .15, 220, 18), x = 120 * u, y = 380 * u, w = 840 * u, h = 640 * u, tt = t - to;
+    g.save(); g.globalAlpha = clamp((t - to - .15) / .1); g.translate(CX, y + h / 2); g.scale(lerp(.7, 1, ap), lerp(.7, 1, ap)); g.translate(-CX, -(y + h / 2));
+    g.shadowColor = 'rgba(67,60,197,.28)'; g.shadowBlur = 60 * u; g.shadowOffsetY = 24 * u; g.fillStyle = P.white; rrect(x, y, w, h, 34 * u); g.fill(); g.shadowColor = 'transparent';
+    g.strokeStyle = P.violet; g.lineWidth = 4 * u; rrect(x, y, w, h, 34 * u); g.stroke();
+    text(C.planName, x + 54 * u, y + 76 * u, 44 * u, 700, P.ink, 'left', -.02);
+    const ow = tw(C.planOffer, 25 * u, 650, 0) + 38 * u; g.fillStyle = P.violet; rrect(x + w - 54 * u - ow, y + 50 * u, ow, 52 * u, 26 * u); g.fill(); text(C.planOffer, x + w - 54 * u - ow / 2, y + 77 * u, 25 * u, 650, P.white, 'center', 0);
+    const pw = tw(C.planPrice, 120 * u, 700, -.04); text(C.planPrice, x + 50 * u, y + 200 * u, 120 * u, 700, P.ink, 'left', -.04); text(C.planPer, x + 58 * u + pw, y + 224 * u, 38 * u, 500, P.grey, 'left', 0);
+    g.fillStyle = P.lav; rrect(x + 40 * u, y + 282 * u, w - 80 * u, 70 * u, 16 * u); g.fill(); text(C.planNote, x + 60 * u, y + 318 * u, 30 * u, 650, P.indigo, 'left', -.01);
+    C.planFeat.forEach((f, i) => { const a = clamp((tt - .4 - i * .12) / .15); g.globalAlpha = a; icon('circle-check', x + 74 * u, y + 428 * u + i * 70 * u, 34 * u, P.green, 2.2); text(f, x + 110 * u, y + 429 * u + i * 70 * u, 30 * u, 500, P.ink2, 'left', -.01); });
+    g.restore();
   }, t);
 }
 function shotLock(t) {     // C09 callback: 9:47 PM, no notifications; the phone switches off on "off"
@@ -208,26 +237,54 @@ function shotLock(t) {     // C09 callback: 9:47 PM, no notifications; the phone
   icon('bell', X0 + 50 * u, 748 * u, 30 * u, 'rgba(255,255,255,.8)', 2); text(C.lockNone, X0 + 88 * u, 749 * u, 30 * u, 500, 'rgba(255,255,255,.85)', 'left', 0);
   g.restore();
 }
-const MONT = [['files', 2300, 700, .8], ['stage', 1100, 900, 1.3], ['chat', 1100, 1000, .7], ['docs', 1400, 800, .7], ['sharing', 1000, 1100, .62]];
-function shotMontage(t) {  // beat-cut montage, one shot per 2 beats
-  const BAR2 = 2 * .5085, a = t + T.mont, g0 = 29.514, k = clamp(Math.floor((a - g0) / BAR2), 0, MONT.length - 1), lt = a - Math.max(T.mont, g0 + k * BAR2), [im, x, y, s] = MONT[k];   // cuts on the music's 2-beat grid
-  windowFrame(() => { g.fillStyle = P.white; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); camImage(im, x + lt * 60, y - lt * 30, s * (1 + lt * .08) * u); }, k === 0 ? t : lt + .4);
+
+// ---- the team gets on with it: cards move across the board by themselves, on the beat, until everything is Complete
+const COLS = ['To do', 'In progress', 'Complete'], COLC = ['#ECEBF4', '#E3E4FF', '#DDF4E6'], DOT = ['#6E6B86', '#5950FF', '#1F8A5B'];
+const CARDS = [['Send deck v3', 'AI', '#6A33B0'], ['Update budget', 'JM', '#21705D'], ['Client review', 'PA', '#433CC5'], ['Onboard Mia', 'SK', '#94491F'], ['Share files', 'JM', '#21705D']];
+const START = [0, 0, 0, 1, 1], EV = [[30.02, 3, 2], [30.53, 0, 1], [31.04, 4, 2], [31.55, 1, 1], [32.05, 0, 2], [32.56, 2, 1], [33.07, 1, 2], [33.58, 2, 2]];
+const BX = 90 * u, BW = 900 * u, GAP = 14 * u, CW = (BW - 2 * GAP) / 3, CH = 150 * u, CY0 = 380 * u;
+function boardLayout(colOf, order) {
+  const pos = [], cnt = [0, 0, 0];
+  order.forEach(k => { const c = colOf[k]; pos[k] = [BX + c * (CW + GAP), CY0 + cnt[c] * (CH + 12 * u)]; cnt[c]++; });
+  return pos;
 }
-function drawEnd(t) {      // landing page's own headline, offer, logo + CTA on one line
+function shotBoard(t) {    // t from T.board
+  const a = t + T.board;
+  windowFrame(() => {
+    g.fillStyle = '#FAFAFD'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
+    COLS.forEach((n, c) => { const x = BX + c * (CW + GAP); g.fillStyle = COLC[c]; rrect(x, 296 * u, CW, 1500 * u, 22 * u); g.fill();
+      g.fillStyle = DOT[c]; g.beginPath(); g.arc(x + 28 * u, 336 * u, 8 * u, 0, 7); g.fill(); text(n, x + 46 * u, 337 * u, 29 * u, 650, P.ink, 'left', -.01); });
+    let colOf = START.slice(), order = [0, 1, 2, 3, 4], P0 = boardLayout(colOf, order);
+    for (const [te, k, c] of EV) { if (a < te) break; colOf = colOf.slice(); colOf[k] = c; order = order.filter(i => i !== k).concat(k);
+      const P1 = boardLayout(colOf, order), sp = spring(a - te, 240, 22); P0 = P0.map((p, i) => [lerp(p[0], P1[i][0], sp), lerp(p[1], P1[i][1], sp)]); }
+    const moving = EV.filter(([te]) => a >= te && a < te + .35).map(e => e[1]);
+    order.forEach(k => {
+      const [x, y] = P0[k], [title, ini, col] = CARDS[k], lift = moving.includes(k) ? 1 : 0, done = colOf[k] === 2;
+      g.save(); g.shadowColor = `rgba(20,14,90,${.1 + .2 * lift})`; g.shadowBlur = (14 + 30 * lift) * u; g.shadowOffsetY = (4 + 10 * lift) * u;
+      g.fillStyle = P.white; rrect(x, y - lift * 8 * u, CW, CH, 18 * u); g.fill(); g.shadowColor = 'transparent';
+      const yy = y - lift * 8 * u;
+      text(title, x + 20 * u, yy + 42 * u, fit(title, 30 * u, 650, CW - 40 * u, -.01), 650, P.ink, 'left', -.01);
+      g.fillStyle = col; g.beginPath(); g.arc(x + 40 * u, yy + 102 * u, 22 * u, 0, 7); g.fill(); text(ini, x + 40 * u, yy + 103 * u, 19 * u + 3 * u, 650, P.white, 'center', 0);
+      if (done) { g.fillStyle = P.green; g.beginPath(); g.arc(x + CW - 40 * u, yy + 102 * u, 22 * u, 0, 7); g.fill(); icon('check-check', x + CW - 40 * u, yy + 102 * u, 26 * u, P.white, 2.6); }
+      g.restore();
+    });
+  }, t);
+}
+function drawEnd(t) {      // landing page's own headline, offer, logo + CTA on one line; fills the frame
   g.save(); g.globalAlpha = ease(t, 0, .35); const dg = g.createLinearGradient(0, 0, 0, H); dg.addColorStop(0, '#2A2496'); dg.addColorStop(1, '#14105A'); g.fillStyle = dg; g.fillRect(0, 0, W, H); g.restore();
-  const px = fit(C.end1, 78 * u, 700, X1 - X0, -.04);
-  const ln = (s, y, col, d) => { if (t < d) return; const i = spring(t - d, 180, 20); g.save(); g.globalAlpha = clamp((t - d) / .15); text(s, X0 - 3 * u, y + (1 - i) * 40 * u, px, 700, col, 'left', -.04); g.restore(); };
-  ln(C.end1, 560 * u, P.white, .05); ln(C.end2, 650 * u, P.lilac2, .15);
-  if (t > .3) { const i = spring(t - .3, 180, 20); g.save(); g.globalAlpha = clamp((t - .3) / .15); text(C.offer, X0, 750 * u + (1 - i) * 24 * u, 31 * u, 500, P.white, 'left', -.01); g.restore(); }
-  const ly = 880 * u, im = IM.wordmarkWhite;
-  if (im && t > .45) { const lh = 54 * u, a = clamp((t - .45) / .15); g.save(); g.globalAlpha = a; g.drawImage(im, X0, ly - lh / 2, lh * im.naturalWidth / im.naturalHeight, lh); g.restore(); }
-  if (t > .55) {
-    const i = spring(t - .55, 220, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - 1.0) / .22)), cpx = 34 * u, cw = tw(C.cta, cpx, 650) + 118 * u, ch = 86 * u, cx = X1 - cw;
+  const L = ["Run your team's", 'client work', C.end2], px = fit(L[0], 104 * u, 700, X1 - X0, -.045);
+  L.forEach((s, i) => { const d = .05 + i * .1; if (t < d) return; const sp = spring(t - d, 180, 20);
+    g.save(); g.globalAlpha = clamp((t - d) / .15); text(s, X0 - 4 * u, (520 + i * 112) * u + (1 - sp) * 44 * u, px, 700, i === 2 ? P.lilac2 : P.white, 'left', -.045); g.restore(); });
+  if (t > .4) { const i = spring(t - .4, 180, 20); g.save(); g.globalAlpha = clamp((t - .4) / .15); text(C.offer, X0, 830 * u + (1 - i) * 24 * u, 33 * u, 500, P.white, 'left', -.01); g.restore(); }
+  const ly = 980 * u, im = IM.wordmarkWhite;
+  if (im && t > .5) { const lh = 60 * u; g.save(); g.globalAlpha = clamp((t - .5) / .15); g.drawImage(im, X0, ly - lh / 2, lh * im.naturalWidth / im.naturalHeight, lh); g.restore(); }
+  if (t > .6) {
+    const i = spring(t - .6, 220, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - 1.0) / .22)), cpx = 37 * u, cw = tw(C.cta, cpx, 650) + 124 * u, ch = 94 * u, cx = X1 - cw;
     g.save(); g.translate(cx + cw / 2, ly); g.scale(lerp(.7, 1, i) * press, lerp(.7, 1, i) * press); g.translate(-(cx + cw / 2), -ly);
-    g.shadowColor = 'rgba(20,14,90,.4)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 10 * u; g.fillStyle = P.white; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
-    text(C.cta, cx + 36 * u, ly + 1, cpx, 650, P.indigo, 'left', -.02);
-    const nx = X1 - 62 * u; g.strokeStyle = P.indigo; g.lineWidth = 4 * u; g.lineCap = 'round'; g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 26 * u, ly); g.moveTo(nx + 15 * u, ly - 11 * u); g.lineTo(nx + 26 * u, ly); g.lineTo(nx + 15 * u, ly + 11 * u); g.stroke(); g.restore();
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 10 * u; g.fillStyle = P.white; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+    text(C.cta, cx + 38 * u, ly + 1, cpx, 650, P.indigo, 'left', -.02);
+    const nx = X1 - 66 * u; g.strokeStyle = P.indigo; g.lineWidth = 4.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
   }
 }
 
@@ -241,7 +298,7 @@ function drawGround(t) {
 function drawCaption(t) {
   if (t > T.end - .05) return;
   const c = TL.caps.find(c => t >= c[0] && t < c[1]); if (!c) return;
-  const pop = spring(t - c[0], 420, 22), px = 46 * u, w = tw(c[2], px, 700, -.01) + 56 * u, h = 82 * u, dark = t >= T.lock && t < T.mont;
+  const pop = spring(t - c[0], 420, 22), px = 46 * u, w = tw(c[2], px, 700, -.01) + 56 * u, h = 82 * u, dark = t >= T.lock && t < T.board;
   g.save(); g.translate(CX, CAP_Y); g.scale(lerp(.86, 1, pop), lerp(.86, 1, pop));
   g.shadowColor = 'rgba(10,8,50,.35)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 6 * u;
   g.fillStyle = dark ? P.violet : '#2A2496'; rrect(-w / 2, -h / 2, w, h, 24 * u); g.fill(); g.shadowColor = 'transparent';
@@ -253,22 +310,20 @@ function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
   drawGround(t);
-  if (t < T.ws) shotHook(t);
-  else if (t < T.files) shotWorkspace(t - T.ws);
-  else if (t < T.task) shotFiles(t - T.files);
-  else if (t < T.link) shotTask(t - T.task);
+  if (t < T.build) shotHook(t);
+  else if (t < T.link) shotBuild(t - T.build);
   else if (t < T.soon) shotLink(t - T.link);
-  else if (t < T.hire) shotPan('chat', t - T.soon, [1080, 760, .52], [1080, 1250, .56], 3);
+  else if (t < T.hire) shotPan('chat', t - T.soon, [1080, 700, .6], [1080, 1150, .64], 3);
   else if (t < T.bills) shotHire(t - T.hire);
   else if (t < T.lock) shotBills(t - T.bills);
-  else if (t < T.mont) shotLock(t - T.lock);
-  else if (t < T.end) shotMontage(t - T.mont);
+  else if (t < T.board) shotLock(t - T.lock);
+  else if (t < T.end) shotBoard(t - T.board);
   else drawEnd(t - T.end);
   drawCaption(t);
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
-const CUTS = [T.ws, T.files, T.task, T.link, T.soon, T.hire, T.bills, T.lock, T.mont, T.end];
+const CUTS = [T.build, T.link, T.soon, T.hire, T.bills, T.lock, T.board, T.end];
 window.renderFrame = (i, opts = {}) => {
   const times = subframeTimes(i, { fps: TL.fps || 30, sub: 6, shutter: .5, dur: DUR, fast: [], hardCuts: CUTS, ...opts });
   times.forEach((ts, k) => { draw(ts); ag.globalAlpha = 1 / (k + 1); ag.drawImage(cv, 0, 0); });
@@ -277,6 +332,7 @@ window.renderFrame = (i, opts = {}) => {
 (async () => {
   for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/${f.file.endsWith('.ttf') ? 'ttf' : 'woff2'};base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
   await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
+  const probe = window.__PROBE; window.__PROBE = false; for (let k = 0; k < NOTE.length; k++) SPR.push(makeNotif(k)); window.__PROBE = probe;   // sprites are scenery
   draw(0); window.ready = true;
 })();
 </script></body></html>

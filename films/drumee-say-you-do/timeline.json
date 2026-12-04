@@ -58,7 +58,7 @@
   [
    3.7,
    4.42,
-   "for $1\u2026"
+   "for $1…"
   ],
   [
    4.9,
@@ -297,7 +297,7 @@
    "bubbleWho": "Sarah",
    "createTask": "Create task",
    "todo": "To do",
-   "taskName": "Update slide 4 pricing",
+   "taskName": "Review branding sections",
    "planName": "Team",
    "planPrice": "$29",
    "planPer": "/mo",

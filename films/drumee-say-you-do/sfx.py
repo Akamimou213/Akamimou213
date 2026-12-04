@@ -55,22 +55,28 @@ def swish(d=.5):
     return bp(rng.uniform(-1, 1, n), 500, 4500) * np.sin(np.pi * t / d) ** 2 * .7
 
 # events on the edited timeline (index.html T)
-T = dict(ws=8.154, files=10.36, task=13.34, link=14.98, soon=18.94, hire=21.92, bills=24.46, lock=27.5, off=29.12, mont=29.7, end=34.35)
+T = dict(build=8.154, files=10.36, chat=11.5, task=13.34, link=14.98, soon=18.94, hire=21.92, bills=24.46, one=25.64, lock=27.5, off=29.12, board=29.7, end=34.35)
 def pause():
     """Pause icon: a soft tape-stop blip, pitch falling."""
     n = int(.3 * SR); t = np.arange(n) / SR; f = 700 * np.exp(-t / .12)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .003, .1)
 put(1.05, pause(), .25); put(1.1, tick(), .2)
-put(7.9, click(), .8); put(7.92, ping(88), .1)
-for k in ('ws', 'files', 'task', 'link', 'soon', 'hire', 'bills', 'mont'): put(T[k] - .12, swish(.32), .16, [-.2, .2][len(k) % 2])
-for i in range(10): put(T['files'] + .05 + i * .07, tick(), .09, [-.3, .3][i % 2])
-put(T['ws'] + 1.57, click(), .7); put(T['ws'] + 1.75, ping(93), .1)
-put(T['task'] + .72, click(), .7); put(T['task'] + .85, swish(.3), .14)
+for k, tn in enumerate([4.95, 5.42, 5.86, 6.22, 6.78]):                  # the questions pile in
+    put(tn - .01, buzz(), .28, [-.25, .25][k % 2]); put(tn + .005, ping([86, 88, 90, 86, 93][k]), .08, [-.3, .3][k % 2])
+put(7.9, click(), .8); put(7.92, swish(.4), .26)                          # click sweeps them away
+for k in ('build', 'link', 'soon', 'hire', 'bills', 'board'): put(T[k] - .12, swish(.32), .16, [-.2, .2][len(k) % 2])
+put(T['build'] + .97, click(), .7); put(T['build'] + 1.15, ping(93), .1)   # Create
+for i in range(12): put(T['files'] + .05 + i * .07, tick(), .09, [-.3, .3][i % 2])
+put(T['chat'] - .05, swish(.6), .12)                                      # pan to the chat
+put(T['task'] + .62, click(), .7); put(T['task'] + .8, swish(.3), .14)
 put(T['link'] + 1.55, tick(), .2); put(T['link'] + 2.4, tick(), .2)
 put(T['hire'] + .25, ping(90), .1)
-put(T['bills'] + 1.2, ping(95), .1)
+for i in range(4): put(T['bills'] + .05 + i * .16, tick(), .14, [-.3, .3][i % 2])
+put(T['one'] - .05, suck(.3), .3); put(T['one'] + .2, bloom(), .4); put(T['one'] + .2, ping(95), .08)
 put(T['off'], click(), .5)
-for k in range(1, 5): put(29.514 + k * 1.017 - .08, swish(.22), .1, [-.3, .3][k % 2])
+for k, te in enumerate([30.02, 30.53, 31.04, 31.55, 32.05, 32.56, 33.07, 33.58]):   # board cards move on the beat
+    put(te, click(), .35, [-.3, .3][k % 2]); put(te + .15, tick(), .12)
+put(T['end'] - .1, swish(.5), .25)
 put(T['end'] + 1.0, click(), .7)
 
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
