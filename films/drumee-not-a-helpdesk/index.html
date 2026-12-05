@@ -1,0 +1,206 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:#EFEEFA}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// Drumee C12 "Not a help desk" 9:16, 24.2 s, voice-over. One canvas, one pure draw(t).
+// "X, not Y": each beat lands the owner's real job big, then the chore under it is struck out with a violet marker,
+// over the real Drumee screen that makes the swap true. Look: lilac dotted paper, ink type, one hand-drawn marker stroke.
+const { clamp, lerp, inv, spring, hash } = window.Motion;
+const E = { ...window.Motion.E, inCubic: x => x * x * x };
+const Q = new URLSearchParams(location.search);
+const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
+const TL = window.TL, C = TL.copy[Q.get('lang') || TL.langs[0]], P = TL.palette, DUR = TL.duration, B = TL.beats, EN = TL.end;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const SANS = '"Geist", sans-serif';
+const u = W / 1080;
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+const X0 = 96 * u, X1 = 936 * u, CX = W / 2;
+const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
+
+const IM = {}; window.MISSING = [];
+const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
+function rrect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function text(s, x, y, px, wt, col, align = 'left', ls = -.02) {
+  g.font = `${wt} ${px}px ${SANS}`; g.letterSpacing = `${ls * px}px`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); g.letterSpacing = '0px';
+}
+function tw(s, px, wt, ls = -.02) { g.font = `${wt} ${px}px ${SANS}`; g.letterSpacing = `${ls * px}px`; const w = g.measureText(s).width; g.letterSpacing = '0px'; return w; }
+const fit = (s, px, wt, maxW, ls = -.045) => Math.min(px, px * maxW / tw(s, px, wt, ls));
+const ease = (t, a, b, f = E.inOutCubic) => f(inv(a, b, t));
+function icon(name, x, y, size, col, lw = 2) {
+  g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 24, size / 24);
+  g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; for (const p of ICON[name]) g.stroke(p); g.restore();
+}
+
+// ---------------------------------------------------------------- the product window (real screens)
+const WIN = { x: 70 * u, y: 290 * u, w: 940 * u, h: 560 * u, r: 30 * u };
+function winCam(k, cx, cy, s) { const im = IM[k]; if (im) g.drawImage(im, WIN.x + WIN.w / 2 - cx * s, WIN.y + WIN.h / 2 - cy * s, im.naturalWidth * s, im.naturalHeight * s); }
+const toWin = (cx, cy, s, x, y) => [WIN.x + WIN.w / 2 + (x - cx) * s, WIN.y + WIN.h / 2 + (y - cy) * s];
+function outline(x, y, w, h, r, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = P.violet; g.lineWidth = 5 * u; rrect(x, y, w, h, r); g.stroke(); g.restore(); }
+function panel(t, t0, fn, prev) {   // each screen whips in from the right over the previous one
+  const k = ease(t, t0, t0 + .24, E.outExpo);
+  if (k < 1 && prev) { g.save(); g.translate(-k * 260 * u, 0); g.globalAlpha = 1 - k; prev(); g.restore(); }
+  g.save(); g.translate((1 - k) * 340 * u, 0); g.globalAlpha = clamp((t - t0) / .08); fn(); g.restore();
+}
+function card(x, y, w, h) { g.save(); g.shadowColor = 'rgba(20,18,58,.28)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.white; rrect(x, y, w, h, 24 * u); g.fill(); g.restore(); }
+
+// hook: the questions pile in over the chat (C09-style notifications), the strike on "help desk" sweeps them away
+const NW = 800, NH = 78, SS = 2, SPR = [];
+const NOTE = [['Jem', "Where's the final file?", 'message-circle', '#21705D'], ['Lumen Co.', 'The link says access denied.', 'mail', '#A04D1C'],
+              ['Paolo', 'Can you add the new hire?', 'message-circle', '#433CC5'], ['Aisha', 'Which deck did we send?', 'message-circle', '#6A33B0'],
+              ['Billing', '2 more seats added.', 'credit-card', '#4A5266']];
+const NT = [.55, .95, 1.35, 1.75, 2.1];
+function makeNotif(k) {
+  const [who, msg, ic, col] = NOTE[k], c2 = document.createElement('canvas'); c2.width = NW * SS; c2.height = NH * SS;
+  const c = c2.getContext('2d'); c.scale(SS, SS);
+  c.fillStyle = 'rgba(255,255,255,.98)'; c.beginPath(); c.roundRect(0, 0, NW, NH, 26); c.fill();
+  c.fillStyle = col; c.beginPath(); c.roundRect(16, 15, 48, 48, 13); c.fill();
+  c.save(); c.translate(27, 26); c.strokeStyle = '#fff'; c.lineWidth = 2.2; c.lineCap = 'round'; c.lineJoin = 'round'; for (const p of ICON[ic]) c.stroke(p); c.restore();
+  c.font = `650 29px ${SANS}`; c.fillStyle = P.ink; c.textBaseline = 'middle'; c.fillText(who, 82, 40); const ww = c.measureText(who).width;
+  c.font = `450 29px ${SANS}`; c.fillStyle = P.ink2; c.fillText(msg, 94 + ww, 40);
+  c.font = `500 21px ${SANS}`; c.fillStyle = P.grey; c.textAlign = 'right'; c.fillText('now', NW - 22, 40);
+  return c2;
+}
+function scHook(t) {
+  winCam('chat', 640, 690, .95 * u);
+  const sweep = ease(t, B[0].chore[2], B[0].chore[3] - .2, E.inCubic), dim = clamp(t / .5) * (1 - sweep);
+  g.fillStyle = `rgba(20,18,58,${.35 * dim})`; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
+  let shake = 0; for (const tn of NT) if (t >= tn && t < tn + .2) shake += Math.sin((t - tn) * 2 * Math.PI * 34) * (1 - (t - tn) / .2);
+  SPR.forEach((spr, k) => {
+    if (t < NT[k] || sweep >= 1) return;
+    const a = spring(t - NT[k], 260, 19), dir = k % 2 ? 1 : -1, y = WIN.y + (110 + k * 86) * u;
+    g.save(); g.globalAlpha = clamp((t - NT[k]) / .08) * (1 - sweep);
+    g.translate(CX + shake * 4 * u + dir * sweep * 900 * u, y - (1 - a) * 40 * u); g.rotate((dir * 1.5 * a + dir * sweep * 20) * Math.PI / 180); g.scale(lerp(1.06, 1, a) * u, lerp(1.06, 1, a) * u);
+    g.shadowColor = 'rgba(20,18,58,.3)'; g.shadowBlur = 24; g.shadowOffsetY = 8; g.drawImage(spr, -NW / 2, -NH / 2, NW, NH); g.restore();
+  });
+}
+const CELL = [762, 656, 240, 340];
+function scFiles(t) {
+  const s = .62 * u * (1 + (t - B[1].t) * .012), cx = 880, cy = 930; winCam('files', cx, cy, s);
+  const [x, y] = toWin(cx, cy, s, CELL[0] - 10, CELL[1] - 10); const a = ease(t, B[1].chore[2], B[1].chore[2] + .15);
+  if (a > 0) { const sp = spring(t - B[1].chore[2], 300, 16); g.save(); g.translate(x + (CELL[2] + 20) * s / 2, y + (CELL[3] + 20) * s / 2); g.scale(lerp(1.15, 1, sp), lerp(1.15, 1, sp));
+    outline(-(CELL[2] + 20) * s / 2, -(CELL[3] + 20) * s / 2, (CELL[2] + 20) * s, (CELL[3] + 20) * s, 18 * u, a); g.restore(); }
+}
+function scChat(t) {
+  const s = .95 * u, cx = 640, cy = 690; winCam('chat', cx, cy, s);
+  const [ta, tb] = [B[2].chore[2], B[2].chore[3] - .3];
+  const [bx, by] = toWin(cx, cy, s, 270, 480); outline(bx, by, 640 * s, 168 * s, 24 * u, ease(t, ta, ta + .15));
+  if (t < tb) return;
+  const sp = spring(t - tb, 260, 20), x = WIN.x + 40 * u, y = WIN.y + WIN.h - 190 * u + (1 - sp) * 140 * u, w = WIN.w - 80 * u, h = 150 * u;
+  g.save(); g.globalAlpha = clamp((t - tb) / .08); card(x, y, w, h);
+  g.strokeStyle = P.violet; g.lineWidth = 3 * u; rrect(x, y, w, h, 24 * u); g.stroke();
+  icon('list-checks', x + 50 * u, y + 46 * u, 30 * u, P.violet, 2.4); text(C.todo, x + 78 * u, y + 47 * u, 26 * u, 600, P.grey, 'left', 0);
+  text(C.taskName, x + 34 * u, y + 102 * u, 36 * u, 700, P.ink, 'left', -.02);
+  g.fillStyle = '#94491F'; g.beginPath(); g.arc(x + w - 56 * u, y + 75 * u, 28 * u, 0, 7); g.fill(); text('SK', x + w - 56 * u, y + 76 * u, 23 * u, 650, P.white, 'center', 0);
+  g.restore();
+}
+function scShare(t) {
+  const s = 1.02 * u * (1 + (t - B[3].t) * .01), cx = 1115, cy = 905; g.fillStyle = '#ECEBFF'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); winCam('stage', cx, cy, s);
+  for (const [ry, t0] of [[900, B[3].chore[2]], [822, B[3].chore[2] + .3]]) { const [x, y] = toWin(cx, cy, s, 822, ry - 36); outline(x, y, 588 * s, 72 * s, 16 * u, ease(t, t0, t0 + .15)); }
+}
+function scDocs(t) {
+  winCam('docs', 1190, 430, .95 * u * (1 + (t - B[4].t) * .01));   // framed above the doc's sample text
+  const t0 = B[4].job[0][1] + .35; if (t < t0) return;
+  const sp = spring(t - t0, 220, 20), w = tw(C.joined, 32 * u, 600, -.01) + 120 * u, x = CX - w / 2, y = WIN.y + WIN.h - 130 * u + (1 - sp) * 60 * u;
+  g.save(); g.globalAlpha = clamp((t - t0) / .1); g.shadowColor = 'rgba(20,18,58,.3)'; g.shadowBlur = 30 * u; g.fillStyle = P.ink; rrect(x, y, w, 84 * u, 42 * u); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = '#7A3FC4'; g.beginPath(); g.arc(x + 46 * u, y + 42 * u, 26 * u, 0, 7); g.fill(); text('M', x + 46 * u, y + 43 * u, 24 * u, 650, P.white, 'center', 0);
+  text(C.joined, x + 88 * u, y + 43 * u, 32 * u, 600, P.white, 'left', -.01); g.restore();
+}
+function scPrice(t) {
+  g.fillStyle = P.lav; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
+  const x = WIN.x + 60 * u, y = WIN.y + 60 * u, w = WIN.w - 120 * u, h = WIN.h - 120 * u;
+  card(x, y, w, h); g.strokeStyle = P.violet; g.lineWidth = 4 * u; rrect(x, y, w, h, 24 * u); g.stroke();
+  text(C.planName, x + 48 * u, y + 66 * u, 42 * u, 700, P.ink, 'left', -.02);
+  const ow = tw(C.planOffer, 26 * u, 650, 0) + 40 * u; g.fillStyle = P.violet; rrect(x + w - 48 * u - ow, y + 40 * u, ow, 54 * u, 27 * u); g.fill(); text(C.planOffer, x + w - 48 * u - ow / 2, y + 68 * u, 26 * u, 650, P.white, 'center', 0);
+  const pw = tw(C.planPrice, 116 * u, 700, -.04); text(C.planPrice, x + 44 * u, y + 180 * u, 116 * u, 700, P.ink, 'left', -.04); text(C.planPer, x + 52 * u + pw, y + 204 * u, 38 * u, 500, P.grey, 'left', 0);
+  g.fillStyle = P.lav; rrect(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u); g.fill(); text(C.planNote, x + 58 * u, y + 299 * u, 31 * u, 650, P.violetD, 'left', -.01);
+  outline(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u, ease(t, B[5].chore[2], B[5].chore[2] + .2));
+}
+const SCREENS = [scHook, scFiles, scChat, scShare, scDocs, scPrice];
+function drawWindow(t) {
+  const sp = 1;   // on screen from frame 0 (the muted-autoplay thumbnail)
+  g.save(); const sc = lerp(.94, 1, sp), cy = WIN.y + WIN.h / 2; g.translate(CX, cy); g.scale(sc, sc); g.translate(-CX, -cy);
+  g.save(); g.shadowColor = 'rgba(20,18,58,.18)'; g.shadowBlur = 50 * u; g.shadowOffsetY = 18 * u; g.fillStyle = P.white; rrect(WIN.x, WIN.y, WIN.w, WIN.h, WIN.r); g.fill(); g.restore();
+  g.save(); rrect(WIN.x, WIN.y, WIN.w, WIN.h, WIN.r); g.clip();
+  const k = B.findLastIndex(b => t >= b.t);
+  if (k === 0) scHook(t); else panel(t, B[k].t, () => SCREENS[k](t), () => SCREENS[k - 1](t));
+  g.restore(); g.strokeStyle = P.line; g.lineWidth = 2 * u; rrect(WIN.x, WIN.y, WIN.w, WIN.h, WIN.r); g.stroke(); g.restore();
+}
+
+// ---------------------------------------------------------------- the words: job big, chore struck out
+function marker(x0, x1, y, k, seed) {   // hand-drawn strike: a thick violet stroke with a little wobble, drawn left to right
+  if (k <= 0) return;
+  g.save(); g.strokeStyle = P.violet; g.globalAlpha = .92; g.lineWidth = 15 * u; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
+  const n = 24, xe = lerp(x0, x1, k);
+  for (let i = 0; i <= n; i++) { const x = lerp(x0, xe, i / n), f = (x - x0) / (x1 - x0 + 1);
+    const yy = y + Math.sin(f * 5.5 + seed) * 4 * u + (f - .5) * -10 * u; i ? g.lineTo(x, yy) : g.moveTo(x, yy); }
+  g.stroke(); g.restore();
+}
+function drawWords(t) {
+  const k = B.findLastIndex(b => t >= b.t), b = B[k], nx = B[k + 1] ? B[k + 1].t : EN.t, out = clamp((t - (nx - .14)) / .14);
+  const hook = k === 0, JPX = hook ? 112 : 140, rows = hook ? [935, 1055] : [985], cy = hook ? 1185 : 1140;
+  g.save(); g.globalAlpha = 1 - out; g.translate(0, -out * 50 * u);
+  b.job.forEach(([s, t0], i) => { if (t < t0) return; const sp = spring(t - t0, 340, 19), px = fit(s, JPX * u, 700, X1 - X0);
+    g.save(); g.globalAlpha *= clamp((t - t0) / .07); g.translate(X0, rows[i] * u + (1 - sp) * 46 * u); g.scale(lerp(.88, 1, sp), lerp(.88, 1, sp));
+    text(s, -4 * u, 0, px, 700, P.ink, 'left', -.045); g.restore(); });
+  const [cs, ct0, cs0, cs1] = b.chore;
+  if (t >= ct0) {
+    const px = 86 * u, w = tw(cs, px, 600, -.03), sp = spring(t - ct0, 300, 20);
+    g.save(); g.globalAlpha *= clamp((t - ct0) / .08); text(cs, X0, cy * u + (1 - sp) * 26 * u, px, 600, P.grey, 'left', -.03); g.restore();
+    marker(X0 - 12 * u, X0 + w + 14 * u, cy * u + 4 * u, ease(t, cs0, cs1, E.outCubic), k * 1.7);
+  }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- end: the landing page's H1, then logo + CTA on one line
+function drawEnd(t) {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2A2496'); gr.addColorStop(1, P.night); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const im = IM.wordmarkWhite, mv = ease(t, EN.cta - .05, EN.cta + .45, E.inOutCubic);
+  if (im && t >= EN.drumee) { const lh = lerp(96, 58, mv) * u, y = lerp(470 * u, 1180 * u, mv), sp = spring(t - EN.drumee, 260, 20);
+    g.save(); g.globalAlpha = clamp((t - EN.drumee) / .1); g.drawImage(im, X0, y - lh / 2 + (1 - sp) * 20 * u, lh * im.naturalWidth / im.naturalHeight, lh); g.restore(); }
+  const px = fit(EN.h1[2][0], 104 * u, 700, X1 - X0);
+  EN.h1.forEach(([s, t0], i) => { if (t < t0) return; const sp = spring(t - t0, 300, 20);
+    const y = (lerp(660, 560, mv) + i * 116) * u;
+    g.save(); g.globalAlpha = clamp((t - t0) / .1); text(s, X0 - 4 * u, y + (1 - sp) * 36 * u, px, 700, i === 2 ? '#B1ADFF' : P.white, 'left', -.045); g.restore(); });
+  if (t > EN.cta + .2) { const sp = spring(t - EN.cta - .2, 240, 20); g.save(); g.globalAlpha = clamp((t - EN.cta - .2) / .15); text(C.offer, X0, 1000 * u + (1 - sp) * 20 * u, 34 * u, 500, P.white, 'left', -.01); g.restore(); }
+  if (t > EN.cta + .3) {
+    const ly = 1180 * u, i = spring(t - EN.cta - .3, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.cta - 1.0) / .22)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 90 * u, cx = X1 - cw;
+    g.save(); g.translate(cx + cw / 2, ly); g.scale(lerp(.7, 1, i) * press, lerp(.7, 1, i) * press); g.translate(-(cx + cw / 2), -ly);
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u; g.fillStyle = P.white; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+    text(C.cta, cx + 36 * u, ly + 1, cpx, 650, P.violetD, 'left', -.02);
+    const nx = X1 - 64 * u; g.strokeStyle = P.violetD; g.lineWidth = 4.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
+  }
+}
+
+// ---------------------------------------------------------------- ground: lilac paper with a dot grid
+let DOTS = null;
+function drawGround() {
+  if (!DOTS) { DOTS = document.createElement('canvas'); DOTS.width = W; DOTS.height = H; const d = DOTS.getContext('2d');
+    d.fillStyle = P.paper; d.fillRect(0, 0, W, H); d.fillStyle = P.dot;
+    for (let y = 20 * u; y < H; y += 40 * u) for (let x = 20 * u; x < W; x += 40 * u) { d.beginPath(); d.arc(x, y, 2.2 * u, 0, 7); d.fill(); } }
+  g.drawImage(DOTS, 0, 0);
+}
+
+function draw(t) {
+  t = clamp(t, 0, DUR);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  if (t < EN.t) { drawGround(); drawWindow(t); drawWords(t); }
+  else drawEnd(t);
+}
+window.draw = window.seek = draw;
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
+const CUTS = [EN.t];
+window.renderFrame = (i, opts = {}) => {
+  const times = window.Motion.subframeTimes(i, { fps: TL.fps || 30, sub: 6, shutter: .5, dur: DUR, fast: [], hardCuts: CUTS, ...opts });
+  times.forEach((ts, k) => { draw(ts); ag.globalAlpha = 1 / (k + 1); ag.drawImage(cv, 0, 0); });
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(acc, 0, 0);
+};
+(async () => {
+  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/${f.file.endsWith('.ttf') ? 'ttf' : 'woff2'};base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
+  await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
+  const probe = window.__PROBE; window.__PROBE = false; for (let k = 0; k < NOTE.length; k++) SPR.push(makeNotif(k)); window.__PROBE = probe;   // sprites are scenery
+  draw(0); window.ready = true;
+})();
+</script></body></html>

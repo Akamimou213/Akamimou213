@@ -13,7 +13,7 @@ Meta ad for the Team US$1 campaign, aimed at owners. Future-pacing grammar adapt
 | 29.7 | Native task board: five cards move To do → In progress → Complete by themselves, one move per beat, until everything is done | "Because your team isn't waiting on you anymore. They're just getting on with it." |
 | 34.35 | End card filling the frame: the landing page H1 "Run your team's / client work / in one workspace.", offer, wordmark + CTA on one line | "Drumee. Start for $1." |
 
-Claims: client sharing is shown as a share link (password, expiry, view only), not as a guest in the workspace (Team = 1 workspace). No AI, no stats, no member count. The plan card lists only Team features from drumee.com/pricing plus approved wording. Names are fictional.
+Claims: client sharing is shown as a share link (password, expiry, view only), not as a guest in the workspace (Team = 1 workspace). No AI, no stats, no member count. The plan card lists only Team features from drumee.com/pricing plus approved wording. Names are fictional. The docs screenshot is a cleaned copy (`team_offer_space_docs_clean.webp`): the landing page image's sample text named a competitor app, and that line is edited out.
 
 v2 (after feedback): product window almost full-bleed (runs on under Meta's bottom UI, no copy there), notifications fill the hook's dead air, the build is one continuous shot, the bills beat is shown, the repeated montage is replaced by the self-running board, bigger end card.
 

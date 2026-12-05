@@ -1,0 +1,239 @@
+{
+ "_doc": "Drumee C12 'Not a help desk' 9:16, 24.2 s, voice-over. 'X, not Y' (long-running category pattern, docs/motion-reference-dec.md) on the owner insight from C09: the real job lands big, the chore under it gets struck out with a violet marker, over the real screen that makes it true. Film time = VO + 0.40 s.",
+ "name": "C12-notahelpdesk-916",
+ "bpm": 90.7,
+ "duration": 24.2,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "wordmarkWhite": "assets/brand/wordmark-white.svg",
+  "stage": "assets/lp/team_offer_stage-CU3JwyQJ.webp",
+  "files": "assets/lp/team_offer_space_files-BwL8AFE3.webp",
+  "chat": "assets/lp/team_offer_space_chat-LhyjbKcN.webp",
+  "docs": "assets/lp/team_offer_space_docs_clean.webp"
+ },
+ "palette": {
+  "paper": "#EFEEFA",
+  "dot": "rgba(89,80,255,.10)",
+  "ink": "#14123A",
+  "ink2": "#3A3754",
+  "grey": "#5C5975",
+  "violet": "#5950FF",
+  "violetD": "#3F37E0",
+  "lav": "#E4E3FF",
+  "white": "#FFFFFF",
+  "line": "#DAD8EE",
+  "night": "#1B1752"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "t": 0.0,
+   "job": [
+    [
+     "You started",
+     0.4
+    ],
+    [
+     "a business.",
+     1.02
+    ]
+   ],
+   "chore": [
+    "a help desk.",
+    2.2,
+    2.34,
+    3.12
+   ]
+  },
+  {
+   "id": "clients",
+   "t": 3.55,
+   "job": [
+    [
+     "Clients.",
+     3.8
+    ]
+   ],
+   "chore": [
+    "file hunts",
+    4.98,
+    5.18,
+    5.92
+   ]
+  },
+  {
+   "id": "projects",
+   "t": 6.25,
+   "job": [
+    [
+     "Projects.",
+     6.4
+    ]
+   ],
+   "chore": [
+    "reply chains",
+    7.12,
+    7.3,
+    8.16
+   ]
+  },
+  {
+   "id": "share",
+   "t": 8.7,
+   "job": [
+    [
+     "Share work.",
+     8.86
+    ]
+   ],
+   "chore": [
+    "your inbox",
+    9.66,
+    9.86,
+    10.5
+   ]
+  },
+  {
+   "id": "onboard",
+   "t": 10.95,
+   "job": [
+    [
+     "Onboard people.",
+     11.05
+    ]
+   ],
+   "chore": [
+    "paperwork",
+    12.2,
+    12.44,
+    12.84
+   ]
+  },
+  {
+   "id": "pay",
+   "t": 13.2,
+   "job": [
+    [
+     "Pay for the team.",
+     13.32
+    ]
+   ],
+   "chore": [
+    "per seat",
+    14.92,
+    15.0,
+    15.7
+   ]
+  }
+ ],
+ "end": {
+  "t": 16.05,
+  "drumee": 16.14,
+  "h1": [
+   [
+    "Run your team's",
+    17.04
+   ],
+   [
+    "client work",
+    17.4
+   ],
+   [
+    "in one workspace.",
+    18.1
+   ]
+  ],
+  "cta": 19.7
+ },
+ "copy": {
+  "en": {
+   "taskName": "Review branding sections",
+   "todo": "To do",
+   "joined": "Mia joined Lumen Studio",
+   "planName": "Team",
+   "planPrice": "$29",
+   "planPer": "/mo",
+   "planNote": "One price for the team, not per seat",
+   "planOffer": "US$1 first month",
+   "offer": "US$1 first month, then US$29/mo for the team",
+   "cta": "Start for $1"
+  }
+ },
+ "sources": {
+  "h1": "Team US$1 landing page H1 (verbatim)",
+  "screens": "Team US$1 landing page product images (real; docs framed above its sample text)",
+  "planNote+offer": "approved campaign wording",
+  "music": "ElevenLabs 'Late Afternoon Loop' (user)",
+  "vo": "ElevenLabs Jon (user)"
+ },
+ "icons": {
+  "list-checks": [
+   "M13 5h8",
+   "M13 12h8",
+   "M13 19h8",
+   "m3 17 2 2 4-4",
+   "m3 7 2 2 4-4"
+  ],
+  "message-circle": [
+   "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"
+  ],
+  "mail": [
+   "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",
+   "M4.0 4.0h16.0a2.0 2.0 0 0 1 2.0 2.0v12.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-12.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "credit-card": [
+   "M6 14h2",
+   "M4.0 5.0h16.0a2.0 2.0 0 0 1 2.0 2.0v10.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-10.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ]
+ },
+ "scenes": [
+  {
+   "t": 0,
+   "id": "hook"
+  },
+  {
+   "t": 3.55,
+   "id": "clients"
+  },
+  {
+   "t": 6.25,
+   "id": "projects"
+  },
+  {
+   "t": 8.7,
+   "id": "share"
+  },
+  {
+   "t": 10.95,
+   "id": "onboard"
+  },
+  {
+   "t": 13.2,
+   "id": "pay"
+  },
+  {
+   "t": 16.05,
+   "id": "end"
+  }
+ ]
+}
