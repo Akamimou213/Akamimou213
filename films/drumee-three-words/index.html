@@ -5,8 +5,8 @@
 <script>
 // Drumee C11 "In three words" 9:16, 19 s, voice-over. One canvas, one pure draw(t).
 // Pattern from the category's longest-running ads (one question, fast answers, a word per beat), rebuilt for the owner:
-// three empty slots; the owner's week fills them (black), then Drumee's answers fill them on real screens (paper),
-// and the CTA itself is three words (violet). Look: black / paper / one violet accent; Geist + Geist Mono labels.
+// three word rows; the owner's week fills them (black), then Drumee's answers fill them on real screens (paper),
+// and the CTA itself is three words (violet). Look: black / paper / one violet accent; Geist, Geist Mono header.
 const { clamp, lerp, inv, spring } = window.Motion;
 const E = { ...window.Motion.E, inCubic: x => x * x * x };
 const Q = new URLSearchParams(location.search);
@@ -37,14 +37,6 @@ function icon(name, x, y, size, col, lw = 2) {
 // ---------------------------------------------------------------- the three slots
 // rows: word centre y; px: word size; col: word colour; rule/accent colours; t0: when the rules draw in
 function slots(t, rows, px, words, o) {
-  const draw = ease(t, o.t0, o.t0 + .45, E.outCubic);
-  rows.forEach((y, i) => {
-    const ry = y + px * .52, d = clamp(draw * 1.6 - i * .3);
-    const w = words[i], land = w ? clamp(1 - (t - w[1]) / .4) * (t >= w[1] ? 1 : 0) : 0;
-    g.fillStyle = o.rule; g.fillRect(X0, ry, (X1 - X0) * d, 3 * u);
-    if (land > 0) { g.fillStyle = o.accent; g.fillRect(X0, ry - 1.5 * u, (X1 - X0) * d, 6 * u * land); }
-    if (d > .9 && o.labels) text(`0${i + 1}`, X1, ry - 26 * u, 24 * u, 500, o.label, 'right', 0, MONO);
-  });
   words.forEach((w, i) => {
     if (!w || t < w[1] || t >= (o.out ?? 99)) return;
     const sp = spring(t - w[1], 380, 20), k = clamp((t - w[1]) / .06);
@@ -65,14 +57,14 @@ function shotHook(t) {
   const L = [['Describe your', .3, P.white], ['workday', 1.12, P.white], ['in three words.', 1.64, P.violet]];
   L.forEach(([s, t0, col], i) => { if (t < t0) return; const sp = spring(t - t0, 300, 20);
     g.save(); g.globalAlpha = clamp((t - t0) / .08) * (1 - out); text(s, X0 - 3 * u, (360 + i * 112) * u + (1 - sp) * 40 * u - out * 80 * u, 104 * u, 700, col, 'left', -.045); g.restore(); });
-  slots(t, PR, PPX * u, [], { t0: 2.26, rule: '#3A3946', accent: P.violet, labels: true, label: P.mute });
+  slots(t, PR, PPX * u, [], { t0: 2.26 });
 }
 function shotPains(t) {
   text('YOUR WORKDAY, IN THREE WORDS', X0, 330 * u, 26 * u, 500, P.mute, 'left', .06, MONO);
   const S = WD.pains, outs = [S[1][0][1] - .02, S[2][0][1] - .02, T.turn];
   const cur = S.findIndex((s, k) => t < outs[k]);
   if (cur < 0) return;
-  slots(t, PR, PPX * u, S[cur], { t0: -9, rule: '#3A3946', accent: P.violet, labels: true, label: P.mute, col: P.white, out: outs[cur] });
+  slots(t, PR, PPX * u, S[cur], { t0: -9, col: P.white, out: outs[cur] });
   if (cur > 0) slotsOut(t, PR, PPX * u, S[cur - 1], outs[cur - 1], P.white);
 }
 function shotTurn(t) {
@@ -142,7 +134,7 @@ function shotSol(t) {
   // the three slots again, now answered
   const S = WD.sols, outs = [T.share, T.price, T.end], cur = S.findIndex((s, k) => t < outs[k]);
   if (cur < 0) return;
-  slots(t, SRW, SPX * u, S[cur], { t0: T.sol - .1, rule: P.line, accent: P.violet, labels: true, label: P.grey, col: i => i === 2 ? P.violetD : P.ink, out: outs[cur] - .02 });
+  slots(t, SRW, SPX * u, S[cur], { t0: T.sol - .1, col: i => i === 2 ? P.violetD : P.ink, out: outs[cur] - .02 });
   if (cur > 0) slotsOut(t, SRW, SPX * u, S[cur - 1], outs[cur - 1] - .02, P.ink);
 }
 
@@ -152,7 +144,7 @@ function drawEnd(t) {
   let x = X0;
   WD.title.forEach(([s, t0]) => { const w = tw(s + ' ', 70 * u, 700, -.035); if (t >= t0) { const sp = spring(t - t0, 320, 20);
     g.save(); g.globalAlpha = clamp((t - t0) / .07); text(s, x, 410 * u + (1 - sp) * 30 * u, 70 * u, 700, P.white, 'left', -.035); g.restore(); } x += w; });
-  slots(t, ER, EPX * u, WD.cta, { t0: T.end + .1, rule: 'rgba(255,255,255,.45)', accent: P.white, labels: false, col: P.white });
+  slots(t, ER, EPX * u, WD.cta, { t0: T.end + .1, col: P.white });
   if (t > 17.5) { const sp = spring(t - 17.5, 240, 20); g.save(); g.globalAlpha = clamp((t - 17.5) / .15); text(C.offer, X0, 1078 * u + (1 - sp) * 20 * u, 34 * u, 500, P.white, 'left', -.01); g.restore(); }
   const ly = 1180 * u, im = IM.wordmarkWhite;
   if (im && t > 17.65) { const lh = 58 * u; g.save(); g.globalAlpha = clamp((t - 17.65) / .15); g.drawImage(im, X0, ly - lh / 2, lh * im.naturalWidth / im.naturalHeight, lh); g.restore(); }

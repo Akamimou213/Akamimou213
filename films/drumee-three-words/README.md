@@ -6,13 +6,13 @@ Meta ad for the Team US$1 campaign, aimed at owners. The pattern comes from the 
 
 | Time | Picture | VO |
 |---|---|---|
-| 0–3.3 | Black. "Describe your workday / in three words." Three empty slots draw in | "Describe your workday in three words." |
-| 3.3–7.0 | The owner's week fills the slots, a word per hit, one thump each | "Where's that file? Who has access? Just ask me." |
+| 0–3.3 | Black. "Describe your workday / in three words." the three word rows wait | "Describe your workday in three words." |
+| 3.3–7.0 | The owner's week fills the three rows, a word per hit, one thump each | "Where's that file? Who has access? Just ask me." |
 | 7.0–8.6 | The music stops dead | "Okay, try these." |
 | 8.6–10.7 | Paper, and the drop. Real files screen → real chat → the message becomes a native task | "Files, chat, tasks." |
 | 10.7–13.1 | Real share card: header, Password, Link expires light up on the words | "Share, lock, expire." |
 | 13.1–14.35 | Native Team card: $29/mo, "One price for the team, not per seat", US$1 first month | "One team price." |
-| 14.35–19 | Violet. "Drumee, in three words:" → the slots fill with **Start / for / $1.** on the track's last hit. Then the offer line and the wordmark + CTA on one line | "Drumee, in three words: Start for one dollar." |
+| 14.35–19 | Violet. "Drumee, in three words:" → the rows fill with **Start / for / $1.** on the track's last hit. Then the offer line and the wordmark + CTA on one line | "Drumee, in three words: Start for one dollar." |
 
 **Claims:** sharing is shown as a share link (password, expiry). No AI, no stats, no member count, no other brands. Names are fictional.
 
