@@ -1,0 +1,282 @@
+{
+ "_doc": "Drumee C11 'In three words' 9:16, 19 s, voice-over. Long-running category pattern (one question, fast three-word answers, word per beat; see docs/motion-reference-dec.md) rebuilt for the owner: the answers are the owner's own week, then three-word Drumee answers on real screens. Times are film time (VO +0.30 s, audio_edit.py).",
+ "name": "C11-threewords-916",
+ "bpm": 125,
+ "duration": 19.0,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "wordmarkWhite": "assets/brand/wordmark-white.svg",
+  "stage": "assets/lp/team_offer_stage-CU3JwyQJ.webp",
+  "files": "assets/lp/team_offer_space_files-BwL8AFE3.webp",
+  "chat": "assets/lp/team_offer_space_chat-LhyjbKcN.webp"
+ },
+ "palette": {
+  "black": "#0B0B0E",
+  "paper": "#F2F1EC",
+  "ink": "#0B0B0E",
+  "ink2": "#3A3946",
+  "grey": "#5E5D6B",
+  "mute": "#8E8D9C",
+  "violet": "#5950FF",
+  "violetD": "#3F37E0",
+  "lav": "#E4E3FF",
+  "white": "#FFFFFF",
+  "line": "#DAD8D0",
+  "green": "#1F8A5B"
+ },
+ "words": {
+  "hook": [
+   [
+    "Describe",
+    0.3
+   ],
+   [
+    "your",
+    0.82
+   ],
+   [
+    "workday",
+    1.12
+   ],
+   [
+    "in",
+    1.64
+   ],
+   [
+    "three",
+    1.94
+   ],
+   [
+    "words.",
+    2.26
+   ]
+  ],
+  "pains": [
+   [
+    [
+     "Where's",
+     3.36
+    ],
+    [
+     "that",
+     3.56
+    ],
+    [
+     "file?",
+     3.84
+    ]
+   ],
+   [
+    [
+     "Who",
+     4.56
+    ],
+    [
+     "has",
+     4.78
+    ],
+    [
+     "access?",
+     5.12
+    ]
+   ],
+   [
+    [
+     "Just",
+     5.86
+    ],
+    [
+     "ask",
+     6.14
+    ],
+    [
+     "me.",
+     6.34
+    ]
+   ]
+  ],
+  "turn": [
+   [
+    "Okay,",
+    7.16
+   ],
+   [
+    "try these.",
+    7.68
+   ]
+  ],
+  "sols": [
+   [
+    [
+     "Files,",
+     8.64
+    ],
+    [
+     "chat,",
+     9.44
+    ],
+    [
+     "tasks.",
+     9.96
+    ]
+   ],
+   [
+    [
+     "Share,",
+     10.86
+    ],
+    [
+     "lock,",
+     11.5
+    ],
+    [
+     "expire.",
+     12.12
+    ]
+   ],
+   [
+    [
+     "One",
+     13.2
+    ],
+    [
+     "team",
+     13.34
+    ],
+    [
+     "price.",
+     13.6
+    ]
+   ]
+  ],
+  "title": [
+   [
+    "Drumee,",
+    14.5
+   ],
+   [
+    "in",
+    15.0
+   ],
+   [
+    "three",
+    15.28
+   ],
+   [
+    "words:",
+    15.56
+   ]
+  ],
+  "cta": [
+   [
+    "Start",
+    16.38
+   ],
+   [
+    "for",
+    16.6
+   ],
+   [
+    "$1.",
+    17.02
+   ]
+  ]
+ },
+ "copy": {
+  "en": {
+   "taskName": "Review branding sections",
+   "todo": "To do",
+   "planName": "Team",
+   "planPrice": "$29",
+   "planPer": "/mo",
+   "planNote": "One price for the team, not per seat",
+   "planOffer": "US$1 first month",
+   "offer": "US$1 first month, then US$29/mo for the team",
+   "cta": "Start for $1"
+  }
+ },
+ "sources": {
+  "screens": "Team US$1 landing page product images (real)",
+  "planNote+offer": "approved campaign wording",
+  "music": "ElevenLabs 'Three-Hit Groove' (user), audio_edit.py",
+  "vo": "ElevenLabs Jon (user)",
+  "pattern": "docs/motion-reference-dec.md"
+ },
+ "icons": {
+  "list-checks": [
+   "M13 5h8",
+   "M13 12h8",
+   "M13 19h8",
+   "m3 17 2 2 4-4",
+   "m3 7 2 2 4-4"
+  ],
+  "lock": [
+   "M7 11V7a5 5 0 0 1 10 0v4",
+   "M5.0 11.0h14.0a2.0 2.0 0 0 1 2.0 2.0v7.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-7.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "calendar": [
+   "M8 2v3",
+   "M16 2v3",
+   "M3 9h18",
+   "M5.0 3.0h14.0a2.0 2.0 0 0 1 2.0 2.0v14.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-14.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "circle-check": [
+   "m16 9-5.5 5.5L8 12",
+   "M2.0 12.0a10.0 10.0 0 1 0 20.0 0a10.0 10.0 0 1 0 -20.0 0"
+  ],
+  "mail": [
+   "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",
+   "M4.0 4.0h16.0a2.0 2.0 0 0 1 2.0 2.0v12.0a2.0 2.0 0 0 1 -2.0 2.0h-16.0a2.0 2.0 0 0 1 -2.0 -2.0v-12.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ]
+ },
+ "scenes": [
+  {
+   "t": 0,
+   "id": "hook"
+  },
+  {
+   "t": 3.3,
+   "id": "pains"
+  },
+  {
+   "t": 7.0,
+   "id": "turn"
+  },
+  {
+   "t": 8.6,
+   "id": "files"
+  },
+  {
+   "t": 10.7,
+   "id": "share"
+  },
+  {
+   "t": 13.1,
+   "id": "price"
+  },
+  {
+   "t": 14.35,
+   "id": "end"
+  }
+ ]
+}

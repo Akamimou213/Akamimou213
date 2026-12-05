@@ -1,0 +1,204 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:#0B0B0E}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// Drumee C11 "In three words" 9:16, 19 s, voice-over. One canvas, one pure draw(t).
+// Pattern from the category's longest-running ads (one question, fast answers, a word per beat), rebuilt for the owner:
+// three empty slots; the owner's week fills them (black), then Drumee's answers fill them on real screens (paper),
+// and the CTA itself is three words (violet). Look: black / paper / one violet accent; Geist + Geist Mono labels.
+const { clamp, lerp, inv, spring } = window.Motion;
+const E = { ...window.Motion.E, inCubic: x => x * x * x };
+const Q = new URLSearchParams(location.search);
+const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
+const TL = window.TL, C = TL.copy[Q.get('lang') || TL.langs[0]], P = TL.palette, DUR = TL.duration, WD = TL.words;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
+const u = W / 1080;
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+const X0 = 96 * u, X1 = 936 * u, CX = W / 2;
+const T = { hook: 0, pains: 3.3, turn: 7.0, sol: 8.6, share: 10.7, price: 13.1, end: 14.35, hit: 16.35 };
+const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
+
+const IM = {}; window.MISSING = [];
+const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
+function rrect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function text(s, x, y, px, wt, col, align = 'left', ls = -.02, font = SANS) {
+  g.font = `${wt} ${px}px ${font}`; g.letterSpacing = `${ls * px}px`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); g.letterSpacing = '0px';
+}
+function tw(s, px, wt, ls = -.02, font = SANS) { g.font = `${wt} ${px}px ${font}`; g.letterSpacing = `${ls * px}px`; const w = g.measureText(s).width; g.letterSpacing = '0px'; return w; }
+const ease = (t, a, b, f = E.inOutCubic) => f(inv(a, b, t));
+function icon(name, x, y, size, col, lw = 2) {
+  g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 24, size / 24);
+  g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; for (const p of ICON[name]) g.stroke(p); g.restore();
+}
+
+// ---------------------------------------------------------------- the three slots
+// rows: word centre y; px: word size; col: word colour; rule/accent colours; t0: when the rules draw in
+function slots(t, rows, px, words, o) {
+  const draw = ease(t, o.t0, o.t0 + .45, E.outCubic);
+  rows.forEach((y, i) => {
+    const ry = y + px * .52, d = clamp(draw * 1.6 - i * .3);
+    const w = words[i], land = w ? clamp(1 - (t - w[1]) / .4) * (t >= w[1] ? 1 : 0) : 0;
+    g.fillStyle = o.rule; g.fillRect(X0, ry, (X1 - X0) * d, 3 * u);
+    if (land > 0) { g.fillStyle = o.accent; g.fillRect(X0, ry - 1.5 * u, (X1 - X0) * d, 6 * u * land); }
+    if (d > .9 && o.labels) text(`0${i + 1}`, X1, ry - 26 * u, 24 * u, 500, o.label, 'right', 0, MONO);
+  });
+  words.forEach((w, i) => {
+    if (!w || t < w[1] || t >= (o.out ?? 99)) return;
+    const sp = spring(t - w[1], 380, 20), k = clamp((t - w[1]) / .06);
+    g.save(); g.globalAlpha = k; g.translate(X0, rows[i] + (1 - sp) * 50 * u); g.scale(lerp(.86, 1, sp), lerp(.86, 1, sp));
+    text(w[0], -4 * u, 0, px, 700, typeof o.col === 'function' ? o.col(i) : o.col, 'left', -.045); g.restore();
+  });
+}
+// the set leaving: words lift and vanish in 0.12 s
+function slotsOut(t, rows, px, words, tOut, col) {
+  const k = clamp((t - tOut) / .12); if (k <= 0 || k >= 1) return;
+  words.forEach((w, i) => { g.save(); g.globalAlpha = 1 - k; text(w[0], X0 - 4 * u, rows[i] - k * 60 * u, px, 700, col, 'left', -.045); g.restore(); });
+}
+
+// ---------------------------------------------------------------- black: the owner's workday
+const PR = [700, 890, 1080], PPX = 160;
+function shotHook(t) {
+  const out = ease(t, 3.05, 3.3, E.inCubic);
+  const L = [['Describe your', .3, P.white], ['workday', 1.12, P.white], ['in three words.', 1.64, P.violet]];
+  L.forEach(([s, t0, col], i) => { if (t < t0) return; const sp = spring(t - t0, 300, 20);
+    g.save(); g.globalAlpha = clamp((t - t0) / .08) * (1 - out); text(s, X0 - 3 * u, (360 + i * 112) * u + (1 - sp) * 40 * u - out * 80 * u, 104 * u, 700, col, 'left', -.045); g.restore(); });
+  slots(t, PR, PPX * u, [], { t0: 2.26, rule: '#3A3946', accent: P.violet, labels: true, label: P.mute });
+}
+function shotPains(t) {
+  text('YOUR WORKDAY, IN THREE WORDS', X0, 330 * u, 26 * u, 500, P.mute, 'left', .06, MONO);
+  const S = WD.pains, outs = [S[1][0][1] - .02, S[2][0][1] - .02, T.turn];
+  const cur = S.findIndex((s, k) => t < outs[k]);
+  if (cur < 0) return;
+  slots(t, PR, PPX * u, S[cur], { t0: -9, rule: '#3A3946', accent: P.violet, labels: true, label: P.mute, col: P.white, out: outs[cur] });
+  if (cur > 0) slotsOut(t, PR, PPX * u, S[cur - 1], outs[cur - 1], P.white);
+}
+function shotTurn(t) {
+  slotsOut(t, PR, PPX * u, WD.pains[2], T.turn, P.white);
+  WD.turn.forEach(([s, t0], i) => { if (t < t0) return; const sp = spring(t - t0, 320, 18);
+    g.save(); g.globalAlpha = clamp((t - t0) / .07); g.translate(CX, (720 + i * 170) * u); g.scale(lerp(.8, 1, sp), lerp(.8, 1, sp));
+    text(s, 0, 0, 150 * u, 700, i ? P.violet : P.white, 'center', -.045); g.restore(); });
+}
+
+// ---------------------------------------------------------------- paper: Drumee's answers on real screens
+const WIN = { x: 70 * u, y: 290 * u, w: 940 * u, h: 510 * u, r: 30 * u };
+const SRW = [928, 1056, 1184], SPX = 108;
+function winCam(k, cx, cy, s) { const im = IM[k]; if (im) g.drawImage(im, WIN.x + WIN.w / 2 - cx * s, WIN.y + WIN.h / 2 - cy * s, im.naturalWidth * s, im.naturalHeight * s); }
+const toWin = (cx, cy, s, x, y) => [WIN.x + WIN.w / 2 + (x - cx) * s, WIN.y + WIN.h / 2 + (y - cy) * s];
+function outline(x, y, w, h, r, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = P.violet; g.lineWidth = 5 * u; rrect(x, y, w, h, r); g.stroke(); g.restore(); }
+// each screen whips in from the right over the previous one
+function panel(t, t0, fn, prev) {
+  const k = ease(t, t0, t0 + .22, E.outExpo);
+  if (k < 1 && prev) { g.save(); g.translate(-k * 260 * u, 0); g.globalAlpha = 1 - k; prev(); g.restore(); }
+  g.save(); g.translate((1 - k) * 340 * u, 0); g.globalAlpha = clamp((t - t0) / .08); fn(); g.restore();
+}
+function scFiles(t) { winCam('files', 880, 930, .62 * u * (1 + (t - T.sol) * .012)); }
+function scChat(t) {
+  const s = .95 * u, cx = 640, cy = 690; winCam('chat', cx, cy, s);
+  const tk = WD.sols[0][2][1];
+  const [bx, by] = toWin(cx, cy, s, 270, 480); outline(bx, by, 640 * s, 168 * s, 24 * u, ease(t, tk - .05, tk + .1));
+  if (t < tk) return;
+  const sp = spring(t - tk - .05, 260, 20), x = WIN.x + 40 * u, y = WIN.y + WIN.h - 190 * u + (1 - sp) * 140 * u, w = WIN.w - 80 * u, h = 150 * u;
+  g.save(); g.globalAlpha = clamp((t - tk - .05) / .08);
+  g.shadowColor = 'rgba(11,11,14,.28)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.white; rrect(x, y, w, h, 24 * u); g.fill(); g.shadowColor = 'transparent';
+  g.strokeStyle = P.violet; g.lineWidth = 3 * u; rrect(x, y, w, h, 24 * u); g.stroke();
+  icon('list-checks', x + 50 * u, y + 46 * u, 30 * u, P.violet, 2.4); text(C.todo, x + 78 * u, y + 47 * u, 26 * u, 600, P.grey, 'left', 0);
+  text(C.taskName, x + 34 * u, y + 102 * u, 36 * u, 700, P.ink, 'left', -.02);
+  g.fillStyle = '#94491F'; g.beginPath(); g.arc(x + w - 56 * u, y + 75 * u, 28 * u, 0, 7); g.fill(); text('SK', x + w - 56 * u, y + 76 * u, 23 * u, 650, P.white, 'center', 0);
+  g.restore();
+}
+function scShare(t) {
+  const s = 1.0 * u * (1 + (t - T.share) * .01), cx = 1115, cy = 905; g.fillStyle = '#ECEBFF'; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); winCam('stage', cx, cy, s);
+  const [a, b, c] = WD.sols[1].map(w => w[1]);
+  { const [x, y] = toWin(cx, cy, s, 806, 690); outline(x, y, 618 * s, 76 * s, 18 * u, ease(t, a, a + .15) * (1 - ease(t, b - .1, b))); }
+  for (const [ry, t0] of [[900, b], [822, c]]) { const [x, y] = toWin(cx, cy, s, 822, ry - 36); outline(x, y, 588 * s, 72 * s, 16 * u, ease(t, t0, t0 + .15)); }
+}
+function scPrice(t) {
+  g.fillStyle = P.lav; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
+  const x = WIN.x + 60 * u, y = WIN.y + 60 * u, w = WIN.w - 120 * u, h = WIN.h - 120 * u;
+  g.save(); g.shadowColor = 'rgba(63,55,224,.25)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.white; rrect(x, y, w, h, 28 * u); g.fill(); g.restore();
+  g.strokeStyle = P.violet; g.lineWidth = 4 * u; rrect(x, y, w, h, 28 * u); g.stroke();
+  text(C.planName, x + 48 * u, y + 66 * u, 42 * u, 700, P.ink, 'left', -.02);
+  const ow = tw(C.planOffer, 26 * u, 650, 0) + 40 * u; g.fillStyle = P.violet; rrect(x + w - 48 * u - ow, y + 40 * u, ow, 54 * u, 27 * u); g.fill(); text(C.planOffer, x + w - 48 * u - ow / 2, y + 68 * u, 26 * u, 650, P.white, 'center', 0);
+  const pw = tw(C.planPrice, 116 * u, 700, -.04); text(C.planPrice, x + 44 * u, y + 180 * u, 116 * u, 700, P.ink, 'left', -.04); text(C.planPer, x + 52 * u + pw, y + 204 * u, 38 * u, 500, P.grey, 'left', 0);
+  const nk = ease(t, WD.sols[2][2][1], WD.sols[2][2][1] + .2);
+  g.fillStyle = P.lav; rrect(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u); g.fill(); text(C.planNote, x + 58 * u, y + 299 * u, 31 * u, 650, P.violetD, 'left', -.01);
+  outline(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u, nk);
+}
+function shotSol(t) {
+  const sp = spring(t - T.sol, 240, 20);
+  g.save(); const sc = lerp(.94, 1, sp), cy = WIN.y + WIN.h / 2; g.translate(CX, cy); g.scale(sc, sc); g.translate(-CX, -cy);
+  g.shadowColor = 'rgba(11,11,14,.22)'; g.shadowBlur = 50 * u; g.shadowOffsetY = 18 * u; g.fillStyle = P.white; rrect(WIN.x, WIN.y, WIN.w, WIN.h, WIN.r); g.fill(); g.shadowColor = 'transparent';
+  rrect(WIN.x, WIN.y, WIN.w, WIN.h, WIN.r); g.clip();
+  const tc = WD.sols[0][1][1];
+  if (t < tc) scFiles(t);
+  else if (t < T.share) panel(t, tc, () => scChat(t), () => scFiles(t));
+  else if (t < T.price) panel(t, T.share, () => scShare(t), () => scChat(t));
+  else panel(t, T.price, () => scPrice(t), () => scShare(t));
+  g.restore();
+  g.strokeStyle = P.line; g.lineWidth = 2 * u; rrect(WIN.x, WIN.y, WIN.w, WIN.h, WIN.r); g.stroke();
+  // the three slots again, now answered
+  const S = WD.sols, outs = [T.share, T.price, T.end], cur = S.findIndex((s, k) => t < outs[k]);
+  if (cur < 0) return;
+  slots(t, SRW, SPX * u, S[cur], { t0: T.sol - .1, rule: P.line, accent: P.violet, labels: true, label: P.grey, col: i => i === 2 ? P.violetD : P.ink, out: outs[cur] - .02 });
+  if (cur > 0) slotsOut(t, SRW, SPX * u, S[cur - 1], outs[cur - 1] - .02, P.ink);
+}
+
+// ---------------------------------------------------------------- violet: Drumee, in three words
+const ER = [600, 770, 940], EPX = 150;
+function drawEnd(t) {
+  let x = X0;
+  WD.title.forEach(([s, t0]) => { const w = tw(s + ' ', 70 * u, 700, -.035); if (t >= t0) { const sp = spring(t - t0, 320, 20);
+    g.save(); g.globalAlpha = clamp((t - t0) / .07); text(s, x, 410 * u + (1 - sp) * 30 * u, 70 * u, 700, P.white, 'left', -.035); g.restore(); } x += w; });
+  slots(t, ER, EPX * u, WD.cta, { t0: T.end + .1, rule: 'rgba(255,255,255,.45)', accent: P.white, labels: false, col: P.white });
+  if (t > 17.5) { const sp = spring(t - 17.5, 240, 20); g.save(); g.globalAlpha = clamp((t - 17.5) / .15); text(C.offer, X0, 1078 * u + (1 - sp) * 20 * u, 34 * u, 500, P.white, 'left', -.01); g.restore(); }
+  const ly = 1180 * u, im = IM.wordmarkWhite;
+  if (im && t > 17.65) { const lh = 58 * u; g.save(); g.globalAlpha = clamp((t - 17.65) / .15); g.drawImage(im, X0, ly - lh / 2, lh * im.naturalWidth / im.naturalHeight, lh); g.restore(); }
+  if (t > 17.75) {
+    const i = spring(t - 17.75, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - 18.25) / .22)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 90 * u, cx = X1 - cw;
+    g.save(); g.translate(cx + cw / 2, ly); g.scale(lerp(.7, 1, i) * press, lerp(.7, 1, i) * press); g.translate(-(cx + cw / 2), -ly);
+    g.shadowColor = 'rgba(20,14,90,.35)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u; g.fillStyle = P.white; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+    text(C.cta, cx + 36 * u, ly + 1, cpx, 650, P.violetD, 'left', -.02);
+    const nx = X1 - 64 * u; g.strokeStyle = P.violetD; g.lineWidth = 4.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
+  }
+  const f = clamp(1 - (t - T.hit) / .25); if (t >= T.hit && f > 0) { g.fillStyle = `rgba(255,255,255,${.22 * f})`; g.fillRect(0, 0, W, H); }   // the track's last hit, on "Start"
+}
+
+// ---------------------------------------------------------------- ground
+function drawGround(t) {
+  if (t < T.sol) {
+    g.fillStyle = P.black; g.fillRect(0, 0, W, H);
+    // a violet glow that breathes on every word landing
+    let p = 0; for (const s of [WD.hook, ...WD.pains, WD.turn]) for (const [, t0] of s) if (t >= t0) p = Math.max(p, clamp(1 - (t - t0) / .5));
+    const rg = g.createRadialGradient(W * .2, H * .45, 0, W * .2, H * .45, 900 * u); rg.addColorStop(0, `rgba(89,80,255,${.14 + .12 * p})`); rg.addColorStop(1, 'rgba(89,80,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  } else if (t < T.end) { g.fillStyle = P.paper; g.fillRect(0, 0, W, H); }
+  else { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#5950FF'); gr.addColorStop(1, '#3F37E0'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+}
+
+function draw(t) {
+  t = clamp(t, 0, DUR);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  drawGround(t);
+  if (t < T.pains) shotHook(t);
+  else if (t < T.turn) shotPains(t);
+  else if (t < T.sol) shotTurn(t);
+  else if (t < T.end) shotSol(t);
+  else drawEnd(t);
+}
+window.draw = window.seek = draw;
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
+const CUTS = [T.sol, T.end];
+window.renderFrame = (i, opts = {}) => {
+  const times = window.Motion.subframeTimes(i, { fps: TL.fps || 30, sub: 6, shutter: .5, dur: DUR, fast: [], hardCuts: CUTS, ...opts });
+  times.forEach((ts, k) => { draw(ts); ag.globalAlpha = 1 / (k + 1); ag.drawImage(cv, 0, 0); });
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(acc, 0, 0);
+};
+(async () => {
+  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/${f.file.endsWith('.ttf') ? 'ttf' : 'woff2'};base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
+  await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
+  draw(0); window.ready = true;
+})();
+</script></body></html>
