@@ -1,12 +1,13 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<style>html,body{margin:0;overflow:hidden;background:#E8E5DE}canvas{display:block}</style>
+<style>html,body{margin:0;overflow:hidden;background:#FAFAFE}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-// Drumee C13 "Too many tabs" 9:16, 29.5 s, voice-over. One canvas, one pure draw(t).
-// The browser's tab bar fills with the team's scattered work (generic tabs, no third-party UI), the cursor goes looking,
-// then every tab is pulled into ONE workspace tab. Typed verbs on an iridescent violet/aqua card cut to real Drumee screens.
-// Look: warm stone ground, browser chrome, iridescent card, Geist.
+// Drumee C13 "Too many tabs" v2, 9:16, 29.5 s, voice-over. One canvas, one pure draw(t).
+// A macOS desktop on the Drumee brand ground (white, lavender glows, dot grid: the Drumee 2.0 hero film). The browser's tab bar
+// fills with the team's scattered work on the VO syllables (generic tabs, no third-party UI), the dock bounces, the cursor goes
+// looking; then the tab tiles stack and fold into the violet Drumee tile ("6 tools -> 1 workspace"), which lands as the one
+// workspace tab. Word-wall phrases on a full-violet card over real Drumee screens; lockup end card with orbit rings. Geist.
 const { clamp, lerp, inv, spring } = window.Motion;
 const E = { ...window.Motion.E, inCubic: x => x * x * x };
 const Q = new URLSearchParams(location.search);
@@ -40,12 +41,42 @@ function cursor(x, y, press = 0) {
   g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 30); g.lineTo(8, 23); g.lineTo(13, 34); g.lineTo(18, 32); g.lineTo(13, 21); g.lineTo(23, 21); g.closePath();
   g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 6; g.fill(); g.shadowColor = 'transparent'; g.stroke(); g.restore();
 }
-// iridescent field (violet / aqua / pink / lilac blobs drifting), clipped to the current path by the caller
-function iridescent(x, y, w, h, t, k = 1) {
-  g.fillStyle = '#F3F1FF'; g.fillRect(x, y, w, h);
-  const B = [[P.lilac, .2, .3, .9], [P.aqua, .8, .2, .8], [P.pink, .7, .9, .85], ['#9C95FF', .15, .95, .7]];
-  B.forEach(([c, bx, by, r], i) => { const px = x + w * (bx + .06 * Math.sin(t * .6 + i * 1.7)), py = y + h * (by + .08 * Math.cos(t * .5 + i)), rr = Math.max(w, h) * r * .7;
-    const rg = g.createRadialGradient(px, py, 0, px, py, rr); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(243,241,255,0)'); g.globalAlpha = k; g.fillStyle = rg; g.fillRect(x, y, w, h); g.globalAlpha = 1; });
+function shade(hex, k) {   // k > 0 toward white, k < 0 toward black
+  const n = parseInt(hex.slice(1), 16), f = c => Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k));
+  return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`;
+}
+// Drumee app tile (hero film icon row): rounded square, top-lit gradient, white glyph; 'drumee' = the white cloud mark
+function appTile(x, y, s, col, ic, a = 1, shadow = true) {
+  if (a <= 0 || s < 2) return;
+  g.save(); g.globalAlpha *= a;
+  if (shadow) { g.shadowColor = 'rgba(20,18,58,.24)'; g.shadowBlur = s * .28; g.shadowOffsetY = s * .09; }
+  const gr = g.createLinearGradient(0, y - s / 2, 0, y + s / 2); gr.addColorStop(0, shade(col, .2)); gr.addColorStop(1, shade(col, -.1));
+  g.fillStyle = gr; rrect(x - s / 2, y - s / 2, s, s, s * .27); g.fill(); g.shadowColor = 'transparent';
+  g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = Math.max(1, s * .022); rrect(x - s * .48, y - s * .48, s * .96, s * .96, s * .25); g.stroke();
+  if (ic === 'drumee') { const im = IM.mark; if (im) { const w = s * .64, h = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, x - w / 2, y - h / 2 + s * .01, w, h); } }
+  else if (ic) icon(ic, x, y, s * .5, '#fff', 2.2);
+  g.restore();
+}
+// brand ground: near-white, two slow lavender glows, a faint dot grid (pre-rendered)
+const DOTS = document.createElement('canvas'); DOTS.width = W; DOTS.height = H;
+{ const d = DOTS.getContext('2d'), sp = 36 * u; d.fillStyle = TL.palette.dot; for (let y = sp / 2; y < H; y += sp) for (let x = sp / 2; x < W; x += sp) { d.beginPath(); d.arc(x, y, 1.6 * u, 0, 7); d.fill(); } }
+function ground(t) {
+  g.fillStyle = P.ground; g.fillRect(0, 0, W, H);
+  const blob = (bx, by, r, c) => { const rg = g.createRadialGradient(bx, by, 0, bx, by, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(250,250,254,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H); };
+  blob(W * (.88 + .04 * Math.sin(t * .35)), H * (.2 + .03 * Math.cos(t * .3)), 640 * u, P.glow);
+  blob(W * (.08 + .04 * Math.cos(t * .28)), H * (.74 + .03 * Math.sin(t * .33)), 700 * u, P.glow);
+  blob(W * .5, H * .5, 900 * u, 'rgba(234,231,255,.55)');
+  g.save(); g.globalAlpha = .9; g.drawImage(DOTS, 0, 0); g.restore();
+}
+// macOS menu bar (shapes only, no text): Drumee mark at the left, wifi + battery + clock bar at the right
+function menuBar() {
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, 0, W, 58 * u); g.fillStyle = 'rgba(20,18,58,.06)'; g.fillRect(0, 58 * u, W, 1.5 * u);
+  appTile(52 * u, 29 * u, 34 * u, P.violet, 'drumee', 1, false);
+  g.fillStyle = 'rgba(20,18,58,.22)'; [[100, 70], [188, 52], [258, 58], [334, 46]].forEach(([x, w]) => { rrect(x * u, 23 * u, w * u, 12 * u, 6 * u); g.fill(); });
+  g.strokeStyle = 'rgba(20,18,58,.55)'; g.lineWidth = 2.6 * u; g.lineCap = 'round';
+  [14, 9, 4].forEach(r => { g.beginPath(); g.arc(880 * u, 38 * u, r * u, -2.4, -.74); g.stroke(); });
+  rrect(918 * u, 20 * u, 44 * u, 20 * u, 6 * u); g.stroke(); g.fillStyle = 'rgba(20,18,58,.55)'; rrect(922 * u, 24 * u, 30 * u, 12 * u, 3 * u); g.fill();
+  rrect(980 * u, 23 * u, 70 * u, 12 * u, 6 * u); g.fill();
 }
 
 // ---------------------------------------------------------------- the browser
@@ -70,7 +101,7 @@ function drawTab(x, y, w, label, ic, col, active, alpha, fav) {
   else { g.fillStyle = 'rgba(20,18,58,.06)'; rrect(x + 2 * u, y + 6 * u, w - 4 * u, 58 * u, 14 * u); g.fill(); }
   g.save(); rrect(x, y, w - 4 * u, 70 * u, 16 * u); g.clip();
   const fx = x + 20 * u + 14 * u, fy = y + 36 * u;
-  if (fav) fav(fx, fy); else { g.fillStyle = col; rrect(fx - 14 * u, fy - 14 * u, 28 * u, 28 * u, 8 * u); g.fill(); if (ic) icon(ic, fx, fy, 18 * u, '#fff', 2.4); }
+  if (fav) fav(fx, fy); else appTile(fx, fy, 32 * u, col, ic, 1, false);
   if (w > 90 * u) { text(label, x + 60 * u, fy + 1 * u, 25 * u, 550, P.ink, 'left', -.01);
     if (w > 170 * u) { const cx = x + w - 30 * u; g.strokeStyle = P.grey; g.lineWidth = 2.2 * u; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 7 * u, fy - 7 * u); g.lineTo(cx + 7 * u, fy + 7 * u); g.moveTo(cx + 7 * u, fy - 7 * u); g.lineTo(cx - 7 * u, fy + 7 * u); g.stroke(); } }
   g.restore(); g.restore();
@@ -88,11 +119,11 @@ function drawChrome(t, Wn) {
     const pop = k > 0 ? spring(t - tb[3], 420, 20) : 1, isAct = (k - 1) === act || (k === 0 && act < 0);
     const x = lerp(tx0 + k * w, tx0, one) + jit(k), ww = lerp(w * pop, 0, k ? one : 0);
     if (k === 0 && one > 0) return;
-    drawTab(x, ty + (1 - pop) * 20 * u, ww, tb[0], tb[1], tb[2], isAct, 1 - one * .9);
+    drawTab(x, ty + (1 - pop) * 20 * u, ww, tb[0], tb[1], tb[2], isAct, 1 - one * .9, t >= TL.one && k > 0 ? () => {} : null);
   });
   if (one > 0) {   // the one tab: Drumee workspace
-    const sp = spring(t - TL.one - .25, 260, 18), ww = lerp(0, 330 * u, clamp(sp));
-    drawTab(tx0, ty, ww, C.oneTab, null, P.violet, true, clamp((t - TL.one - .25) / .1), (fx, fy) => { g.fillStyle = P.violet; rrect(fx - 14 * u, fy - 14 * u, 28 * u, 28 * u, 8 * u); g.fill(); const im = IM.mark; if (im) g.drawImage(im, fx - 10 * u, fy - 10 * u, 20 * u, 20 * u); });
+    const L = TL.land + .26, sp = spring(t - L, 260, 18), ww = lerp(0, 330 * u, clamp(sp));
+    if (t >= L) drawTab(tx0, ty, Math.max(ww, 70 * u), C.oneTab, null, P.violet, true, 1, (fx, fy) => appTile(fx, fy, 32 * u, P.violet, 'drumee', 1, false));
   }
   // address row
   const ay = Wn.y + 92 * u; g.fillStyle = P.tab; g.fillRect(Wn.x, ay, Wn.w, TB - 92 * u);
@@ -100,7 +131,7 @@ function drawChrome(t, Wn) {
   const ry = ay + 54 * u; g.beginPath(); g.moveTo(Wn.x + 46 * u, ry); g.lineTo(Wn.x + 30 * u, ry); g.moveTo(Wn.x + 37 * u, ry - 8 * u); g.lineTo(Wn.x + 30 * u, ry); g.lineTo(Wn.x + 37 * u, ry + 8 * u); g.stroke();
   g.beginPath(); g.arc(Wn.x + 96 * u, ry, 11 * u, -.3, 4.8); g.stroke();
   g.fillStyle = P.chrome; rrect(Wn.x + 130 * u, ry - 30 * u, Wn.w - 170 * u, 60 * u, 30 * u); g.fill();
-  if (one > .5) { icon('lock', Wn.x + 166 * u, ry, 22 * u, P.grey, 2.2); text(C.url, Wn.x + 190 * u, ry + 1 * u, 26 * u, 500, P.ink2, 'left', -.01); }
+  if (t > TL.land + .26) { icon('lock', Wn.x + 166 * u, ry, 22 * u, P.grey, 2.2); text(C.url, Wn.x + 190 * u, ry + 1 * u, 26 * u, 500, P.ink2, 'left', -.01); }
   g.fillStyle = P.line; g.fillRect(Wn.x, Wn.y + TB - 2 * u, Wn.w, 2 * u);
 }
 
@@ -110,7 +141,7 @@ function cam(k, cx, cy, s) { const im = IM[k]; if (im) g.drawImage(im, BODY.x + 
 const toB = (cx, cy, s, x, y) => [BODY.x + BODY.w / 2 + (x - cx) * s, BODY.y + BODY.h / 2 + (y - cy) * s];
 function genericPage(t, i) {   // a placeholder page per tab: icon tile, the tab's name, skeleton lines (no real third-party UI)
   const [label, ic, col] = TABS[i], x = BODY.x + 76 * u, y = BODY.y + 80 * u;
-  g.fillStyle = col; rrect(x, y, 96 * u, 96 * u, 24 * u); g.fill(); icon(ic, x + 48 * u, y + 48 * u, 48 * u, '#fff', 2.4);
+  appTile(x + 48 * u, y + 48 * u, 96 * u, col, ic);
   text(label, x + 124 * u, y + 48 * u, 52 * u, 700, P.ink, 'left', -.03);
   g.fillStyle = P.skel;
   for (let r = 0; r < 10; r++) { const ww = (560 + 260 * ((i * 7 + r * 3) % 5) / 5) * u; rrect(x, y + (170 + r * 74) * u, ww, 30 * u, 15 * u); g.fill(); }
@@ -124,7 +155,7 @@ function hookPage(t) {
 const CELL = [762, 656, 240, 340];
 function scFiles(t) {
   const pan = ease(t, MK.beside - .35, MK.beside + .3, E.inOutCubic);
-  const cx = lerp(880, 2350, pan), cy = lerp(880, 650, pan), s = lerp(.62, .9, pan) * u * (t < TL.one + 1.5 ? lerp(1.1, 1, ease(t, TL.one, TL.one + .8, E.outCubic)) : 1);
+  const cx = lerp(880, 2350, pan), cy = lerp(880, 650, pan), s = lerp(.62, .9, pan) * u * (t < TL.land + 1.5 ? lerp(1.1, 1, ease(t, TL.land + .2, TL.land + 1, E.outCubic)) : 1);
   cam('files', cx, cy, s);
   const a = ease(t, MK.file, MK.file + .15) * (1 - pan);
   if (a > 0) { const [x, y] = toB(cx, cy, s, CELL[0] - 10, CELL[1] - 10); outline(x, y, (CELL[2] + 20) * s, (CELL[3] + 20) * s, 18 * u, a); }
@@ -142,7 +173,7 @@ function scChat(t) {
   g.restore();
 }
 function scShare(t) {
-  const s = 1.0 * u * (1 + (t - 17.7) * .01), cx = 1115, cy = 905; g.fillStyle = '#ECEBFF'; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h); cam('stage', cx, cy, s);
+  const s = 1.0 * u * (1 + (t - TL.verbT[3]) * .01), cx = 1115, cy = 905; g.fillStyle = '#ECEBFF'; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h); cam('stage', cx, cy, s);
   const [x, y] = toB(cx, cy, s, 822, 900 - 36); outline(x, y, 588 * s, 72 * s, 16 * u, ease(t, MK.password - .2, MK.password));
 }
 function scPrice(t) {
@@ -153,7 +184,7 @@ function scPrice(t) {
   const ow = tw(C.planOffer, 26 * u, 650, 0) + 40 * u; g.fillStyle = P.violet; rrect(x + w - 48 * u - ow, y + 40 * u, ow, 54 * u, 27 * u); g.fill(); text(C.planOffer, x + w - 48 * u - ow / 2, y + 68 * u, 26 * u, 650, P.white, 'center', 0);
   const pw = tw(C.planPrice, 116 * u, 700, -.04); text(C.planPrice, x + 44 * u, y + 180 * u, 116 * u, 700, P.ink, 'left', -.04); text(C.planPer, x + 52 * u + pw, y + 204 * u, 38 * u, 500, P.grey, 'left', 0);
   g.fillStyle = P.lav; rrect(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u); g.fill(); text(C.planNote, x + 58 * u, y + 299 * u, 31 * u, 650, P.violetD, 'left', -.01);
-  outline(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u, ease(t, 21.1, 21.35));
+  outline(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u, ease(t, TL.verbT[5], TL.verbT[5] + .25));
 }
 function whip(t, t0, fn, prev) {
   const k = ease(t, t0, t0 + .24, E.outExpo);
@@ -162,19 +193,21 @@ function whip(t, t0, fn, prev) {
 }
 function drawBody(t) {
   g.fillStyle = P.white; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h);
-  if (t < TL.one + .3) {
+  if (t < TL.land + .1) {
     const a = activeTab(t), sw = [...TL.tabs.map(tb => tb[3]), ...TL.hunt].filter(x => x <= t).sort((p, q) => q - p)[0];
     const page = i => (i < 0 ? hookPage(t) : genericPage(t, i));
     if (sw !== undefined && t - sw < .14) { const k = (t - sw) / .14; page(k < .5 ? activeTab(sw - .001) : a); g.fillStyle = `rgba(255,255,255,${1 - Math.abs(1 - 2 * k)})`; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h); }   // dip through white
     else page(a);
-    if (t >= TL.one) { const k = clamp((t - TL.one) / .3); g.fillStyle = `rgba(255,255,255,${k})`; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h); }
+    if (t >= TL.one) { const k = clamp((t - TL.one) / .3); g.globalAlpha = k; g.fillStyle = P.white; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h);
+      const m = ease(t, TL.merge - .1, TL.merge + .3), rg = g.createRadialGradient(CX, BODY.y + BODY.h * .42, 0, CX, BODY.y + BODY.h * .42, 520 * u);
+      rg.addColorStop(0, `rgba(201,197,255,${.25 + .45 * m})`); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h); g.globalAlpha = 1; }
     return;
   }
-  const V = TL.verbs;
-  if (t < V[2][1]) { g.save(); g.globalAlpha = clamp((t - TL.one - .3) / .2); scFiles(t); g.restore(); }
-  else if (t < V[3][1]) whip(t, V[2][1], () => scChat(t), () => scFiles(t));
-  else if (t < V[4][1]) whip(t, V[3][1], () => scShare(t), () => scChat(t));
-  else whip(t, V[4][1], () => scPrice(t), () => scShare(t));
+  const V = TL.verbT;
+  if (t < V[2]) { g.save(); g.globalAlpha = clamp((t - TL.land - .1) / .25); scFiles(t); g.restore(); }
+  else if (t < V[3]) whip(t, V[2], () => scChat(t), () => scFiles(t));
+  else if (t < V[4]) whip(t, V[3], () => scShare(t), () => scChat(t));
+  else whip(t, V[4], () => scPrice(t), () => scShare(t));
 }
 function drawBrowser(t) {
   const Wn = winAt(t), push = 1 + .004 * Math.min(t, TL.shrink) - .004 * TL.shrink * ease(t, TL.shrink, TL.shrink + .4);   // slow push-in, released when the window shrinks
@@ -184,6 +217,7 @@ function drawBrowser(t) {
   BODY = { x: Wn.x, y: Wn.y + TB, w: Wn.w, h: Wn.h - TB };
   g.save(); g.beginPath(); g.rect(BODY.x, BODY.y, BODY.w, BODY.h); g.clip(); drawBody(t); g.restore();
   drawChrome(t, Wn);
+  drawStack(t, Wn);
   g.restore();
   // the cursor goes looking through the tabs
   const H0 = TL.hunt[0] - .3, H1 = TL.hunt.at(-1) + .4;
@@ -198,33 +232,109 @@ function drawBrowser(t) {
   g.restore();
 }
 
-// ---------------------------------------------------------------- the verb card under the browser
+// ---------------------------------------------------------------- 12 tools -> 1 workspace: tab tiles stack, fold into the Drumee tile, land as the one tab
+const CHIP = [[-262, -178], [262, -132], [-300, 34], [282, 84], [-214, 196], [232, 214]];
+function chip(label, x, y, col, a) {
+  if (a <= 0) return; const px = 27 * u, w = tw(label, px, 600, -.01) + 68 * u, h = 56 * u;
+  g.save(); g.globalAlpha *= a; g.shadowColor = 'rgba(20,18,58,.16)'; g.shadowBlur = 22 * u; g.shadowOffsetY = 6 * u; g.fillStyle = P.white; rrect(x - w / 2, y - h / 2, w, h, h / 2); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = col; g.beginPath(); g.arc(x - w / 2 + 26 * u, y, 6.5 * u, 0, 7); g.fill(); text(label, x - w / 2 + 44 * u, y + 1 * u, px, 600, col, 'left', -.01); g.restore();
+}
+function drawStack(t, Wn) {
+  if (t < TL.one || t > TL.land + .4) return;
+  const n = TABS.length, w = Math.min(250 * u, (FULL.w - 150 * u) / (n + 1)), tx0 = Wn.x + 130 * u, fy = Wn.y + 50 * u;
+  const sx = CX, sy = BODY.y + BODY.h * .42, S = 250 * u;
+  const merge = ease(t, TL.merge - .1, TL.merge + .16, E.inCubic), land = ease(t, TL.land, TL.land + .3, E.inOutCubic);
+  TL.chips.forEach((c, k) => { const t0 = TL.one + .35 + k * .07, sp = spring(t - t0, 260, 18), pull = ease(t, TL.merge - .2, TL.merge + .05, E.inCubic);
+    if (t < t0) return; const [ox, oy] = CHIP[k]; chip(c, sx + ox * u * lerp(.6, 1, clamp(sp)) * (1 - pull), sy + oy * u * lerp(.6, 1, clamp(sp)) * (1 - pull), TABS[[1, 2, 4, 3, 5, 8][k]][2], clamp((t - t0) / .1) * (1 - pull)); });
+  for (let k = 0; k < n; k++) {
+    const d = TL.one + k * .04, f = ease(t, d, d + .46, E.inOutCubic); if (t < d) continue;
+    const depth = n - 1 - k, slot = [sx, sy - depth * 11 * u], size = S * (1 - depth * .022);
+    let x = lerp(tx0 + (k + 1) * w + 34 * u, slot[0], f), y = lerp(fy, slot[1], f) - Math.sin(Math.PI * f) * 60 * u;
+    y = lerp(y, sy, merge);
+    appTile(x, y, lerp(32 * u, size, f) * lerp(1, .9, merge), TABS[k][2], TABS[k][1], 1 - merge);
+  }
+  if (t >= TL.merge - .02) {
+    const kk = t - TL.merge, pop = spring(kk, 320, 14), size = lerp(S * lerp(.86, 1, clamp(pop)), 32 * u, land);
+    for (let r = 0; r < 2; r++) { const q = clamp((kk - r * .1) / .4); if (q > 0 && q < 1) { g.save(); g.globalAlpha = (1 - q) ** 2 * .5; g.strokeStyle = P.violet; g.lineWidth = 4 * u; rrect(sx - (S / 2 + q * 260 * u), sy - (S / 2 + q * 260 * u), S + q * 520 * u, S + q * 520 * u, S * .27 + q * 120 * u); g.stroke(); g.restore(); } }
+    appTile(lerp(sx, tx0 + 34 * u, land), lerp(sy, fy, land) - Math.sin(Math.PI * land) * 80 * u, size, P.violet, 'drumee', t < TL.land + .28 ? 1 : 0);
+  }
+}
+// ---------------------------------------------------------------- the dock: separate tools bounce as their tabs open, then fold into one Drumee tile
+const TAB_DOCK = [6, 1, 0, 2, 3, 4, 3, 4, 0, 5, 1, 3];
+function drawDock(t) {
+  const D = TL.dock, s = 92 * u, gap = 22 * u, n = D.length, full = n * s + (n - 1) * gap, y = 1792 * u;
+  const m = ease(t, TL.merge - .05, TL.merge + .4, E.inOutCubic), pw = lerp(full, s, m) + 44 * u;
+  g.save(); g.shadowColor = 'rgba(20,18,58,.12)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 10 * u; g.fillStyle = 'rgba(255,255,255,.75)'; rrect(CX - pw / 2, y - s / 2 - 20 * u, pw, s + 40 * u, 36 * u); g.fill(); g.restore();
+  g.strokeStyle = 'rgba(20,18,58,.08)'; g.lineWidth = 1.5 * u; rrect(CX - pw / 2, y - s / 2 - 20 * u, pw, s + 40 * u, 36 * u); g.stroke();
+  D.forEach(([ic, col], k) => {
+    let b = 0, on = false;
+    TABS.forEach((tb, j) => { if (TAB_DOCK[j] !== k || t < tb[3]) return; on = true; const dt = t - tb[3]; if (dt < .7) b = Math.max(b, Math.abs(Math.sin(Math.PI * dt / .35)) * Math.exp(-dt * 3.2) * 34 * u); });
+    const x = lerp(CX - full / 2 + s / 2 + k * (s + gap), CX, m);
+    appTile(x, y - b, s, col, ic, 1 - m);
+    if (on && m < 1) { g.fillStyle = `rgba(20,18,58,${.45 * (1 - m)})`; g.beginPath(); g.arc(x, y + s / 2 + 11 * u, 3.5 * u, 0, 7); g.fill(); }
+  });
+  if (m > 0) { const sp = spring(t - TL.merge - .2, 300, 14); appTile(CX, y, s * lerp(.7, 1, clamp(sp)), P.violet, 'drumee', m);
+    g.fillStyle = `rgba(20,18,58,${.45 * m})`; g.beginPath(); g.arc(CX, y + s / 2 + 11 * u, 3.5 * u, 0, 7); g.fill(); }
+}
+
+// ---------------------------------------------------------------- word wall on a full-violet card (hero film), each word on its VO syllable
+function phrase(lines, t, y, h, a, dy) {
+  const multi = lines.length > 1, joined = l => l.map(w => w[0]).join(' ');
+  const px = Math.min(...lines.map(l => fit(joined(l), multi ? 80 * u : 100 * u, 750, 820 * u, -.035))), lh = px * 1.1;
+  const y0 = y + h / 2 - (lines.length - 1) * lh / 2 + dy + 3 * u;
+  lines.forEach((ln, li) => { let cx = X0;
+    ln.forEach(([w, t0, hi]) => { const wt = hi ? 750 : 500, adv = tw(w + ' ', px, wt, -.035);
+      if (t >= t0 - .03) { const sp = spring(t - t0 + .03, 420, 22), aa = clamp((t - t0 + .03) / .07);
+        g.save(); g.globalAlpha *= a * aa; text(w, cx, y0 + li * lh + (1 - sp) * 26 * u, px, wt, hi ? '#FFFFFF' : 'rgba(255,255,255,.84)', 'left', -.035); g.restore(); }
+      cx += adv; }); });
+}
 function drawVerb(t) {
-  const k = ease(t, TL.shrink + .15, TL.shrink + .55, E.outCubic); if (k <= 0) return;
+  const k = ease(t, TL.shrink + .1, TL.shrink + .5, E.outCubic); if (k <= 0) return;
   const x = 40 * u, y = 1000 * u + (1 - k) * 80 * u, w = 1000 * u, h = 232 * u;
-  g.save(); g.globalAlpha = k; g.shadowColor = 'rgba(89,80,255,.25)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = '#F3F1FF'; rrect(x, y, w, h, 34 * u); g.fill(); g.restore();
-  g.save(); g.globalAlpha = k; rrect(x, y, w, h, 34 * u); g.clip(); iridescent(x, y, w, h, t);
-  const V = TL.verbs, i = V.findLastIndex(v => t >= v[1]);
-  if (i >= 0) { const [s, t0] = V[i], n = Math.max(1, Math.floor(clamp((t - t0) / (s.length * .045)) * s.length)), sub = s.slice(0, n), px = fit(s, 120 * u, 700, 800 * u);
-    text(sub, X0, y + h / 2 + 4 * u, px, 700, P.ink, 'left', -.045);
-    if (Math.floor(t * 2.4) % 2 === 0 || n < s.length) { g.fillStyle = P.ink; g.fillRect(X0 + tw(sub, px, 700, -.045) + 10 * u, y + h / 2 - px * .42, 6 * u, px * .84); } }
+  g.save(); g.globalAlpha = k; g.shadowColor = 'rgba(89,80,255,.38)'; g.shadowBlur = 50 * u; g.shadowOffsetY = 16 * u;
+  const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#6A62FF'); gr.addColorStop(1, P.violetD); g.fillStyle = gr; rrect(x, y, w, h, 34 * u); g.fill(); g.restore();
+  g.save(); g.globalAlpha = k; rrect(x, y, w, h, 34 * u); g.clip();
+  const rg = g.createRadialGradient(x + w * .15, y, 0, x + w * .15, y, w * .6); rg.addColorStop(0, 'rgba(255,255,255,.18)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(x, y, w, h);
+  const im = IM.mark; if (im) { const mw = 330 * u, mh = mw * im.naturalHeight / im.naturalWidth; g.globalAlpha = k * .08; g.drawImage(im, x + w - mw * .7, y + h / 2 - mh / 2 + 18 * u, mw, mh); g.globalAlpha = k; }
+  const VT = TL.verbT, i = VT.findLastIndex(v => t >= v - .03);
+  if (i >= 0) {
+    if (i > 0 && t < VT[i] + .12) { const q = clamp((t - VT[i] + .03) / .15); phrase(TL.verbs[i - 1], t, y, h, 1 - q, -q * 50 * u); }
+    phrase(TL.verbs[i], t, y, h, 1, 0);
+  }
   g.restore();
 }
 
-// ---------------------------------------------------------------- end card
+// ---------------------------------------------------------------- end card: brand ground, Drumee lockup in orbit rings, H1, lockup glides into the logo + CTA row
+const WM_TEXT = 153;
+function lockup(left, cy, T, a) {
+  appTile(left + T / 2, cy, T, P.violet, 'drumee', a);
+  const im = IM.wordmark; if (!im) return; const wh = T * .52, ww = wh * WM_TEXT / 40, k = im.naturalWidth / 202;   // the wordmark SVG minus its own small mark (x 0-48)
+  g.save(); g.globalAlpha *= a; g.drawImage(im, 49 * k, 0, WM_TEXT * k, im.naturalHeight, left + T * 1.18, cy - wh * .55, ww, wh); g.restore();
+  return T * 1.18 + ww;
+}
 function drawEnd(t) {
-  iridescent(0, 0, W, H, t, 1);
-  const im = IM.wordmark, mv = ease(t, EN.cta - .05, EN.cta + .45, E.inOutCubic);
-  if (im && t >= EN.drumee) { const lh = lerp(92, 58, mv) * u, y = lerp(440 * u, 1170 * u, mv), sp = spring(t - EN.drumee, 260, 20);
-    g.save(); g.globalAlpha = clamp((t - EN.drumee) / .1); g.drawImage(im, X0, y - lh / 2 + (1 - sp) * 20 * u, lh * im.naturalWidth / im.naturalHeight, lh); g.restore(); }
+  ground(t);
+  const mv = ease(t, EN.cta - .05, EN.cta + .45, E.inOutCubic), a0 = clamp((t - EN.drumee) / .12), sp = spring(t - EN.drumee, 240, 16);
+  const T = lerp(128, 70, mv) * u, total = T * 1.18 + T * .52 * WM_TEXT / 40;
+  const left = lerp(CX - total / 2, X0, mv), cy = lerp(430 * u, 1170 * u, mv), tcx = left + T / 2;
+  // orbit rings + the tools orbiting the Drumee tile, fading as the H1 arrives
+  const fade = a0 * (1 - ease(t, EN.h1[0][1] - .15, EN.h1[1][1], E.inOutCubic)) * (1 - mv);
+  if (fade > 0 && t >= EN.drumee) {
+    g.save(); g.globalAlpha = fade; g.strokeStyle = 'rgba(89,80,255,.16)'; g.lineWidth = 2 * u;
+    [170, 260, 360].forEach((r, k) => { g.beginPath(); g.arc(tcx, cy, r * u * lerp(.6, 1, clamp(sp)), 0, 7); g.stroke(); });
+    TL.dock.slice(0, 6).forEach(([ic, col], k) => { const r = [170, 260, 360][k % 3] * u * clamp(sp), th = k * 1.05 + .4 + (t - EN.drumee) * (.5 - .08 * (k % 3));
+      appTile(tcx + Math.cos(th) * r, cy + Math.sin(th) * r * .92, 54 * u, col, ic, fade); });
+    g.restore();
+  }
+  if (t >= EN.drumee) { g.save(); g.translate(tcx, cy); const z = lerp(.8, 1, clamp(sp)); g.scale(z, z); g.translate(-tcx, -cy); lockup(left, cy, T, a0); g.restore(); }
   const px = fit(EN.h1[2][0], 104 * u, 700, X1 - X0);
-  EN.h1.forEach(([s, t0], i) => { if (t < t0) return; const sp = spring(t - t0, 300, 20), y = (lerp(640, 560, mv) + i * 116) * u;
-    g.save(); g.globalAlpha = clamp((t - t0) / .1); text(s, X0 - 4 * u, y + (1 - sp) * 36 * u, px, 700, i === 2 ? P.violetD : P.ink, 'left', -.045); g.restore(); });
+  EN.h1.forEach(([s, t0], i) => { if (t < t0 - .03) return; const sp = spring(t - t0 + .03, 300, 20), y = (lerp(640, 560, mv) + i * 116) * u;
+    g.save(); g.globalAlpha = clamp((t - t0 + .03) / .1); text(s, X0 - 4 * u, y + (1 - sp) * 36 * u, px, 700, i === 2 ? P.violetD : P.ink, 'left', -.045); g.restore(); });
   if (t > EN.cta + .2) { const sp = spring(t - EN.cta - .2, 240, 20); g.save(); g.globalAlpha = clamp((t - EN.cta - .2) / .15); text(C.offer, X0, 1000 * u + (1 - sp) * 20 * u, 34 * u, 600, P.ink, 'left', -.01); g.restore(); }
   if (t > EN.cta + .3) {
     const ly = 1170 * u, i = spring(t - EN.cta - .3, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.cta - 1.0) / .22)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 90 * u, cx = X1 - cw;
     g.save(); g.translate(cx + cw / 2, ly); g.scale(lerp(.7, 1, i) * press, lerp(.7, 1, i) * press); g.translate(-(cx + cw / 2), -ly);
-    g.shadowColor = 'rgba(20,18,58,.3)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u; g.fillStyle = P.violetD; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+    g.shadowColor = 'rgba(89,80,255,.4)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
     text(C.cta, cx + 36 * u, ly + 1, cpx, 650, P.white, 'left', -.02);
     const nx = X1 - 64 * u; g.strokeStyle = P.white; g.lineWidth = 4.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
     g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
@@ -234,7 +344,7 @@ function drawEnd(t) {
 function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  if (t < EN.t) { g.fillStyle = P.stone; g.fillRect(0, 0, W, H); drawBrowser(t); drawVerb(t); }
+  if (t < EN.t) { ground(t); menuBar(); drawDock(t); drawBrowser(t); drawVerb(t); }
   else drawEnd(t);
 }
 window.draw = window.seek = draw;

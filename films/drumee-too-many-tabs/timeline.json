@@ -1,5 +1,5 @@
 {
- "_doc": "Drumee C13 'Too many tabs' 9:16, 29.5 s, voice-over. Reference grammar: browser tabs as the metaphor for scattered work + typed verbs on a gradient card (user's reference ad), flipped for Drumee: the tabs collapse into one workspace tab. Generic tab names only, no third-party UI. Film time = VO + 0.30 s.",
+ "_doc": "Drumee C13 'Too many tabs' v2, 9:16, 29.5 s, voice-over. macOS browser on the Drumee brand ground (white, lavender glows, dot grid, from the Drumee 2.0 hero film); tabs open on the VO syllables (audio onsets, not whisper); the tab tiles stack and fold into the violet Drumee tile ('6 tools -> 1 workspace'), which lands as the one workspace tab; word-wall phrases on a full-violet card; logo lockup end card with orbit rings. Generic tab names only, no third-party UI. Film time = VO + 0.30 s.",
  "name": "C13-toomanytabs-916",
  "bpm": 110.3,
  "duration": 29.5,
@@ -32,8 +32,8 @@
   "chat": "assets/lp/team_offer_space_chat-LhyjbKcN.webp"
  },
  "palette": {
-  "stone": "#E8E5DE",
-  "chrome": "#F4F2EE",
+  "stone": "#FAFAFE",
+  "chrome": "#F3F2F8",
   "tab": "#FFFFFF",
   "ink": "#14123A",
   "ink2": "#3A3754",
@@ -46,7 +46,17 @@
   "aqua": "#A8EEEA",
   "pink": "#F8C8EA",
   "white": "#FFFFFF",
-  "line": "#DCD9D2"
+  "line": "#E3E1EE",
+  "ground": "#FAFAFE",
+  "glow": "#DAD6FF",
+  "glow2": "#EAE7FF",
+  "dot": "#D9D6EE",
+  "teal": "#16716C",
+  "orange": "#B84312",
+  "purple": "#7C27C3",
+  "blue": "#2A60D9",
+  "green": "#19783D",
+  "indigo": "#4D43D2"
  },
  "hook": [
   [
@@ -55,143 +65,252 @@
   ],
   [
    "is everywhere.",
-   2.06
+   2.0
   ]
  ],
  "tabs": [
   [
    "Email",
    "mail",
-   "#3E63DD",
-   3.6
+   "#2A60D9",
+   3.44
   ],
   [
    "Chat",
    "message-circle",
-   "#21705D",
-   4.9
+   "#7C27C3",
+   4.2
   ],
   [
    "Files",
-   "paperclip",
-   "#A04D1C",
-   5.32
+   "folder",
+   "#16716C",
+   4.94
   ],
   [
    "Video call",
    "video",
-   "#C2412F",
-   5.66
+   "#B84312",
+   5.6
   ],
   [
    "Jem Co. brief",
-   "paperclip",
-   "#6A33B0",
-   6.62
+   "file-text",
+   "#4D43D2",
+   6.5
   ],
   [
    "Invoices",
    "credit-card",
-   "#4A5266",
-   6.86
+   "#19783D",
+   6.89
   ],
   [
    "Docs",
-   "file-spreadsheet",
-   "#2B6CB0",
-   7.08
+   "file-text",
+   "#2A60D9",
+   7.21
   ],
   [
    "Spreadsheet",
    "file-spreadsheet",
-   "#1F8A5B",
-   7.28
+   "#19783D",
+   7.4
   ],
   [
    "Lumen Co. files",
-   "paperclip",
-   "#A04D1C",
-   7.48
+   "folder",
+   "#16716C",
+   7.73
   ],
   [
    "Calendar",
    "calendar",
-   "#B7791F",
-   7.66
+   "#B84312",
+   7.94
   ],
   [
    "Aisha notes",
    "message-circle",
-   "#6A33B0",
-   7.84
+   "#7C27C3",
+   8.1
   ],
   [
    "Paolo deck",
-   "paperclip",
-   "#433CC5",
-   8.02
+   "file-text",
+   "#4D43D2",
+   8.26
   ]
  ],
  "hunt": [
-  9.2,
-  9.52,
-  9.84,
-  10.16,
-  10.44
+  8.97,
+  9.3,
+  9.62,
+  9.92,
+  10.24
  ],
- "one": 11.04,
- "shrink": 12.8,
+ "one": 10.91,
+ "shrink": 12.75,
  "verbs": [
   [
-   "Find",
-   13.0
+   [
+    [
+     "Find",
+     13.14,
+     1
+    ],
+    [
+     "the",
+     13.36
+    ],
+    [
+     "file,",
+     13.48
+    ]
+   ]
   ],
   [
-   "Chat",
-   14.2
+   [
+    [
+     "Chat",
+     14.12,
+     1
+    ],
+    [
+     "right",
+     14.43
+    ],
+    [
+     "beside",
+     14.68
+    ],
+    [
+     "it.",
+     14.95
+    ]
+   ]
   ],
   [
-   "Task",
-   15.6
+   [
+    [
+     "Turn",
+     15.5
+    ],
+    [
+     "a",
+     15.66
+    ],
+    [
+     "message",
+     15.78
+    ]
+   ],
+   [
+    [
+     "into",
+     16.3
+    ],
+    [
+     "a",
+     16.65
+    ],
+    [
+     "task.",
+     16.75,
+     1
+    ]
+   ]
   ],
   [
-   "Share",
-   17.7
+   [
+    [
+     "Share",
+     17.46,
+     1
+    ],
+    [
+     "one",
+     17.8
+    ],
+    [
+     "link",
+     18.02
+    ]
+   ],
+   [
+    [
+     "with",
+     18.31
+    ],
+    [
+     "a",
+     18.63
+    ],
+    [
+     "password.",
+     18.89
+    ]
+   ]
   ],
   [
-   "One workspace,",
-   19.94
+   [
+    [
+     "One",
+     19.85,
+     1
+    ],
+    [
+     "workspace,",
+     20.05,
+     1
+    ]
+   ]
   ],
   [
-   "One team price.",
-   21.1
+   [
+    [
+     "One",
+     20.95,
+     1
+    ],
+    [
+     "team",
+     21.26,
+     1
+    ],
+    [
+     "price.",
+     21.57,
+     1
+    ]
+   ]
   ]
  ],
  "marks": {
-  "file": 13.58,
-  "beside": 14.56,
-  "msg": 15.92,
-  "task": 16.58,
-  "password": 19.02
+  "file": 13.48,
+  "beside": 14.68,
+  "msg": 15.78,
+  "task": 16.65,
+  "password": 18.89
  },
  "end": {
-  "t": 22.5,
-  "drumee": 22.72,
+  "t": 22.3,
+  "drumee": 22.42,
   "h1": [
    [
     "Run your team's",
-    23.38
+    23.3
    ],
    [
     "client work",
-    23.9
+    23.97
    ],
    [
     "in one workspace.",
-    24.62
+    24.61
    ]
   ],
-  "cta": 25.6
+  "cta": 25.59
  },
  "copy": {
   "en": {
@@ -215,7 +334,8 @@
   "planNote+offer": "approved campaign wording",
   "music": "ElevenLabs 'Bright Line' (user)",
   "vo": "ElevenLabs Elijah (user)",
-  "tabs": "generic category names, no third-party UI"
+  "tabs": "generic category names, no third-party UI",
+  "vo_timing": "audio energy onsets of out/vo_placed.wav (whisper word times run 0.15-0.3 s late)"
  },
  "icons": {
   "mail": [
@@ -260,6 +380,16 @@
   "lock": [
    "M7 11V7a5 5 0 0 1 10 0v4",
    "M5.0 11.0h14.0a2.0 2.0 0 0 1 2.0 2.0v7.0a2.0 2.0 0 0 1 -2.0 2.0h-14.0a2.0 2.0 0 0 1 -2.0 -2.0v-7.0a2.0 2.0 0 0 1 2.0 -2.0z"
+  ],
+  "folder": [
+   "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+  ],
+  "file-text": [
+   "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+   "M14 2v5a1 1 0 0 0 1 1h5",
+   "M10 9H8",
+   "M16 13H8",
+   "M16 17H8"
   ]
  },
  "scenes": [
@@ -268,40 +398,92 @@
    "id": "hook"
   },
   {
-   "t": 3.6,
+   "t": 3.44,
    "id": "tabs"
   },
   {
-   "t": 9.0,
+   "t": 8.97,
    "id": "hunt"
   },
   {
-   "t": 11.04,
-   "id": "one"
+   "t": 10.91,
+   "id": "stack"
   },
   {
-   "t": 13.0,
+   "t": 11.92,
+   "id": "merge"
+  },
+  {
+   "t": 13.14,
    "id": "find"
   },
   {
-   "t": 14.2,
+   "t": 14.12,
    "id": "chat"
   },
   {
-   "t": 15.6,
+   "t": 15.5,
    "id": "task"
   },
   {
-   "t": 17.7,
+   "t": 17.46,
    "id": "share"
   },
   {
-   "t": 19.94,
+   "t": 19.85,
    "id": "price"
   },
   {
-   "t": 22.5,
+   "t": 22.3,
    "id": "end"
   }
+ ],
+ "merge": 11.92,
+ "land": 12.25,
+ "verbT": [
+  13.14,
+  14.12,
+  15.5,
+  17.46,
+  19.85,
+  20.95
+ ],
+ "dock": [
+  [
+   "folder",
+   "#16716C"
+  ],
+  [
+   "message-circle",
+   "#7C27C3"
+  ],
+  [
+   "video",
+   "#B84312"
+  ],
+  [
+   "file-text",
+   "#2A60D9"
+  ],
+  [
+   "list-checks",
+   "#19783D"
+  ],
+  [
+   "calendar",
+   "#B84312"
+  ],
+  [
+   "mail",
+   "#4D43D2"
+  ]
+ ],
+ "chips": [
+  "Chat",
+  "Files",
+  "Docs",
+  "Calls",
+  "Tasks",
+  "Sharing"
  ]
 }

@@ -35,10 +35,14 @@ def typing(s, t0, rate):
 for s, t0 in TL['hook']: typing(s, max(0, t0), .035)
 for k, tb in enumerate(TL['tabs']): put(tb[3], pop(500 * 2 ** (k / 12 * 1.5)), .22, -.3 + .05 * k)
 for th in TL['hunt']: put(th, click(), .5, .2)
-put(TL['one'] - .45, suck(), .35); put(TL['one'] + .25, bloom(), .45)
+put(TL['one'], swish(.5), .16)
+for k in range(len(TL['tabs'])): put(TL['one'] + .4 + k * .04, key(), .1, -.2 + .04 * k)
+put(TL['merge'] - .45, suck(), .35); put(TL['merge'], bloom(), .45); put(TL['land'] + .26, pop(880), .2)
 put(TL['shrink'] + .1, swish(.4), .14)
-for s, t0 in TL['verbs']: typing(s, t0, .045)
-for t0 in (TL['verbs'][2][1], TL['verbs'][3][1], TL['verbs'][4][1]): put(t0 - .06, swish(), .14)
+for ph in TL['verbs']:
+    for ln in ph:
+        for w in ln: put(w[1], key(), .16 if len(w) > 2 else .08, rng.uniform(-.2, .2))
+for t0 in TL['verbT'][2:5]: put(t0 - .06, swish(), .14)
 put(EN['t'] - .1, swish(.45), .2); put(EN['cta'] + 1.0, click(), .7)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
     i = int(d * SR); out[i:, ch] += out[:-i, 1 - ch] * g_
