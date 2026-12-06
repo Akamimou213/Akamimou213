@@ -1,0 +1,253 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:#E8E5DE}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// Drumee C13 "Too many tabs" 9:16, 29.5 s, voice-over. One canvas, one pure draw(t).
+// The browser's tab bar fills with the team's scattered work (generic tabs, no third-party UI), the cursor goes looking,
+// then every tab is pulled into ONE workspace tab. Typed verbs on an iridescent violet/aqua card cut to real Drumee screens.
+// Look: warm stone ground, browser chrome, iridescent card, Geist.
+const { clamp, lerp, inv, spring } = window.Motion;
+const E = { ...window.Motion.E, inCubic: x => x * x * x };
+const Q = new URLSearchParams(location.search);
+const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
+const TL = window.TL, C = TL.copy[Q.get('lang') || TL.langs[0]], P = TL.palette, DUR = TL.duration, EN = TL.end, MK = TL.marks;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const SANS = '"Geist", sans-serif';
+const u = W / 1080;
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+const X0 = 96 * u, X1 = 936 * u, CX = W / 2;
+const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
+
+const IM = {}; window.MISSING = [];
+const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
+function rrect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function text(s, x, y, px, wt, col, align = 'left', ls = -.02) {
+  g.font = `${wt} ${px}px ${SANS}`; g.letterSpacing = `${ls * px}px`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); g.letterSpacing = '0px';
+}
+function tw(s, px, wt, ls = -.02) { g.font = `${wt} ${px}px ${SANS}`; g.letterSpacing = `${ls * px}px`; const w = g.measureText(s).width; g.letterSpacing = '0px'; return w; }
+const fit = (s, px, wt, maxW, ls = -.045) => Math.min(px, px * maxW / tw(s, px, wt, ls));
+const ease = (t, a, b, f = E.inOutCubic) => f(inv(a, b, t));
+function icon(name, x, y, size, col, lw = 2) {
+  g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 24, size / 24);
+  g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; for (const p of ICON[name]) g.stroke(p); g.restore();
+}
+function outline(x, y, w, h, r, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = P.violet; g.lineWidth = 5 * u; rrect(x, y, w, h, r); g.stroke(); g.restore(); }
+function card(x, y, w, h, r = 24 * u) { g.save(); g.shadowColor = 'rgba(20,18,58,.25)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.white; rrect(x, y, w, h, r); g.fill(); g.restore(); }
+function cursor(x, y, press = 0) {
+  g.save(); g.translate(x, y); const s = (1 - .12 * press) * u * 1.6; g.scale(s, s);
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 30); g.lineTo(8, 23); g.lineTo(13, 34); g.lineTo(18, 32); g.lineTo(13, 21); g.lineTo(23, 21); g.closePath();
+  g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 6; g.fill(); g.shadowColor = 'transparent'; g.stroke(); g.restore();
+}
+// iridescent field (violet / aqua / pink / lilac blobs drifting), clipped to the current path by the caller
+function iridescent(x, y, w, h, t, k = 1) {
+  g.fillStyle = '#F3F1FF'; g.fillRect(x, y, w, h);
+  const B = [[P.lilac, .2, .3, .9], [P.aqua, .8, .2, .8], [P.pink, .7, .9, .85], ['#9C95FF', .15, .95, .7]];
+  B.forEach(([c, bx, by, r], i) => { const px = x + w * (bx + .06 * Math.sin(t * .6 + i * 1.7)), py = y + h * (by + .08 * Math.cos(t * .5 + i)), rr = Math.max(w, h) * r * .7;
+    const rg = g.createRadialGradient(px, py, 0, px, py, rr); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(243,241,255,0)'); g.globalAlpha = k; g.fillStyle = rg; g.fillRect(x, y, w, h); g.globalAlpha = 1; });
+}
+
+// ---------------------------------------------------------------- the browser
+const TB = 200 * u;                                   // tab row + address row
+const FULL = { x: 40 * u, y: 262 * u, w: 1000 * u, h: 1360 * u }, SMALL = { x: 40 * u, y: 262 * u, w: 1000 * u, h: 700 * u };
+const winAt = t => { const k = ease(t, TL.shrink, TL.shrink + .4, E.inOutCubic); return { x: FULL.x, y: FULL.y, w: FULL.w, h: lerp(FULL.h, SMALL.h, k), r: 30 * u }; };
+const TABS = TL.tabs;
+function tabLayout(t) {   // returns visible tabs with x, w, alpha; plus the active index
+  const open = TABS.filter(tb => t >= tb[3]), n = open.length + 1;     // + the original "New tab"
+  const avail = FULL.w - 150 * u, w = Math.min(250 * u, avail / n);
+  return { n, w };
+}
+function activeTab(t) {   // which tab's page is showing
+  let a = -1; TABS.forEach((tb, i) => { if (t >= tb[3]) a = i; });
+  TL.hunt.forEach((th, k) => { if (t >= th) a = [2, 7, 0, 10, 5][k]; });
+  return a;
+}
+function drawTab(x, y, w, label, ic, col, active, alpha, fav) {
+  if (w < 6 * u) return;
+  g.save(); g.globalAlpha = alpha;
+  if (active) { g.fillStyle = P.tab; rrect(x, y, w, 70 * u, 16 * u); g.fill(); }
+  else { g.fillStyle = 'rgba(20,18,58,.06)'; rrect(x + 2 * u, y + 6 * u, w - 4 * u, 58 * u, 14 * u); g.fill(); }
+  g.save(); rrect(x, y, w - 4 * u, 70 * u, 16 * u); g.clip();
+  const fx = x + 20 * u + 14 * u, fy = y + 36 * u;
+  if (fav) fav(fx, fy); else { g.fillStyle = col; rrect(fx - 14 * u, fy - 14 * u, 28 * u, 28 * u, 8 * u); g.fill(); if (ic) icon(ic, fx, fy, 18 * u, '#fff', 2.4); }
+  if (w > 90 * u) { text(label, x + 60 * u, fy + 1 * u, 25 * u, 550, P.ink, 'left', -.01);
+    if (w > 170 * u) { const cx = x + w - 30 * u; g.strokeStyle = P.grey; g.lineWidth = 2.2 * u; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 7 * u, fy - 7 * u); g.lineTo(cx + 7 * u, fy + 7 * u); g.moveTo(cx + 7 * u, fy - 7 * u); g.lineTo(cx - 7 * u, fy + 7 * u); g.stroke(); } }
+  g.restore(); g.restore();
+}
+function drawChrome(t, Wn) {
+  g.fillStyle = P.chrome; g.fillRect(Wn.x, Wn.y, Wn.w, TB);
+  ['#FF5F57', '#FEBC2E', '#28C840'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(Wn.x + (36 + i * 30) * u, Wn.y + 48 * u, 10 * u, 0, 7); g.fill(); });
+  const tx0 = Wn.x + 130 * u, ty = Wn.y + 14 * u, one = ease(t, TL.one, TL.one + .55, E.inOutCubic);
+  const { n, w } = tabLayout(t), act = activeTab(t);
+  // jitter when the bar is crowded
+  const crowd = clamp((n - 6) / 6), jit = k => crowd * (1 - one) * Math.sin(t * 40 + k * 2.3) * 1.5 * u;
+  const all = [[C.newTab, null, '#9A98A8', 0]].concat(TABS);
+  all.forEach((tb, k) => {
+    if (k > 0 && t < tb[3]) return;
+    const pop = k > 0 ? spring(t - tb[3], 420, 20) : 1, isAct = (k - 1) === act || (k === 0 && act < 0);
+    const x = lerp(tx0 + k * w, tx0, one) + jit(k), ww = lerp(w * pop, 0, k ? one : 0);
+    if (k === 0 && one > 0) return;
+    drawTab(x, ty + (1 - pop) * 20 * u, ww, tb[0], tb[1], tb[2], isAct, 1 - one * .9);
+  });
+  if (one > 0) {   // the one tab: Drumee workspace
+    const sp = spring(t - TL.one - .25, 260, 18), ww = lerp(0, 330 * u, clamp(sp));
+    drawTab(tx0, ty, ww, C.oneTab, null, P.violet, true, clamp((t - TL.one - .25) / .1), (fx, fy) => { g.fillStyle = P.violet; rrect(fx - 14 * u, fy - 14 * u, 28 * u, 28 * u, 8 * u); g.fill(); const im = IM.mark; if (im) g.drawImage(im, fx - 10 * u, fy - 10 * u, 20 * u, 20 * u); });
+  }
+  // address row
+  const ay = Wn.y + 92 * u; g.fillStyle = P.tab; g.fillRect(Wn.x, ay, Wn.w, TB - 92 * u);
+  g.strokeStyle = P.grey; g.lineWidth = 2.4 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+  const ry = ay + 54 * u; g.beginPath(); g.moveTo(Wn.x + 46 * u, ry); g.lineTo(Wn.x + 30 * u, ry); g.moveTo(Wn.x + 37 * u, ry - 8 * u); g.lineTo(Wn.x + 30 * u, ry); g.lineTo(Wn.x + 37 * u, ry + 8 * u); g.stroke();
+  g.beginPath(); g.arc(Wn.x + 96 * u, ry, 11 * u, -.3, 4.8); g.stroke();
+  g.fillStyle = P.chrome; rrect(Wn.x + 130 * u, ry - 30 * u, Wn.w - 170 * u, 60 * u, 30 * u); g.fill();
+  if (one > .5) { icon('lock', Wn.x + 166 * u, ry, 22 * u, P.grey, 2.2); text(C.url, Wn.x + 190 * u, ry + 1 * u, 26 * u, 500, P.ink2, 'left', -.01); }
+  g.fillStyle = P.line; g.fillRect(Wn.x, Wn.y + TB - 2 * u, Wn.w, 2 * u);
+}
+
+// ---------------------------------------------------------------- page bodies
+let BODY;   // current body rect
+function cam(k, cx, cy, s) { const im = IM[k]; if (im) g.drawImage(im, BODY.x + BODY.w / 2 - cx * s, BODY.y + BODY.h / 2 - cy * s, im.naturalWidth * s, im.naturalHeight * s); }
+const toB = (cx, cy, s, x, y) => [BODY.x + BODY.w / 2 + (x - cx) * s, BODY.y + BODY.h / 2 + (y - cy) * s];
+function genericPage(t, i) {   // a placeholder page per tab: icon tile, the tab's name, skeleton lines (no real third-party UI)
+  const [label, ic, col] = TABS[i], x = BODY.x + 76 * u, y = BODY.y + 80 * u;
+  g.fillStyle = col; rrect(x, y, 96 * u, 96 * u, 24 * u); g.fill(); icon(ic, x + 48 * u, y + 48 * u, 48 * u, '#fff', 2.4);
+  text(label, x + 124 * u, y + 48 * u, 52 * u, 700, P.ink, 'left', -.03);
+  g.fillStyle = P.skel;
+  for (let r = 0; r < 10; r++) { const ww = (560 + 260 * ((i * 7 + r * 3) % 5) / 5) * u; rrect(x, y + (170 + r * 74) * u, ww, 30 * u, 15 * u); g.fill(); }
+}
+function hookPage(t) {
+  let y = BODY.y + 200 * u;
+  TL.hook.forEach(([s, t0], i) => { if (t < t0) return; const n = Math.floor(clamp((t - t0) / (s.length * .035)) * s.length), sub = s.slice(0, n);
+    text(sub, X0 + 8 * u, y + i * 118 * u, 100 * u, 700, i ? P.violetD : P.ink, 'left', -.045);
+    if (i === TL.hook.length - 1 || t < TL.hook[i + 1][1]) { if (Math.floor(t * 2.2) % 2 === 0 || n < s.length) { g.fillStyle = P.violet; g.fillRect(X0 + 12 * u + tw(sub, 100 * u, 700, -.045), y + i * 118 * u - 48 * u, 6 * u, 96 * u); } } });
+}
+const CELL = [762, 656, 240, 340];
+function scFiles(t) {
+  const pan = ease(t, MK.beside - .35, MK.beside + .3, E.inOutCubic);
+  const cx = lerp(880, 2350, pan), cy = lerp(880, 650, pan), s = lerp(.62, .9, pan) * u * (t < TL.one + 1.5 ? lerp(1.1, 1, ease(t, TL.one, TL.one + .8, E.outCubic)) : 1);
+  cam('files', cx, cy, s);
+  const a = ease(t, MK.file, MK.file + .15) * (1 - pan);
+  if (a > 0) { const [x, y] = toB(cx, cy, s, CELL[0] - 10, CELL[1] - 10); outline(x, y, (CELL[2] + 20) * s, (CELL[3] + 20) * s, 18 * u, a); }
+}
+function scChat(t) {
+  const s = .95 * u, cx = 640, cy = 690; cam('chat', cx, cy, s);
+  const [bx, by] = toB(cx, cy, s, 270, 480); outline(bx, by, 640 * s, 168 * s, 24 * u, ease(t, MK.msg, MK.msg + .15));
+  if (t < MK.task) return;
+  const sp = spring(t - MK.task, 260, 20), x = BODY.x + 60 * u, y = BODY.y + BODY.h - 190 * u + (1 - sp) * 140 * u, w = BODY.w - 150 * u, h = 150 * u;
+  g.save(); g.globalAlpha = clamp((t - MK.task) / .08); card(x, y, w, h);
+  g.strokeStyle = P.violet; g.lineWidth = 3 * u; rrect(x, y, w, h, 24 * u); g.stroke();
+  icon('list-checks', x + 50 * u, y + 46 * u, 30 * u, P.violet, 2.4); text(C.todo, x + 78 * u, y + 47 * u, 26 * u, 600, P.grey, 'left', 0);
+  text(C.taskName, x + 34 * u, y + 102 * u, 36 * u, 700, P.ink, 'left', -.02);
+  g.fillStyle = '#94491F'; g.beginPath(); g.arc(x + w - 56 * u, y + 75 * u, 28 * u, 0, 7); g.fill(); text('SK', x + w - 56 * u, y + 76 * u, 23 * u, 650, P.white, 'center', 0);
+  g.restore();
+}
+function scShare(t) {
+  const s = 1.0 * u * (1 + (t - 17.7) * .01), cx = 1115, cy = 905; g.fillStyle = '#ECEBFF'; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h); cam('stage', cx, cy, s);
+  const [x, y] = toB(cx, cy, s, 822, 900 - 36); outline(x, y, 588 * s, 72 * s, 16 * u, ease(t, MK.password - .2, MK.password));
+}
+function scPrice(t) {
+  g.fillStyle = P.lav; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h);
+  const x = BODY.x + 70 * u, y = BODY.y + 60 * u, w = BODY.w - 140 * u, h = BODY.h - 120 * u;
+  card(x, y, w, h); g.strokeStyle = P.violet; g.lineWidth = 4 * u; rrect(x, y, w, h, 24 * u); g.stroke();
+  text(C.planName, x + 48 * u, y + 66 * u, 42 * u, 700, P.ink, 'left', -.02);
+  const ow = tw(C.planOffer, 26 * u, 650, 0) + 40 * u; g.fillStyle = P.violet; rrect(x + w - 48 * u - ow, y + 40 * u, ow, 54 * u, 27 * u); g.fill(); text(C.planOffer, x + w - 48 * u - ow / 2, y + 68 * u, 26 * u, 650, P.white, 'center', 0);
+  const pw = tw(C.planPrice, 116 * u, 700, -.04); text(C.planPrice, x + 44 * u, y + 180 * u, 116 * u, 700, P.ink, 'left', -.04); text(C.planPer, x + 52 * u + pw, y + 204 * u, 38 * u, 500, P.grey, 'left', 0);
+  g.fillStyle = P.lav; rrect(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u); g.fill(); text(C.planNote, x + 58 * u, y + 299 * u, 31 * u, 650, P.violetD, 'left', -.01);
+  outline(x + 36 * u, y + 262 * u, w - 72 * u, 72 * u, 16 * u, ease(t, 21.1, 21.35));
+}
+function whip(t, t0, fn, prev) {
+  const k = ease(t, t0, t0 + .24, E.outExpo);
+  if (k < 1 && prev) { g.save(); g.translate(-k * 260 * u, 0); g.globalAlpha = 1 - k; prev(); g.restore(); }
+  g.save(); g.translate((1 - k) * 340 * u, 0); g.globalAlpha = clamp((t - t0) / .08); fn(); g.restore();
+}
+function drawBody(t) {
+  g.fillStyle = P.white; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h);
+  if (t < TL.one + .3) {
+    const a = activeTab(t), sw = [...TL.tabs.map(tb => tb[3]), ...TL.hunt].filter(x => x <= t).sort((p, q) => q - p)[0];
+    const page = i => (i < 0 ? hookPage(t) : genericPage(t, i));
+    if (sw !== undefined && t - sw < .14) { const k = (t - sw) / .14; page(k < .5 ? activeTab(sw - .001) : a); g.fillStyle = `rgba(255,255,255,${1 - Math.abs(1 - 2 * k)})`; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h); }   // dip through white
+    else page(a);
+    if (t >= TL.one) { const k = clamp((t - TL.one) / .3); g.fillStyle = `rgba(255,255,255,${k})`; g.fillRect(BODY.x, BODY.y, BODY.w, BODY.h); }
+    return;
+  }
+  const V = TL.verbs;
+  if (t < V[2][1]) { g.save(); g.globalAlpha = clamp((t - TL.one - .3) / .2); scFiles(t); g.restore(); }
+  else if (t < V[3][1]) whip(t, V[2][1], () => scChat(t), () => scFiles(t));
+  else if (t < V[4][1]) whip(t, V[3][1], () => scShare(t), () => scChat(t));
+  else whip(t, V[4][1], () => scPrice(t), () => scShare(t));
+}
+function drawBrowser(t) {
+  const Wn = winAt(t), push = 1 + .004 * Math.min(t, TL.shrink) - .004 * TL.shrink * ease(t, TL.shrink, TL.shrink + .4);   // slow push-in, released when the window shrinks
+  g.save(); g.translate(CX, Wn.y); g.scale(push, push); g.translate(-CX, -Wn.y);
+  g.save(); g.shadowColor = 'rgba(20,18,58,.2)'; g.shadowBlur = 60 * u; g.shadowOffsetY = 20 * u; g.fillStyle = P.white; rrect(Wn.x, Wn.y, Wn.w, Wn.h, Wn.r); g.fill(); g.restore();
+  g.save(); rrect(Wn.x, Wn.y, Wn.w, Wn.h, Wn.r); g.clip();
+  BODY = { x: Wn.x, y: Wn.y + TB, w: Wn.w, h: Wn.h - TB };
+  g.save(); g.beginPath(); g.rect(BODY.x, BODY.y, BODY.w, BODY.h); g.clip(); drawBody(t); g.restore();
+  drawChrome(t, Wn);
+  g.restore();
+  // the cursor goes looking through the tabs
+  const H0 = TL.hunt[0] - .3, H1 = TL.hunt.at(-1) + .4;
+  if (t > H0 && t < H1 + .2) {
+    const { w } = tabLayout(t), tx0 = Wn.x + 130 * u, idx = [2, 7, 0, 10, 5];
+    let x = 640 * u, y = 1100 * u, press = 0;
+    TL.hunt.forEach((th, k) => { const tgt = [tx0 + (idx[k] + 1) * w + w / 2, Wn.y + 50 * u], prev = k ? [tx0 + (idx[k - 1] + 1) * w + w / 2, Wn.y + 50 * u] : [x, y];
+      const e = ease(t, th - .26, th - .02); if (t >= th - .26) { x = lerp(prev[0], tgt[0], e); y = lerp(prev[1], tgt[1], e); }
+      press = Math.max(press, Math.sin(Math.PI * clamp((t - th) / .14))); });
+    g.save(); g.globalAlpha = clamp((t - H0) / .1) * (1 - clamp((t - H1) / .2)); cursor(x, y, press); g.restore();
+  }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- the verb card under the browser
+function drawVerb(t) {
+  const k = ease(t, TL.shrink + .15, TL.shrink + .55, E.outCubic); if (k <= 0) return;
+  const x = 40 * u, y = 1000 * u + (1 - k) * 80 * u, w = 1000 * u, h = 232 * u;
+  g.save(); g.globalAlpha = k; g.shadowColor = 'rgba(89,80,255,.25)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = '#F3F1FF'; rrect(x, y, w, h, 34 * u); g.fill(); g.restore();
+  g.save(); g.globalAlpha = k; rrect(x, y, w, h, 34 * u); g.clip(); iridescent(x, y, w, h, t);
+  const V = TL.verbs, i = V.findLastIndex(v => t >= v[1]);
+  if (i >= 0) { const [s, t0] = V[i], n = Math.max(1, Math.floor(clamp((t - t0) / (s.length * .045)) * s.length)), sub = s.slice(0, n), px = fit(s, 120 * u, 700, 800 * u);
+    text(sub, X0, y + h / 2 + 4 * u, px, 700, P.ink, 'left', -.045);
+    if (Math.floor(t * 2.4) % 2 === 0 || n < s.length) { g.fillStyle = P.ink; g.fillRect(X0 + tw(sub, px, 700, -.045) + 10 * u, y + h / 2 - px * .42, 6 * u, px * .84); } }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- end card
+function drawEnd(t) {
+  iridescent(0, 0, W, H, t, 1);
+  const im = IM.wordmark, mv = ease(t, EN.cta - .05, EN.cta + .45, E.inOutCubic);
+  if (im && t >= EN.drumee) { const lh = lerp(92, 58, mv) * u, y = lerp(440 * u, 1170 * u, mv), sp = spring(t - EN.drumee, 260, 20);
+    g.save(); g.globalAlpha = clamp((t - EN.drumee) / .1); g.drawImage(im, X0, y - lh / 2 + (1 - sp) * 20 * u, lh * im.naturalWidth / im.naturalHeight, lh); g.restore(); }
+  const px = fit(EN.h1[2][0], 104 * u, 700, X1 - X0);
+  EN.h1.forEach(([s, t0], i) => { if (t < t0) return; const sp = spring(t - t0, 300, 20), y = (lerp(640, 560, mv) + i * 116) * u;
+    g.save(); g.globalAlpha = clamp((t - t0) / .1); text(s, X0 - 4 * u, y + (1 - sp) * 36 * u, px, 700, i === 2 ? P.violetD : P.ink, 'left', -.045); g.restore(); });
+  if (t > EN.cta + .2) { const sp = spring(t - EN.cta - .2, 240, 20); g.save(); g.globalAlpha = clamp((t - EN.cta - .2) / .15); text(C.offer, X0, 1000 * u + (1 - sp) * 20 * u, 34 * u, 600, P.ink, 'left', -.01); g.restore(); }
+  if (t > EN.cta + .3) {
+    const ly = 1170 * u, i = spring(t - EN.cta - .3, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.cta - 1.0) / .22)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 90 * u, cx = X1 - cw;
+    g.save(); g.translate(cx + cw / 2, ly); g.scale(lerp(.7, 1, i) * press, lerp(.7, 1, i) * press); g.translate(-(cx + cw / 2), -ly);
+    g.shadowColor = 'rgba(20,18,58,.3)'; g.shadowBlur = 30 * u; g.shadowOffsetY = 10 * u; g.fillStyle = P.violetD; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+    text(C.cta, cx + 36 * u, ly + 1, cpx, 650, P.white, 'left', -.02);
+    const nx = X1 - 64 * u; g.strokeStyle = P.white; g.lineWidth = 4.5 * u; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
+  }
+}
+
+function draw(t) {
+  t = clamp(t, 0, DUR);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  if (t < EN.t) { g.fillStyle = P.stone; g.fillRect(0, 0, W, H); drawBrowser(t); drawVerb(t); }
+  else drawEnd(t);
+}
+window.draw = window.seek = draw;
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
+const CUTS = [EN.t];
+window.renderFrame = (i, opts = {}) => {
+  const times = window.Motion.subframeTimes(i, { fps: TL.fps || 30, sub: 6, shutter: .5, dur: DUR, fast: [], hardCuts: CUTS, ...opts });
+  times.forEach((ts, k) => { draw(ts); ag.globalAlpha = 1 / (k + 1); ag.drawImage(cv, 0, 0); });
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(acc, 0, 0);
+};
+(async () => {
+  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/${f.file.endsWith('.ttf') ? 'ttf' : 'woff2'};base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
+  await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
+  draw(0); window.ready = true;
+})();
+</script></body></html>
