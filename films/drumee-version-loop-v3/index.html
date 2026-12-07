@@ -18,8 +18,8 @@ const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 const u = W / 1080;
 window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: 1500 * W / 1080 };   // Iris round 2: sticky CTA block sits below the Meta line on purpose
 const X0 = 104 * u, X1 = 944 * u;
-const CARD = { x: X0 - 8 * u, y: 566 * u, w: X1 - X0 + 16 * u, h: 392 * u, r: 34 * u, head: 112 * u };
-const LIST = { pitch: 92 * u, h: 74 * u };
+const CARD = { x: X0 - 8 * u, y: 566 * u, w: X1 - X0 + 16 * u, h: 464 * u, r: 34 * u, head: 120 * u };   // r4: taller card, bigger rows
+const LIST = { pitch: 116 * u, h: 94 * u };
 const IM = {}; window.MISSING = [];
 const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
 
@@ -80,14 +80,14 @@ function drawCard(t) {
   const { x, y, w, h, r, head } = CARD;
   shadowCard(x, y, w, h, r, 60, .12);
   g.save(); rrect(x, y, w, h, r); g.clip();
-  folderGlyph(x + 30 * u, y + 26 * u, 60 * u);
-  text(C.space, x + 110 * u, y + 57 * u, 32 * u, 700, P.ink, 'left', -.01);
-  g.fillStyle = P.grey; [0, 1, 2].forEach(i => { g.beginPath(); g.arc(x + w - 46 * u, y + (46 + i * 10) * u, 2.6 * u, 0, 7); g.fill(); });
+  folderGlyph(x + 32 * u, y + 28 * u, 64 * u);
+  text(C.space, x + 120 * u, y + 60 * u, 36 * u, 700, P.ink, 'left', -.01);
+  g.fillStyle = P.grey; [0, 1, 2].forEach(i => { g.beginPath(); g.arc(x + w - 46 * u, y + (50 + i * 10) * u, 2.6 * u, 0, 7); g.fill(); });
   g.fillStyle = P.line; g.fillRect(x, y + head, w, 2 * u);
   // list body
   const by = y + head + 2 * u, bh = h - head - 2 * u, cy = by + bh / 2;
   g.save(); g.beginPath(); g.rect(x, by, w, bh); g.clip();
-  const o = off(t), first = Math.floor(o) - 3, lx = x + 22 * u, lw = w - 44 * u;
+  const o = off(t), first = Math.floor(o) - 3, lx = x + 32 * u, lw = w - 64 * u;
   for (let i = first; i <= first + 7; i++) {
     const d = i - o, ry = cy + d * LIST.pitch, ad = Math.abs(d);
     if (ry < by - LIST.h || ry > by + bh + LIST.h) continue;
@@ -97,18 +97,18 @@ function drawCard(t) {
     const row = () => {
       g.save(); g.globalAlpha = a;
       if (f > 0) { g.save(); g.globalAlpha = a * f; g.fillStyle = P.lilac; rrect(lx, ry - LIST.h / 2, lw, LIST.h, 18 * u); g.fill();
-        g.fillStyle = P.violet; rrect(lx, ry - 22 * u, 6 * u, 44 * u, 3 * u); g.fill(); g.restore(); }
-      docIcon(lx + 22 * u, ry, 50 * u, on);
-      text(name, lx + 94 * u, ry + 1 * u, 30 * u, on ? 650 : 500, P.ink, 'left', -.01);
-      const tg = clamp(f * 1.6 - .4), rx = lx + lw - 20 * u;
+        g.fillStyle = P.violet; rrect(lx, ry - 28 * u, 6 * u, 56 * u, 3 * u); g.fill(); g.restore(); }
+      docIcon(lx + 30 * u, ry, 62 * u, on);
+      text(name, lx + 116 * u, ry + 1 * u, 36 * u, on ? 650 : 500, P.ink, 'left', -.01);
+      const tg = clamp(f * 1.6 - .4), rx = lx + lw - 24 * u;
             if (tg > 0) {
-        const cw = tw(C.tag, 26 * u, 650, -.01) + 34 * u, sc = lerp(.6, 1, spring(tg, 1, 1) * 0 + tg);
+        const cw = tw(C.tag, 30 * u, 650, -.01) + 40 * u, sc = lerp(.6, 1, spring(tg, 1, 1) * 0 + tg);
         g.save(); g.translate(rx - cw / 2, ry); g.scale(sc, sc); g.globalAlpha *= tg;
         g.shadowColor = 'rgba(89,81,255,.4)'; g.shadowBlur = 16 * u; g.shadowOffsetY = 5 * u;
-        g.fillStyle = P.violet; rrect(-cw / 2, -22 * u, cw, 44 * u, 22 * u); g.fill(); g.shadowColor = 'transparent';
-        text(C.tag, 0, 1, 26 * u, 650, P.white, 'center', -.01); g.restore();
+        g.fillStyle = P.violet; rrect(-cw / 2, -27 * u, cw, 54 * u, 27 * u); g.fill(); g.shadowColor = 'transparent';
+        text(C.tag, 0, 1, 30 * u, 650, P.white, 'center', -.01); g.restore();
       }
-      if (!on && f <= 0) { g.fillStyle = P.line; g.fillRect(lx + 94 * u, ry + LIST.pitch / 2, lw - 94 * u, 2 * u); }
+      if (!on && f <= 0) { g.fillStyle = P.line; g.fillRect(lx + 116 * u, ry + LIST.pitch / 2, lw - 116 * u, 2 * u); }
       g.restore();
     };
     inside ? row() : noProbe(row);
@@ -120,18 +120,18 @@ function drawCard(t) {
 const WM_X0 = 49, WM_W = 153;
 const cl01 = x => Math.max(0, Math.min(1, x)), o3 = x => 1 - Math.pow(1 - cl01(x), 3);
 function drawStatic(t) {
-  const px = 128 * u, out = 1 - o3((t - 7.6) / .4);   // hook 0-4 s; answers ~4 s; CTA block ~5 s; fade back to frame 0 at 7.6 s
-  const aIn = o3((t - 4.0) / .45) * out, cIn = o3((t - 5.0) / .5) * out;
+  const px = 128 * u, out = 1 - o3((t - 7.6) / .4);   // hook 0-4 s; answers ~4 s; CTA block ~4.5 s; fade back to frame 0 at 7.6 s
+  const aIn = o3((t - 4.0) / .45) * out, cIn = o3((t - 4.5) / .5) * out;
   text(C.head1, X0 - 6 * u, 332 * u, px, 700, P.ink, 'left', -.045);
   lineWithHi(C.head2, C.hi, X0 - 6 * u, 332 * u + px * .96, px, 700, P.ink, P.violet);
   g.save(); g.globalAlpha = aIn; g.translate(0, (1 - aIn) * 24 * u);
-  text(C.ans1, X0, 1030 * u, 36 * u, 500, P.ink2, 'left', -.02);
-  lineWithHi(C.ans2, 'One version', X0, 1088 * u, 50 * u, 700, P.ink, P.violet, -.03); g.restore();
+  text(C.ans1, X0, 1086 * u, 36 * u, 500, P.ink2, 'left', -.02);
+  lineWithHi(C.ans2, 'One version', X0, 1142 * u, 50 * u, 700, P.ink, P.violet, -.03); g.restore();
   if (cIn <= 0) return;
   g.save(); g.globalAlpha = cIn; g.translate(0, (1 - cIn) * 40 * u);
 
   // CTA block, centred: lockup, sticky CTA, price (even 40-56 px rhythm)
-  const T = 72 * u, im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, lw = T * 1.18 + ww, lx = W / 2 - lw / 2, ly = 1210 * u;
+  const T = 60 * u, im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, lw = T * 1.18 + ww, lx = W / 2 - lw / 2, ly = 1222 * u;
   appIcon(lx + T / 2, ly, T);
   if (im) { const k = im.naturalWidth / 202; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, lx + T * 1.18, ly - wh * .55, ww, wh); }
   const cy = 1336 * u, cx0 = 140 * u, cw = 800 * u, ch = 120 * u, cpx = 38 * u;

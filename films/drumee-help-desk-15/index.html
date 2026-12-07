@@ -258,7 +258,7 @@ const TROW = 900 * u, TS = 176 * u, TX = [CX - 230 * u, CX, CX + 230 * u], ICON 
 function drawTiles(t) {
   const [f0, f1] = TL.fold, [m0, m1] = TL.merge; if (t < f0 || t > m1 + .25) return;
   const fd = ease(t, f0, f1, E.inOutCubic), mg = ease(t, m0, m1, E.inCubic);
-  const src = [{ x: 126 * u, y: 736 * u, w: 403 * u, h: 288 * u }, { x: 551 * u, y: 736 * u, w: 403 * u, h: 288 * u }, { x: 600 * u, y: 880 * u, w: 270 * u, h: 56 * u }];   // files pane, chat pane, the To do card
+  const src = [{ x: 126 * u, y: 736 * u, w: 403 * u, h: 288 * u }, { x: 551 * u, y: 736 * u, w: 403 * u, h: 288 * u }, { x: 600 * u, y: 880 * u, w: 270 * u, h: 56 * u }].map(BM);   // files pane, chat pane, the To do card
   ['files', 'chat', 'tasks'].forEach((kind, i) => {
     const s = src[i], tx = lerp(TX[i] - TS / 2, CX - TS / 2 + (i - 1) * 14 * u * (1 - mg), mg), ty = TROW - TS / 2 - (i - 1) * 10 * u * (1 - mg);
     const x = lerp(s.x, tx, fd), y = lerp(s.y, ty, fd), w = lerp(s.w, TS, fd), h = lerp(s.h, TS, fd), r = lerp(20 * u, TS * .24, fd);
@@ -296,7 +296,7 @@ function ctaPill(t, mv, press) {
 }
 function drawEnd(t) {
   // sticky CTA (whole video), then rises into the end stack on EN.cta
-  const st = EN.cta - .05, sp0 = spring(t - st, 260, 20), mv = 1, press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
+  const st = EN.ctaIn - .05, sp0 = spring(t - st, 260, 20), mv = ease(t, EN.cta, EN.cta + .55, E.inOutCubic), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
   if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 40 * u); const cy = ctaPill(t, mv, press); g.restore();
     if (t > EN.cta + .45) { const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, CX, END.price + r.dy, 34 * u, 600, P.ink, 'center', -.01); g.restore(); }
     if (t > EN.cta + .5) { const ck = ease(t, EN.cta + .5, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .9, CX + 140 * u, ck), lerp(1500 * u, cy + 16 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.cta - .5) / .15))); } }
@@ -312,11 +312,14 @@ function drawEnd(t) {
     g.save(); g.globalAlpha = r.a; text(s, CX, y + r.dy, px, 700, i === 2 ? P.violet : P.ink, 'center', -.045); g.restore(); });
 }
 
+// r4: body visuals scaled up about the card's top centre so the body reaches y ~1245
+const BS = 1.08, bodyT = fn => { g.save(); g.translate(CX, CARD.y); g.scale(BS, BS); g.translate(-CX, -CARD.y); fn(); g.restore(); };
+const BM = r => ({ x: CX + (r.x - CX) * BS, y: CARD.y + (r.y - CARD.y) * BS, w: r.w * BS, h: r.h * BS });
 function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
   ground(t);
-  drawCard(t); drawTiles(t); drawHeadline(t); drawCursor(t); drawEnd(t);
+  bodyT(() => drawCard(t)); drawTiles(t); drawHeadline(t); bodyT(() => drawCursor(t)); drawEnd(t);
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');

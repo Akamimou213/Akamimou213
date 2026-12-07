@@ -126,8 +126,8 @@ function drawHeadline(t) {
 // ================================================================ v5 story thread
 const R_ = (x, y, w, h, r) => ({ x: x * u, y: y * u, w: w * u, h: h * u, r: r * u });
 const mixR = (A, B, k) => ({ x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), w: lerp(A.w, B.w, k), h: lerp(A.h, B.h, k), r: lerp(A.r, B.r, k) });
-const PHONE = R_(340, 700, 400, 560, 64), CREATE = R_(130, 690, 820, 470, 36), MAIN = R_(96, 640, 888, 600, 34),
-  TEAM = R_(170, 720, 740, 400, 40), TASKS = R_(96, 680, 888, 480, 34), MINI = R_(400, 720, 280, 440, 48);
+const PHONE = R_(300, 660, 480, 600, 70), CREATE = R_(96, 700, 888, 540, 36), MAIN = R_(96, 640, 888, 600, 34),
+  TEAM = R_(96, 700, 888, 540, 40), TASKS = R_(96, 640, 888, 600, 34), MINI = R_(360, 660, 360, 580, 56);   // r4: body visuals fill y ~640-1240
 const ICON = { y: 760 * u, s: 210 * u };
 const ICONR = { x: CX - ICON.s / 2, y: ICON.y - ICON.s / 2, w: ICON.s, h: ICON.s, r: ICON.s * .24 };
 const fade = (t, a, b) => clamp((t - a) / (b - a));
@@ -365,7 +365,7 @@ function drawTeammates(t) {
 }
 
 // ---------------------------------------------------------------- the tool bills: a row of colour tool tiles flows into one Drumee tile, which opens into the Team card
-const TS = 100 * u, TGAP = 16 * u, TROWY = 900 * u;
+const TS = 128 * u, TGAP = 18 * u, TROWY = 960 * u;
 function toolTile(x, y, s, c1, c2, kind) {
   g.save(); g.shadowColor = 'rgba(40,36,120,.25)'; g.shadowBlur = s * .3; g.shadowOffsetY = s * .1; const gr = g.createLinearGradient(0, y - s / 2, 0, y + s / 2); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; rrect(x - s / 2, y - s / 2, s, s, s * .26); g.fill(); g.restore();
   stroke('#fff', s * .055); const q = s * .2;
@@ -385,7 +385,7 @@ function drawTools(t) {
   const n = C.tools.length, x0 = CX - (n * TS + (n - 1) * TGAP) / 2 + TS / 2, fold = ease(t, ...ST.fold, E.inOutCubic);
   C.tools.forEach(([lab, c1, c2], i) => { const t0 = ST.tools[i]; if (t < t0) return; const en = enterR(t, t0, .5, 520), hx = x0 + i * (TS + TGAP), x = lerp(hx + en.dx, CX, fold), s = TS * lerp(1, .6, fold);
     g.save(); g.globalAlpha = en.a * (1 - clamp((fold - .6) / .4)); toolTile(x, TROWY, s, c1, c2, lab);
-    if (fold < .2) { g.globalAlpha *= 1 - fold * 5; pill(x, TROWY + (i % 2 ? 1 : -1) * 112 * u, lab, c2, 24 * u, en.dx < 1 && fold === 0 && t > t0 + .3); }
+    if (fold < .2) { g.globalAlpha *= 1 - fold * 5; pill(x, TROWY + (i % 2 ? 1 : -1) * 136 * u, lab, c2, 24 * u, en.dx < 1 && fold === 0 && t > t0 + .3); }
     g.restore(); });
   if (fold > .4) { const k = clamp((fold - .4) / .6); appIcon(CX, TROWY, ICON.s * lerp(.7, 1, k), k); }
 }
@@ -399,8 +399,8 @@ function drawTeam(t) {
   if (k < 1) { g.save(); g.globalAlpha *= 1 - k; const im = IM.mark; if (im) { const mw = Math.min(w, h) * .6, mh = mw * im.naturalHeight / im.naturalWidth; g.drawImage(im, X + w / 2 - mw / 2, y + h / 2 - mh / 2, mw, mh); } g.restore(); }
   if (k > .6) { g.save(); g.globalAlpha *= clamp((k - .6) / .4);
     Q(() => text(C.team, X + 52 * u, y + 76 * u, 50 * u, 700, '#fff', 'left', -.03));
-    const r1 = rise(t, ST.fold[1] + .3, 30); g.save(); g.globalAlpha *= r1.a; Q(() => text(C.teamPrice, X + 52 * u, y + 240 * u + r1.dy, fit(C.teamPrice, 100 * u, 750, w - 104 * u, -.05), 750, P.ink, 'left', -.05)); g.restore();
-    const r2 = rise(t, ST.fold[1] + .45, 24); g.save(); g.globalAlpha *= r2.a; Q(() => text(C.teamWho, X + 52 * u, y + 332 * u + r2.dy, 40 * u, 600, P.ink2, 'left', -.02)); g.restore(); g.restore(); }
+    const r1 = rise(t, ST.fold[1] + .3, 30); g.save(); g.globalAlpha *= r1.a; Q(() => text(C.teamPrice, X + 52 * u, y + 290 * u + r1.dy, fit(C.teamPrice, 112 * u, 750, w - 104 * u, -.05), 750, P.ink, 'left', -.05)); g.restore();
+    const r2 = rise(t, ST.fold[1] + .45, 24); g.save(); g.globalAlpha *= r2.a; Q(() => text(C.teamWho, X + 52 * u, y + 410 * u + r2.dy, 46 * u, 600, P.ink2, 'left', -.02)); g.restore(); g.restore(); }
   g.restore();
 }
 
@@ -421,7 +421,7 @@ function tasksRect(t) {
   if (t < ST.toIcon[0]) return { ...TASKS, x: TASKS.x + en.dx, a: en.a, k: 0 };
   const k = ease(t, ...ST.toIcon, E.inOutCubic); return { ...mixR(TASKS, ICONR, k), a: 1, k };
 }
-const TROW = i => ({ x: TASKS.x + 40 * u, y: TASKS.y + 140 * u + (i ? 186 * u : 0), w: TASKS.w - 80 * u, h: i ? 118 * u : 162 * u });
+const TROW = i => ({ x: TASKS.x + 40 * u, y: TASKS.y + 150 * u + i * 214 * u, w: TASKS.w - 80 * u, h: 190 * u });
 function drawTasks(t) {
   const R = tasksRect(t); if (!R || t > ST.toIcon[1] + .02) return;
   const { x, y, w, h, r } = R; g.save(); g.globalAlpha = R.a;
@@ -438,8 +438,8 @@ function drawTasks(t) {
       const bx = rx + 50 * u, by = Rw.y + Rw.h / 2;
       if (done > 0) { g.fillStyle = P.violet; g.beginPath(); g.arc(bx, by, 22 * u * (1 + .2 * Math.sin(Math.PI * done)), 0, 7); g.fill(); stroke('#fff', 4 * u); g.beginPath(); g.moveTo(bx - 10 * u, by); g.lineTo(bx - 2 * u, by + 8 * u); g.lineTo(bx + 11 * u, by - 8 * u); g.stroke(); }
       else { stroke('#B2ADFF', 3 * u); g.beginPath(); g.arc(bx, by, 22 * u, 0, 7); g.stroke(); }
-      lines.forEach((l, j) => { const ly = by + (j - (lines.length - 1) / 2) * 40 * u; Q(() => text(l, rx + 96 * u, ly, 28 * u, 700, done > .5 ? '#5A5690' : P.ink, 'left', -.02));
-        if (done > 0) { stroke(P.violet, 2.5 * u); g.beginPath(); g.moveTo(rx + 94 * u, ly); g.lineTo(rx + 94 * u + (tw(l, 28 * u, 700, -.02) + 4 * u) * ease(done, j * .3, .7 + j * .3), ly); g.stroke(); } });
+      lines.forEach((l, j) => { const ly = by + (j - (lines.length - 1) / 2) * 40 * u; Q(() => text(l, rx + 96 * u, ly, 34 * u, 700, done > .5 ? '#5A5690' : P.ink, 'left', -.02));
+        if (done > 0) { stroke(P.violet, 2.5 * u); g.beginPath(); g.moveTo(rx + 94 * u, ly); g.lineTo(rx + 94 * u + (tw(l, 34 * u, 700, -.02) + 4 * u) * ease(done, j * .3, .7 + j * .3), ly); g.stroke(); } });
       avatar(rx + Rw.w - 50 * u, by, 26 * u, ini, col); });
     g.restore();
     // each teammate ticks their own task with their own cursor
@@ -481,7 +481,7 @@ function ctaPill(mv, press) {
   g.restore(); return y;
 }
 function drawEnd(t) {
-  const st = EN.cta - .05, sp0 = spring(t - st, 260, 20), mv = 1, press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
+  const st = EN.ctaIn - .05, sp0 = spring(t - st, 260, 20), mv = ease(t, EN.cta, EN.cta + .55, E.inOutCubic), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
   if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 40 * u); const cy = ctaPill(mv, press); g.restore();
     if (t > EN.click - .7) { const ck = ease(t, EN.click - .7, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .9, CX + 140 * u, ck), lerp(1500 * u, cy + 16 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15) * (1 - ease(t, EN.click + .5, EN.click + .8)))); } }
   if (t < ST.toIcon[1]) return;

@@ -112,12 +112,12 @@ function drawHeadline(t) {
 }
 
 // ---------------------------------------------------------------- seat tiles: newest on top; 0-5 s a list, 5-7 s it piles into a deck
-const TILE = { x: 96 * u, w: 888 * u, h: 92 * u, r: 26 * u, top: 690 * u, span: 450 * u };
+const TILE = { x: 96 * u, w: 888 * u, h: 120 * u, r: 30 * u, top: 680 * u, span: 440 * u };   // r4: bigger seat tiles, wider pitch so the stack fills down to ~1240
 const ICON = { x: CX, y: 860 * u, s: 240 * u };
 function tileAt(t, k) {   // layout of tile k at time t: y and scale, from how many tiles have landed after it
   const Hs = TL.hires, after = Hs.slice(k + 1).reduce((s, j) => s + (t >= j.t ? clamp(spring(t - j.t, 260, 22), 0, 1.05) : 0), 0);
   const landed = Hs.reduce((s, j) => s + (t >= j.t ? clamp(spring(t - j.t, 260, 22), 0, 1.05) : 0), 0);   // smooth count
-  const pitch = Math.min(112 * u, TILE.span / Math.max(1, landed - 1));
+  const pitch = Math.min(160 * u, TILE.span / Math.max(1, landed - 1));
   return { y: TILE.top + after * pitch, depth: after, pitch, sc: 1 - .018 * Math.max(0, after - 0) * clamp((landed - 5) / 2) };
 }
 function drawTile(h, x, y, w, hh, r, sc, labelA, violet, lo = 0) {
@@ -125,9 +125,9 @@ function drawTile(h, x, y, w, hh, r, sc, labelA, violet, lo = 0) {
   shadowCard(x, y, w, hh, r, 30, .1);
   if (violet > 0) { g.save(); g.globalAlpha = violet; const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, '#584FDC'); gr.addColorStop(1, P.deep); g.fillStyle = gr; rrect(x, y, w, hh, r); g.fill(); g.restore(); }
   if (labelA > 0) { g.save(); g.globalAlpha *= labelA * (1 - violet); const mid = y + hh / 2 + lo;
-    g.fillStyle = h.col; rrect(x + 32 * u, mid - 28 * u, 56 * u, 56 * u, 15 * u); g.fill(); icon(h.icon, x + 60 * u, mid, 28 * u, '#fff', 2.2);
-    text(h.label, x + 112 * u, mid, 32 * u, 600, P.ink, 'left', -.01);
-    chip(C.seat, x + w - 32 * u, mid, 25 * u, '#B4380E', '#FFEDE5'); g.restore(); }
+    g.fillStyle = h.col; rrect(x + 32 * u, mid - 34 * u, 68 * u, 68 * u, 18 * u); g.fill(); icon(h.icon, x + 66 * u, mid, 34 * u, '#fff', 2.2);
+    text(h.label, x + 124 * u, mid, 38 * u, 600, P.ink, 'left', -.01);
+    chip(C.seat, x + w - 32 * u, mid, 28 * u, '#B4380E', '#FFEDE5'); g.restore(); }
   g.restore();
 }
 function drawTiles(t) {
@@ -141,10 +141,10 @@ function drawTiles(t) {
     // the converge: every tile accelerates into the Drumee tile and arrives on the drop (power4.in, same arrival time)
     const st = F0 + (Hs.length - 1 - k) * .018, p = P4in(inv(st, F1, t));
     x = lerp(x, ICON.x - ICON.s / 2, p); y = lerp(y, ICON.y - ICON.s / 2, p); w = lerp(w, ICON.s, p); hh = lerp(hh, ICON.s, p); r = lerp(r, ICON.s * .24, p); sc = lerp(sc, 1, p);
-    const labelA = (L.depth === 0 ? 1 : clamp((L.pitch - 44 * u) / (20 * u))) * (1 - clamp(p * 4)), lo = L.depth === 0 ? 0 : Math.max(0, hh - L.pitch) / 2;   // behind tiles: label sits in their visible strip
+    const labelA = (L.depth === 0 ? 1 : clamp((L.pitch - 52 * u) / (20 * u))) * (1 - clamp(p * 4)), lo = L.depth === 0 ? 0 : Math.max(0, hh - L.pitch) / 2;   // behind tiles: label sits in their visible strip
     g.save(); g.globalAlpha = a0;
     const fn = () => drawTile(h, x, y, w, hh, r, sc, labelA, clamp(p * 1.6), lo);
-    (L.depth === 0 || (L.pitch >= 100 * u && p === 0)) ? fn() : noProbe(fn);
+    (L.depth === 0 || (L.pitch >= 120 * u && p === 0)) ? fn() : noProbe(fn);
     g.restore();
   }
 }
@@ -171,8 +171,8 @@ function drawIcon(t) {
 // ---------------------------------------------------------------- CTA + price + click
 function drawCta(t) {
   // one CTA for the whole film: appears only with the end stack, rising in (never two at once)
-  const t0 = MV + .2; if (t < t0) return;
-  const rk = 1, cy = 1022 * u + (1 - clamp(spring(t - t0, 240, 18))) * 40 * u, cw = 800 * u, ch = 120 * u, cx = CX - cw / 2, cpx = 38 * u;
+  const t0 = EN.ctaIn; if (t < t0) return;   // r4: rises in at 1330 during the end of the body, then glides into the end stack
+  const rk = 1, mvp = E.inOutCubic(inv(MV + .2, MV + .8, t)), cy = lerp(1330 * u, 1022 * u, mvp) + (1 - clamp(spring(t - t0, 240, 18))) * 40 * u, cw = 800 * u, ch = 120 * u, cx = CX - cw / 2, cpx = 38 * u;
   const ink = clamp((t - t0) / .35), sp = spring(t - t0, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
   g.save(); g.globalAlpha = ink; g.translate(CX, cy); const z = lerp(.9, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-CX, -cy);
   g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.violet; rrect(cx, cy - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
