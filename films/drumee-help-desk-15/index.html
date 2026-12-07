@@ -169,6 +169,7 @@ function filesBody(t) {
 const BUB = { x: 100, y: 196, h: 70 };
 function chatBody(t) {
   const K = TL.chat, hov = ease(t, K.hover, K.hover + .12), made = ease(t, K.create, K.create + .2);
+  const prevS = SCEN; if (t > K.chip + .1) SCEN = true;   // chat under the share card: hidden, not read
   avatar(60, 176, 24, 'NP', P.orange); ct(C.msg1Who, 100, 168, 24, 650, P.ink, 'left', 0); ct(C.msgTime, 100 + tw(C.msg1Who, 24, 650, 0) + 14, 168, 22, 500, P.grey, 'left', 0);
   const bw = tw(C.msg, 27, 500, -.01) + 52;
   g.fillStyle = hov > 0 ? `rgb(${Math.round(lerp(243, 236, hov))},${Math.round(lerp(242, 235, hov))},${Math.round(lerp(247, 255, hov))})` : '#F3F2F7'; rrect(BUB.x, BUB.y, bw, BUB.h, 24); g.fill();
@@ -186,24 +187,22 @@ function chatBody(t) {
     stroke('rgba(20,18,58,.08)', 2); rrect(100, y0, 560, 116, 22); g.stroke();
     g.fillStyle = TILEC.tasks[0]; g.beginPath(); g.arc(128, y0 + 34, 6, 0, 7); g.fill(); ct(C.todo, 144, y0 + 35, 22, 600, P.grey, 'left', 0);
     ct(C.msg, 124, y0 + 78, 26, 650, P.ink, 'left', -.01); avatar(620, y0 + 58, 22, 'NP', P.orange); g.restore(); }
-  // the composer: Launch_deck.pptx as a paperclip attachment -> becomes a link chip -> sent as a link
+  SCEN = prevS;
+  // the share card (script: links over the share card, expiry only, real landing-page rows)
   if (t >= K.chip - .05) {
-    const ca = clamp((t - K.chip + .05) / .15), m = ease(t, K.morph, K.morph + .25), sent = ease(t, K.send + .02, K.send + .42, E.inOutCubic);
-    g.save(); g.globalAlpha *= ca; const cy = 546;
-    g.fillStyle = '#fff'; stroke('rgba(20,18,58,.14)', 2); rrect(36, cy - 36, 768, 72, 36); g.fill(); g.stroke();
-    // send button
-    const press = 1 - .1 * Math.sin(Math.PI * clamp((t - K.send) / .16)); g.save(); g.translate(764, cy); g.scale(press, press);
-    g.fillStyle = P.violet; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); stroke('#fff', 3.4); g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.moveTo(1, -8); g.lineTo(9, 0); g.lineTo(1, 8); g.stroke(); g.restore();
-    // the chip: in the composer until sent, then it travels up into the sent bubble
-    const chipW = tw(C.deck, 24, 650, -.01) + 92, sx0 = 60, sy0 = cy, sx1 = 804 - chipW - 24, sy1 = 446;
-    const x = lerp(sx0, sx1, sent), y = lerp(sy0, sy1, sent) - Math.sin(Math.PI * sent) * 30;
-    if (sent > 0) { g.save(); g.globalAlpha *= sent; g.fillStyle = P.violet; rrect(sx1 - 14, sy1 - 40, chipW + 28, 80, 26); g.fill(); g.restore(); }   // my bubble
-    g.save(); g.fillStyle = m > 0 ? `rgb(${Math.round(lerp(241, 255, m))},${Math.round(lerp(240, 255, m))},${Math.round(lerp(246, 255, m))})` : '#F1F0F6';
-    rrect(x, y - 26, chipW, 52, 26); g.fill(); if (m > 0) { stroke(`rgba(89,81,255,${m})`, 2.4); rrect(x, y - 26, chipW, 52, 26); g.stroke(); }
-    if (m < 1) { g.save(); g.globalAlpha *= 1 - m; clipGlyph(x + 34, y, P.grey, 1); g.restore(); }
-    if (m > 0) { g.save(); g.globalAlpha *= m; linkGlyph(x + 34, y, P.violet, .9); g.restore(); }
-    ct(C.deck, x + 62, y + 1, 24, 650, m > .5 ? P.indigo : P.ink, 'left', -.01);
-    g.restore(); g.restore();
+    const sp = spring(t - K.chip + .05, 240, 20), ca = clamp((t - K.chip + .05) / .12), y0 = 140 + (1 - clamp(sp, 0, 1.2)) * 300, hl = ease(t, K.morph, K.morph + .25), press = Math.sin(Math.PI * clamp((t - K.send) / .16)), got = ease(t, K.send + .05, K.send + .25);
+    g.save(); g.globalAlpha *= ca; g.shadowColor = 'rgba(40,36,120,.22)'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = '#fff'; rrect(40, y0, 760, 448, 28); g.fill(); g.shadowColor = 'transparent';
+    stroke('rgba(20,18,58,.08)', 2); rrect(40, y0, 760, 448, 28); g.stroke();
+    linkGlyph(92, y0 + 56, P.ink, 1); ct(C.shareT, 122, y0 + 57, 28, 700, P.ink, 'left', -.01);
+    const pw = tw(C.linkShare, 22, 650, 0) + 30; g.fillStyle = '#FCE7F3'; rrect(764 - pw, y0 + 38, pw, 38, 19); g.fill(); ct(C.linkShare, 764 - pw / 2, y0 + 58, 22, 650, '#A8287A', 'center', 0);
+    C.rows.forEach(([l, v], i) => { const ry = y0 + 142 + i * 72;
+      g.fillStyle = P.line; g.fillRect(76, ry - 36, 688, 2);
+      if (i === 0 && hl > 0) { g.fillStyle = `rgba(227,227,255,${hl})`; rrect(64, ry - 30, 712, 60, 16); g.fill(); stroke(`rgba(89,81,255,${hl})`, 3); rrect(64, ry - 30, 712, 60, 16); g.stroke(); }
+      ct(l, 88, ry + 1, 26, 500, P.ink2, 'left', -.01); ct(v, 752, ry + 1, 26, 650, i === 0 ? '#0F5E75' : P.ink, 'right', -.01); });
+    const bz = 1 - .05 * press, by = y0 + 378; g.save(); g.translate(420, by); g.scale(bz, bz); g.translate(-420, -by);
+    g.fillStyle = got > 0 ? `rgb(${Math.round(lerp(89, 25, got))},${Math.round(lerp(81, 120, got))},${Math.round(lerp(255, 61, got))})` : P.violet; rrect(76, by - 36, 688, 72, 36); g.fill();
+    linkGlyph(420 - tw(C.getLink, 26, 650, 0) / 2 - 20, by, '#fff', .8); ct(C.getLink, 420 + 14, by + 1, 26, 650, '#fff', 'center', 0); g.restore();
+    g.restore();
   }
 }
 function filesTileState(t) {   // the Files tile opens into the card
@@ -274,7 +273,7 @@ function drawCursor(t) {
   const F = TL.files, K = TL.chat, c = FCELL(3), bw = tw(C.msg, 27, 500, -.01) + 52;
   const L = (x, y) => [CARD.x + x * u, CARD.y + y * u];
   const pts = [[F.morph[1] - .05, ...L(900, 700)], [F.click - .04, ...L(c.x + 250, c.y + 120)], [F.click + .4, ...L(c.x + 290, c.y + 170)], [TL.swap[1], ...L(560, 330)],
-    [K.hover, ...L(BUB.x + bw - 160, BUB.y + 50)], [K.create - .06, ...L(BUB.x + bw - 150 + 70, BUB.y + 2)], [K.todo + .45, ...L(720, 380)], [K.send - .06, ...L(768, 552)], [K.send + .4, ...L(800, 610)], [TL.pull[0], ...L(800, 610)]];
+    [K.hover, ...L(BUB.x + bw - 160, BUB.y + 50)], [K.create - .06, ...L(BUB.x + bw - 150 + 70, BUB.y + 2)], [K.todo + .45, ...L(720, 380)], [K.send - .06, ...L(470, 520)], [K.send + .4, ...L(560, 600)], [TL.pull[0], ...L(560, 600)]];
   if (t < pts[0][0] || t > TL.pull[0] + .1) return;
   let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++;
   const [t0, ax, ay] = pts[i], [t1, bx, by] = pts[i + 1], k = ease(t, t0, t1, E.inOutCubic);

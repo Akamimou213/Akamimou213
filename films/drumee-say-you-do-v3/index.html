@@ -175,7 +175,7 @@ function drawHook(t) {
 }
 
 // "Let's say you tried Drumee for US$1.": the landing page's button arrives along the current; the click opens the app
-const BTN = { cx: CX, cy: 920 * u, px: 46 * u, h: 116 * u };
+const BTN = { cx: CX, cy: 1150 * u, px: 46 * u, h: 116 * u };
 BTN.w = tw(C.cta, BTN.px, 650, -.02) + 196 * u;
 const BTNR = { x: BTN.cx - BTN.w / 2, y: BTN.cy - BTN.h / 2, w: BTN.w, h: BTN.h, r: BTN.h / 2 };
 function drawButton(t) {
@@ -320,19 +320,20 @@ function drawDrag(t) {
 }
 
 // "your client gets one link that expires when you say": one link chip, centred; a timer ring winds on "expires"
-function drawLink(t) {
+function drawLink(t) {   // script: the share card, the expiry date lights up on "expires" (real landing-page rows, no password)
   if (t < ST.chipIn || t > ST.chipOut[1] + .05) return;
-  const en = enterR(t, ST.chipIn, .6, 700), ex = exitL(t, ...ST.chipOut, 900), px = 48 * u, cw = tw(C.file, px, 700, -.02) + 270 * u, ch = 140 * u, cx = CX + en.dx + ex.dx, cy = 900 * u;
-  g.save(); g.globalAlpha = en.a * ex.a; const live = en.dx < 1 && ex.dx === 0;
-  g.save(); g.shadowColor = 'rgba(89,81,255,.28)'; g.shadowBlur = 70 * u; g.shadowOffsetY = 24 * u; g.fillStyle = '#fff'; rrect(cx - cw / 2, cy - ch / 2, cw, ch, ch / 2); g.fill(); g.restore();
-  stroke('rgba(89,81,255,.18)', 2 * u); rrect(cx - cw / 2, cy - ch / 2, cw, ch, ch / 2); g.stroke();
-  const lx = cx - cw / 2 + 72 * u; g.fillStyle = '#EEEDFF'; g.beginPath(); g.arc(lx, cy, 44 * u, 0, 7); g.fill(); linkGlyph(lx, cy, 46 * u, P.violet);
-  (live ? f => f() : noProbe)(() => text(C.file, lx + 70 * u, cy + 2 * u, px, 700, P.ink, 'left', -.02));
-  // the timer: a clock badge whose ring drains from "expires" to "when you say"
-  const tb = ease(t, ST.expiry - .15, ST.expiry + .1, E.outCubic); if (tb > 0) { const bx = cx + cw / 2 - 74 * u, r0 = 44 * u * lerp(.6, 1, tb), drain = ease(t, ST.expiry + .05, ST.expiry + 1.1, E.inOutCubic);
-    g.save(); g.globalAlpha *= tb; g.fillStyle = P.violet; g.beginPath(); g.arc(bx, cy, r0, 0, 7); g.fill();
-    stroke('rgba(255,255,255,.35)', 5 * u); g.beginPath(); g.arc(bx, cy, r0 - 9 * u, 0, 7); g.stroke(); stroke('#fff', 5 * u); g.beginPath(); g.arc(bx, cy, r0 - 9 * u, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - drain)); g.stroke();
-    stroke('#fff', 4 * u); const a1 = -Math.PI / 2 + drain * Math.PI * 2; g.beginPath(); g.moveTo(bx, cy); g.lineTo(bx + Math.cos(a1) * 15 * u, cy + Math.sin(a1) * 15 * u); g.moveTo(bx, cy); g.lineTo(bx, cy - 11 * u); g.stroke(); g.restore(); }
+  const en = enterR(t, ST.chipIn, .6, 700), ex = exitL(t, ...ST.chipOut, 900), cw = 860 * u, ch = 470 * u, x = CX - cw / 2 + en.dx + ex.dx, y = 690 * u;
+  const live = en.dx < 1 && ex.dx === 0, L = f => live ? f() : noProbe(f), hl = ease(t, ST.expiry - .1, ST.expiry + .15, E.outCubic);
+  g.save(); g.globalAlpha = en.a * ex.a;
+  g.save(); g.shadowColor = 'rgba(40,36,120,.2)'; g.shadowBlur = 70 * u; g.shadowOffsetY = 24 * u; g.fillStyle = '#fff'; rrect(x, y, cw, ch, 34 * u); g.fill(); g.restore();
+  linkGlyph(x + 64 * u, y + 66 * u, 40 * u, P.ink); L(() => text(C.shareT, x + 100 * u, y + 68 * u, 32 * u, 700, P.ink, 'left', -.01));
+  const pw = tw(C.linkShare, 24 * u, 650, 0) + 34 * u; g.fillStyle = '#FCE7F3'; rrect(x + cw - 40 * u - pw, y + 46 * u, pw, 42 * u, 21 * u); g.fill(); L(() => text(C.linkShare, x + cw - 40 * u - pw / 2, y + 68 * u, 24 * u, 650, '#A8287A', 'center', 0));
+  C.rows.forEach(([l, v], i) => { const ry = y + 168 * u + i * 80 * u;
+    g.fillStyle = '#ECEBF3'; g.fillRect(x + 40 * u, ry - 40 * u, cw - 80 * u, 2 * u);
+    if (i === 0 && hl > 0) { const z = 1 + .03 * Math.sin(Math.PI * hl); g.save(); g.translate(CX, ry); g.scale(z, z); g.translate(-CX, -ry); g.fillStyle = `rgba(227,227,255,${hl})`; rrect(x + 26 * u, ry - 34 * u, cw - 52 * u, 68 * u, 18 * u); g.fill(); stroke(`rgba(89,81,255,${hl})`, 3.5 * u); rrect(x + 26 * u, ry - 34 * u, cw - 52 * u, 68 * u, 18 * u); g.stroke(); g.restore(); }
+    L(() => { text(l, x + 52 * u, ry + 1, 30 * u, 500, P.ink2, 'left', -.01); text(v, x + cw - 52 * u, ry + 1, 30 * u, 650, i === 0 ? '#0F5E75' : P.ink, 'right', -.01); }); });
+  const by = y + ch - 62 * u; g.fillStyle = P.violet; rrect(x + 40 * u, by - 38 * u, cw - 80 * u, 76 * u, 38 * u); g.fill();
+  linkGlyph(CX + en.dx + ex.dx - tw(C.getLink, 30 * u, 650, 0) / 2 - 22 * u, by, 30 * u, '#fff'); L(() => text(C.getLink, CX + en.dx + ex.dx + 16 * u, by + 1, 30 * u, 650, '#fff', 'center', 0));
   g.restore();
 }
 
@@ -364,7 +365,7 @@ function drawTeammates(t) {
 }
 
 // ---------------------------------------------------------------- the tool bills: a row of colour tool tiles flows into one Drumee tile, which opens into the Team card
-const TS = 120 * u, TGAP = 22 * u, TROWY = 900 * u;
+const TS = 100 * u, TGAP = 16 * u, TROWY = 900 * u;
 function toolTile(x, y, s, c1, c2, kind) {
   g.save(); g.shadowColor = 'rgba(40,36,120,.25)'; g.shadowBlur = s * .3; g.shadowOffsetY = s * .1; const gr = g.createLinearGradient(0, y - s / 2, 0, y + s / 2); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; rrect(x - s / 2, y - s / 2, s, s, s * .26); g.fill(); g.restore();
   stroke('#fff', s * .055); const q = s * .2;
@@ -486,14 +487,14 @@ function drawEnd(t) {
     const nx = cx + cw - 66 * u; stroke('#fff', 5 * u); g.beginPath(); g.moveTo(nx, RY); g.lineTo(nx + 30 * u, RY); g.moveTo(nx + 17 * u, RY - 13 * u); g.lineTo(nx + 30 * u, RY); g.lineTo(nx + 17 * u, RY + 13 * u); g.stroke(); g.restore();
     const ck = ease(t, EN.click - .7, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .95, cx + cw * .62, ck), lerp(1240 * u, RY + 14 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15) * (1 - ease(t, EN.click + .5, EN.click + .8))));
   }
-  if (t > EN.price) { const r = rise(t, EN.price, 18); g.save(); g.globalAlpha = r.a; const dw = () => text(C.price, CX, RY + 124 * u + r.dy, fit(C.price, 42 * u, 600, X1 - X0, -.01), 600, P.ink2, 'center', -.01); r.a < 1 ? noProbe(dw) : dw(); g.restore(); }
+  if (false && t > EN.price) { const r = rise(t, EN.price, 18); g.save(); g.globalAlpha = r.a; const dw = () => text(C.price, CX, RY + 124 * u + r.dy, fit(C.price, 42 * u, 600, X1 - X0, -.01), 600, P.ink2, 'center', -.01); r.a < 1 ? noProbe(dw) : dw(); g.restore(); }
 }
 
 function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; M2POS = null; TASKICON = null;
   ground(t);
-  drawHook(t); drawButton(t); drawApp(t); drawDrag(t); drawLink(t); drawMini(t); drawTeammates(t); drawTools(t); drawTeam(t); drawDinner(t); drawTasks(t);
+  drawHook(t); drawButton(t); drawApp(t); drawDrag(t); drawLink(t); drawTeammates(t); drawTools(t); drawTeam(t); drawDinner(t); drawTasks(t);
   drawHeadline(t); drawCursor(t); drawEnd(t);
 }
 window.draw = window.seek = draw;

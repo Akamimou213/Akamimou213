@@ -4,7 +4,7 @@ Usage: python3 -I audio_edit.py out/src_music.wav out/vo.wav out/music.wav out/v
 import sys
 import numpy as np, soundfile as sf
 M, sr = sf.read(sys.argv[1]); V, sr2 = sf.read(sys.argv[2]); assert sr == sr2 == 48000
-DUR = 17.5; N = int(DUR * sr); S = lambda t: int(round(t * sr))
+DUR = 16.0; N = int(DUR * sr); S = lambda t: int(round(t * sr))
 out = np.zeros((N, 2)); vo = np.zeros((N, 2))
 x = M[S(2.69):S(2.69 + DUR)]; out[:len(x)] = x
 n = S(.7); out[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5

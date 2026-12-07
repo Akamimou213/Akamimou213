@@ -2,7 +2,7 @@
  "_doc": "Drumee C12 v5 'Not a help desk' 9:16, 17.5 s, VO (Jon, 7 Dec). Hero-film language (docs/hero-style.md): centred big words, colour app tiles with label pills, real UI with real text. Files tile opens the Harbor Coffee card (Launch_deck.pptx found at once) -> same card swaps to Chat ('Slide 4 needs the new pricing' -> Create task -> To do) -> Launch_deck.pptx goes out as a link chip, not a paperclip -> pull back to one Harbor Coffee window -> Files, Chat, Tasks tiles fold into the Drumee icon -> lockup, H1, CTA. Film time = VO + 0.10 s.",
  "name": "C12-helpdesk15-916",
  "bpm": 90.7,
- "duration": 17.5,
+ "duration": 16.0,
  "fps": 30,
  "langs": [
   "en"
@@ -149,7 +149,24 @@
    "deck": "Launch_deck.pptx",
    "deckSub": "Presentation \u00b7 4.2MB",
    "msgTime": "9:48 AM",
-   "msg": "Slide 4 needs the new pricing"
+   "msg": "Slide 4 needs the new pricing",
+   "shareT": "Share Launch_deck.pptx",
+   "linkShare": "Link share",
+   "getLink": "Get link",
+   "rows": [
+    [
+     "Link expires",
+     "Fri, 6 pm"
+    ],
+    [
+     "Download",
+     "View only"
+    ],
+    [
+     "Access",
+     "Revoke anytime"
+    ]
+   ]
   }
  },
  "sources": {
@@ -161,7 +178,8 @@
   "Files, Chat, Tasks tiles + pills": "hero film app tiles (docs/hero-style.md)",
   "names": "Harbor Coffee / Nina Park (Iris)",
   "music": "ElevenLabs 'Late Afternoon Loop' (user), from src 2.69",
-  "vo": "ElevenLabs Jon 7 Dec"
+  "vo": "ElevenLabs Jon 7 Dec",
+  "share card": "landing-page share card rows (expiry only, no Password) + Get link from the real share panel; script C12 7-9 s"
  },
  "scenes": [
   {

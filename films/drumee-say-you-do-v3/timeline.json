@@ -56,8 +56,8 @@
    0.95
   ],
   "phoneOut": [
-   2.5,
-   2.95
+   3.92,
+   4.32
   ],
   "btnIn": 2.72,
   "btnClick": 3.9,
@@ -147,7 +147,7 @@
    14.8,
    15.1
   ],
-  "mainBack": 16.2,
+  "mainBack": 15.15,
   "ninaTap": 19.9,
   "tools": [
    20.9,
@@ -273,6 +273,23 @@
      "#1E9C8C",
      "#147A6E"
     ]
+   ],
+   "shareT": "Share Launch_deck.pptx",
+   "linkShare": "Link share",
+   "getLink": "Get link",
+   "rows": [
+    [
+     "Link expires",
+     "Fri, 6 pm"
+    ],
+    [
+     "Download",
+     "View only"
+    ],
+    [
+     "Access",
+     "Revoke anytime"
+    ]
    ]
   }
  },
@@ -287,7 +304,8 @@
   "cta": "script: Start for US$1",
   "price": "Iris price rule",
   "music": "ElevenLabs 'Bright Brief' (user), from src 2.76: drop on 'one workspace', final hit on '$1'",
-  "vo": "ElevenLabs Elijah 7 Dec"
+  "vo": "ElevenLabs Elijah 7 Dec",
+  "share card": "landing-page share card rows (expiry only, no Password); script C10 12-15 s"
  },
  "blocks": [
   {
