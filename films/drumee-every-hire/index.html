@@ -227,14 +227,14 @@ function drawEnd(t) {
   const t0 = B.end + .02; if (t < t0) return;
   const rise = s0 => { const e = E.outExpo(inv(s0, s0 + .55, t)); return { a: inv(s0, s0 + .15, t), dy: 40 * u * (1 - e) }; };
   // "$1" lands first (the check became it), then its two lines, as in the brand's static ad
-  const bpx = 200 * u, bw = tw(C.big, bpx, 600, SANS, -.05), spx = 40 * u, sw = Math.max(tw(C.offer1, spx, 500), tw(C.offer2, spx, 500));
-  const gap = 28 * u, x0 = CX - (bw + gap + sw) / 2, y = H * .47;
+  // "US$1" lands first (the check became it), then its two lines stacked under it, centred
+  const bpx = 190 * u, bw = tw(C.big, bpx, 600, SANS, -.05), spx = 40 * u, y = H * .43;
   const mk = spring(t - t0, 260, 18);
-  g.save(); g.globalAlpha = clamp(mk * 2); g.translate(x0 + bw / 2, y); g.scale(lerp(.6, 1, mk), lerp(.6, 1, mk));
+  g.save(); g.globalAlpha = clamp(mk * 2); g.translate(CX, y); g.scale(lerp(.6, 1, mk), lerp(.6, 1, mk));
   text(C.big, -bw / 2, 8 * u, bpx, 600, P.white, 'left', SANS, -.05); g.restore();
   [C.offer1, C.offer2].forEach((s, i) => {
     const r = rise(t0 + .25 + i * .08); if (r.a <= 0) return;
-    g.save(); g.globalAlpha = r.a; text(s, x0 + bw + gap + r.dy, y + (i ? 34 : -30) * u, spx, 500, i ? P.lilac2 : P.lavender, 'left', SANS, -.02); g.restore();
+    g.save(); g.globalAlpha = r.a; text(s, CX, y + (i ? 186 : 128) * u + r.dy, spx, i ? 600 : 500, i ? P.lilac2 : P.lavender, 'center', SANS, -.02); g.restore();
   });
   const r = rise(t0 + .6);
   if (r.a > 0) {

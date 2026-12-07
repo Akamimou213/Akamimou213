@@ -1,289 +1,289 @@
 {
-  "_doc": "Drumee C03 'Every hire, another bill.' 9:16 Meta ad. Single source of truth: times (s, 108 BPM grid, beat = 0.5556 s), copy, colours. Copy is verbatim from the December plan v6 and the Team US$1 landing page except where sources says 'ours'.",
-  "name": "C03-everyhire-916",
-  "bpm": 108,
-  "duration": 15.5,
-  "fps": 30,
-  "loop": false,
-  "langs": [
-    "en"
+ "_doc": "Drumee C03 'Every hire, another bill.' 9:16 Meta ad. Single source of truth: times (s, 108 BPM grid, beat = 0.5556 s), copy, colours. Copy is verbatim from the December plan v6 and the Team US$1 landing page except where sources says 'ours'.",
+ "name": "C03-everyhire-916",
+ "bpm": 108,
+ "duration": 15.5,
+ "fps": 30,
+ "loop": false,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "markWhite": "assets/brand/mark-white.svg",
+  "wordmarkWhite": "assets/brand/wordmark-white.svg",
+  "stage": "assets/lp/team_offer_stage_expiry.webp"
+ },
+ "palette": {
+  "ink": "#0B0A21",
+  "ink2": "#282538",
+  "indigo": "#433CC5",
+  "violet": "#5950FF",
+  "lilac": "#847EFF",
+  "lilac2": "#B1ADFF",
+  "lavender": "#E4E3FF",
+  "paper": "#F7F7F9",
+  "white": "#FFFFFF",
+  "grey": "#9A98B0",
+  "ground": "#0C0A22",
+  "glow": "#403CB7",
+  "glow2": "#302E93"
+ },
+ "tiles": [
+  {
+   "id": "hire1",
+   "t": 0.0,
+   "label": "Designer",
+   "job": "+1 seat",
+   "icon": "pen",
+   "top": "#675BE6",
+   "bot": "#4B44D2"
+  },
+  {
+   "id": "hire2",
+   "t": 1.111,
+   "label": "Copywriter",
+   "job": "+1 seat",
+   "icon": "penline",
+   "top": "#8C3CD2",
+   "bot": "#7725BE"
+  },
+  {
+   "id": "hire3",
+   "t": 2.222,
+   "label": "Account manager",
+   "job": "+1 seat",
+   "icon": "briefcase",
+   "top": "#3F75EA",
+   "bot": "#2359D5"
+  },
+  {
+   "id": "hire4",
+   "t": 3.333,
+   "label": "Developer",
+   "job": "+1 seat",
+   "icon": "code",
+   "top": "#2F9E57",
+   "bot": "#1E7A3C"
+  },
+  {
+   "id": "hire5",
+   "t": 4.444,
+   "label": "Freelancer",
+   "job": "+1 seat",
+   "icon": "userplus",
+   "top": "#C65729",
+   "bot": "#B03C0D"
+  },
+  {
+   "id": "drumee",
+   "t": 6.111,
+   "label": "Drumee",
+   "job": "one workspace",
+   "icon": "mark",
+   "top": "#6A61FF",
+   "bot": "#433CC5"
+  }
+ ],
+ "beats": {
+  "still": [
+   5.556,
+   6.111
   ],
-  "formats": {
-    "V": "1080x1920"
-  },
-  "fonts": [
-    {
-      "family": "Geist",
-      "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
-      "style": "normal",
-      "weight": "100 900"
-    },
-    {
-      "family": "Geist Mono",
-      "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
-      "style": "normal",
-      "weight": "100 900"
-    }
+  "merge": 6.111,
+  "card": 7.222,
+  "joins": [
+   7.778,
+   8.333,
+   8.889,
+   9.444
   ],
-  "images": {
-    "markWhite": "assets/brand/mark-white.svg",
-    "wordmarkWhite": "assets/brand/wordmark-white.svg",
-    "stage": "assets/lp/team_offer_stage-CU3JwyQJ.webp"
-  },
-  "palette": {
-    "ink": "#0B0A21",
-    "ink2": "#282538",
-    "indigo": "#433CC5",
-    "violet": "#5950FF",
-    "lilac": "#847EFF",
-    "lilac2": "#B1ADFF",
-    "lavender": "#E4E3FF",
-    "paper": "#F7F7F9",
-    "white": "#FFFFFF",
-    "grey": "#9A98B0",
-    "ground": "#0C0A22",
-    "glow": "#403CB7",
-    "glow2": "#302E93"
-  },
-  "tiles": [
-    {
-      "id": "hire1",
-      "t": 0.0,
-      "label": "Designer",
-      "job": "+1 seat",
-      "icon": "pen",
-      "top": "#675BE6",
-      "bot": "#4B44D2"
-    },
-    {
-      "id": "hire2",
-      "t": 1.111,
-      "label": "Copywriter",
-      "job": "+1 seat",
-      "icon": "penline",
-      "top": "#8C3CD2",
-      "bot": "#7725BE"
-    },
-    {
-      "id": "hire3",
-      "t": 2.222,
-      "label": "Account manager",
-      "job": "+1 seat",
-      "icon": "briefcase",
-      "top": "#3F75EA",
-      "bot": "#2359D5"
-    },
-    {
-      "id": "hire4",
-      "t": 3.333,
-      "label": "Developer",
-      "job": "+1 seat",
-      "icon": "code",
-      "top": "#2F9E57",
-      "bot": "#1E7A3C"
-    },
-    {
-      "id": "hire5",
-      "t": 4.444,
-      "label": "Freelancer",
-      "job": "+1 seat",
-      "icon": "userplus",
-      "top": "#C65729",
-      "bot": "#B03C0D"
-    },
-    {
-      "id": "drumee",
-      "t": 6.111,
-      "label": "Drumee",
-      "job": "one workspace",
-      "icon": "mark",
-      "top": "#6A61FF",
-      "bot": "#433CC5"
-    }
+  "cta": 10.0,
+  "cursorIn": 10.45,
+  "click": 11.111,
+  "end": 11.667,
+  "strike": [
+   6.25,
+   6.5
   ],
-  "beats": {
-    "still": [
-      5.556,
-      6.111
-    ],
-    "merge": 6.111,
-    "card": 7.222,
-    "joins": [
-      7.778,
-      8.333,
-      8.889,
-      9.444
-    ],
-    "cta": 10.0,
-    "cursorIn": 10.45,
-    "click": 11.111,
-    "end": 11.667,
-    "strike": [
-      6.25,
-      6.5
-    ],
-    "badge": 6.75
-  },
-  "icons": {
-    "check": [
-      "M4 12l5 5L20 6"
-    ],
-    "pen": [
-      "m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18",
-      "M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z",
-      "m3 3 6.586 6.586",
-      "M9 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
-    ],
-    "penline": [
-      "M13 21h8",
-      "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
-    ],
-    "briefcase": [
-      "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
-      "M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
-    ],
-    "code": [
-      "m18 16 4-4-4-4",
-      "m6 8-4 4 4 4",
-      "m14.5 4-5 16"
-    ],
-    "userplus": [
-      "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
-      "M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
-      "M19 8v6",
-      "M22 11h-6"
-    ],
-    "user": [
-      "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",
-      "M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
-    ]
-  },
-  "lines": [
-    {
-      "key": "pain",
-      "t0": 0.0,
-      "t1": 6.111
-    },
-    {
-      "key": "proof",
-      "t0": 6.111,
-      "t1": 10.0
-    },
-    {
-      "key": "plan",
-      "t0": 10.0,
-      "t1": 99
-    }
+  "badge": 6.75
+ },
+ "icons": {
+  "check": [
+   "M4 12l5 5L20 6"
   ],
-  "events": {
-    "swaps": [
-      1.111,
-      2.222,
-      3.333,
-      4.444
-    ],
-    "bills": [
-      0.0,
-      1.111,
-      2.222,
-      3.333,
-      4.444
-    ],
-    "merge": 6.111,
-    "proof": 7.222,
-    "joins": [
-      7.778,
-      8.333,
-      8.889,
-      9.444
-    ],
-    "cta": 10.0,
-    "click": 11.111,
-    "logo": 11.667,
-    "badge": 6.75
-  },
-  "fast": [
-    [
-      6.05,
-      6.5,
-      12,
-      0.9
-    ],
-    [
-      7.17,
-      7.65,
-      12,
-      0.9
-    ],
-    [
-      9.95,
-      10.4,
-      12,
-      0.9
-    ],
-    [
-      11.1,
-      11.9,
-      12,
-      0.9
-    ]
+  "pen": [
+   "m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18",
+   "M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z",
+   "m3 3 6.586 6.586",
+   "M9 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
   ],
-  "hardCuts": [],
-  "copy": {
-    "en": {
-      "headA1": "Every hire,",
-      "headA2": "another bill.",
-      "headB1": "One team,",
-      "headB2": "one price.",
-      "pain": "Each one charges per person.",
-      "proof": "Add a teammate or a freelancer without adding to the bill.",
-      "plan": "Pay per plan, not per seat.",
-      "seat": "seat",
-      "seats": "seats",
-      "price": "1 price",
-      "people": "people",
-      "cta": "Start for $1",
-      "pill": "$1 first month · ends 31 Dec",
-      "big": "$1",
-      "offer1": "first month for your team",
-      "offer2": "$29/month after · cancel anytime"
-    }
-  },
-  "sources": {
-    "headA1+headA2": "December plan v6, approved hook C03 'Every hire, another bill.'",
-    "headB1+headB2": "Landing page: 'One team, one price. Not per seat.' (first sentence, split over two lines)",
-    "pain": "December plan v6 p2 pain line: 'Each one charges per person.'",
-    "proof": "Landing page: 'Add a teammate or a freelancer without adding to the bill.'",
-    "plan": "Landing page: 'Pay per plan, not per seat.'",
-    "cta": "Landing page button 'Start for $1'",
-    "roles": "ours: generic agency roles (no real people, names or photos)",
-    "seat counter / '+1 seat' / '1 price' / 'n people'": "ours, illustrate the plan's pain line and the landing page's flat price; no per-seat price is claimed",
-    "tile colours": "sampled from drumee.com hero video (Developer green approximated)",
-    "icons": "lucide-static 1.87.0 (ISC), the style of the Drumee hero tiles",
-    "stage": "drumee.com/assets team_offer_stage (landing page product image)",
-    "pill": "Drumee static ad ('$1 first month for your team', 'Ends …' pill) + landing page 'ends 31 Dec'",
-    "big+offer1+offer2": "Drumee's own static ad (Look organised to every client): '$1', 'first month for your team', '$29/month after · cancel anytime'",
-    "ground": "sampled from Drumee's static ad: #0C0A22 base, #403CB7 top-right glow, #302E93 bottom-left, 120 px grid at 3 % white",
-    "logo": "wordmark-white.svg: the all-white logo, as used on Drumee's own static ad"
-  },
-  "heads": [
-    {
-      "a": "headA1",
-      "b": "headA2",
-      "t0": 0,
-      "t1": 6.111
-    },
-    {
-      "a": "headB1",
-      "b": "headB2",
-      "t0": 6.111,
-      "t1": 99
-    }
+  "penline": [
+   "M13 21h8",
+   "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
   ],
-  "joinColors": [
-    "#847EFF",
-    "#5950FF",
-    "#9993FF",
-    "#B1ADFF"
+  "briefcase": [
+   "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
+   "M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
+  ],
+  "code": [
+   "m18 16 4-4-4-4",
+   "m6 8-4 4 4 4",
+   "m14.5 4-5 16"
+  ],
+  "userplus": [
+   "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+   "M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
+   "M19 8v6",
+   "M22 11h-6"
+  ],
+  "user": [
+   "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",
+   "M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
   ]
+ },
+ "lines": [
+  {
+   "key": "pain",
+   "t0": 0.0,
+   "t1": 6.111
+  },
+  {
+   "key": "proof",
+   "t0": 6.111,
+   "t1": 10.0
+  },
+  {
+   "key": "plan",
+   "t0": 10.0,
+   "t1": 99
+  }
+ ],
+ "events": {
+  "swaps": [
+   1.111,
+   2.222,
+   3.333,
+   4.444
+  ],
+  "bills": [
+   0.0,
+   1.111,
+   2.222,
+   3.333,
+   4.444
+  ],
+  "merge": 6.111,
+  "proof": 7.222,
+  "joins": [
+   7.778,
+   8.333,
+   8.889,
+   9.444
+  ],
+  "cta": 10.0,
+  "click": 11.111,
+  "logo": 11.667,
+  "badge": 6.75
+ },
+ "fast": [
+  [
+   6.05,
+   6.5,
+   12,
+   0.9
+  ],
+  [
+   7.17,
+   7.65,
+   12,
+   0.9
+  ],
+  [
+   9.95,
+   10.4,
+   12,
+   0.9
+  ],
+  [
+   11.1,
+   11.9,
+   12,
+   0.9
+  ]
+ ],
+ "hardCuts": [],
+ "copy": {
+  "en": {
+   "headA1": "Every hire,",
+   "headA2": "another bill.",
+   "headB1": "One team,",
+   "headB2": "one price.",
+   "pain": "Each one charges per person.",
+   "proof": "Up to 10 people, one price.",
+   "plan": "Files, chat, tasks and meetings.",
+   "seat": "seat",
+   "seats": "seats",
+   "price": "1 price",
+   "people": "people",
+   "cta": "Start for US$1",
+   "pill": "US$1 first month \u00b7 ends 31 Dec",
+   "big": "US$1",
+   "offer1": "first month for your team",
+   "offer2": "then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "headA1+headA2": "December plan v6, approved hook C03 'Every hire, another bill.'",
+  "headB1+headB2": "Landing page: 'One team, one price. Not per seat.' (first sentence, split over two lines)",
+  "pain": "December plan v6 p2 pain line: 'Each one charges per person.'",
+  "proof": "Iris review 7 Dec: 'Up to 10 people, one price.'",
+  "plan": "Team plan features, drumee.com/pricing (replaces 'Pay per plan, not per seat', removed per Iris 7 Dec)",
+  "cta": "Landing page button 'Start for $1'",
+  "roles": "ours: generic agency roles (no real people, names or photos)",
+  "seat counter / '+1 seat' / '1 price' / 'n people'": "ours, illustrate the plan's pain line and the landing page's flat price; no per-seat price is claimed",
+  "tile colours": "sampled from drumee.com hero video (Developer green approximated)",
+  "icons": "lucide-static 1.87.0 (ISC), the style of the Drumee hero tiles",
+  "stage": "LP stage image with the unverified Password row removed (expiry only until confirmed)",
+  "pill": "Drumee static ad ('$1 first month for your team', 'Ends \u2026' pill) + landing page 'ends 31 Dec'",
+  "big+offer1+offer2": "Drumee's own static ad (Look organised to every client): '$1', 'first month for your team', '$29/month after \u00b7 cancel anytime'",
+  "ground": "sampled from Drumee's static ad: #0C0A22 base, #403CB7 top-right glow, #302E93 bottom-left, 120 px grid at 3 % white",
+  "logo": "wordmark-white.svg: the all-white logo, as used on Drumee's own static ad"
+ },
+ "heads": [
+  {
+   "a": "headA1",
+   "b": "headA2",
+   "t0": 0,
+   "t1": 6.111
+  },
+  {
+   "a": "headB1",
+   "b": "headB2",
+   "t0": 6.111,
+   "t1": 99
+  }
+ ],
+ "joinColors": [
+  "#847EFF",
+  "#5950FF",
+  "#9993FF",
+  "#B1ADFF"
+ ]
 }

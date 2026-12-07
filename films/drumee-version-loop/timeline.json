@@ -1,117 +1,119 @@
 {
-  "_doc": "Drumee C08 'Which one is final?' 9:16 seamless loop (light paper look). Times on a 120 BPM grid (beat 0.5 s), 16 steps per loop. Copy sources in 'sources'.",
-  "name": "C08-whichfinal-916",
-  "bpm": 120,
-  "duration": 8.0,
-  "fps": 30,
-  "loop": true,
-  "langs": [
-    "en"
-  ],
-  "formats": {
-    "V": "1080x1920"
+ "_doc": "Drumee C08 'Which one is final?' 9:16 seamless loop (light paper look). Times on a 120 BPM grid (beat 0.5 s), 16 steps per loop. Copy sources in 'sources'.",
+ "name": "C08-whichfinal-916",
+ "bpm": 120,
+ "duration": 8.0,
+ "fps": 30,
+ "loop": true,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
   },
-  "fonts": [
-    {
-      "family": "Geist",
-      "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
-      "style": "normal",
-      "weight": "100 900"
-    },
-    {
-      "family": "Geist Mono",
-      "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
-      "style": "normal",
-      "weight": "100 900"
-    }
-  ],
-  "images": {
-    "wordmark": "assets/brand/wordmark.svg"
-  },
-  "palette": {
-    "paper": "#F7F7FB",
-    "paper2": "#E4E3FF",
-    "ink": "#0B0A21",
-    "ink2": "#3A3754",
-    "grey": "#6E6B86",
-    "line": "#E9E8F4",
-    "indigo": "#433CC5",
-    "violet": "#5950FF",
-    "lilac": "#847EFF",
-    "lilac2": "#B1ADFF",
-    "white": "#FFFFFF",
-    "DOC": "#4C44E0",
-    "XLS": "#433CC5",
-    "PPT": "#282538"
-  },
-  "rows": [
-    [
-      "DOC",
-      "Proposal_v2.docx",
-      "9:02"
-    ],
-    [
-      "XLS",
-      "Budget_FINAL.xlsx",
-      "9:47"
-    ],
-    [
-      "PPT",
-      "Pitch_v4_client.pptx",
-      "10:31"
-    ],
-    [
-      "DOC",
-      "Proposal_v2_final.docx",
-      "11:15"
-    ],
-    [
-      "XLS",
-      "Budget_FINAL(1).xlsx",
-      "12:40"
-    ],
-    [
-      "PPT",
-      "Pitch_v4_USE-THIS.pptx",
-      "1:58"
-    ],
-    [
-      "DOC",
-      "Proposal_v3_FINAL-final.docx",
-      "3:12"
-    ],
-    [
-      "XLS",
-      "Budget_FINAL_v2(3).xlsx",
-      "4:36"
-    ]
-  ],
-  "steps_per_loop": 16,
-  "copy": {
-    "en": {
-      "head1": "Which one",
-      "head2": "is final?",
-      "ans1": "Co-edit Word, Excel and PowerPoint",
-      "ans2": "files in the browser.",
-      "tag": "final?",
-      "cta": "Start for $1"
-    }
-  },
-  "sources": {
-    "head1+head2": "December plan v6, agency pain column: \"which version is final?\" (tightened to a 3-word hook)",
-    "ans1+ans2": "December plan v6, approved C08 answer: 'Co-edit Word, Excel and PowerPoint files in the browser.' (verbatim)",
-    "cta": "Landing page button 'Start for $1'",
-    "tag": "ours",
-    "rows": "ours: generic file names, times and types; no people, brands or data",
-    "wordmark": "official Drumee wordmark SVG (indigo mark, dark letters) from drumee.com",
-    "music": "original, music.py (no stock, no sample)"
-  },
-  "icons": {
-    "file": [
-      "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
-      "M14 2v5a1 1 0 0 0 1 1h5",
-      "M16 13H8",
-      "M16 17H8"
-    ]
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
   }
+ ],
+ "images": {
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "palette": {
+  "paper": "#F7F7FB",
+  "paper2": "#E4E3FF",
+  "ink": "#0B0A21",
+  "ink2": "#3A3754",
+  "grey": "#6E6B86",
+  "line": "#E9E8F4",
+  "indigo": "#433CC5",
+  "violet": "#5950FF",
+  "lilac": "#847EFF",
+  "lilac2": "#B1ADFF",
+  "white": "#FFFFFF",
+  "DOC": "#4C44E0",
+  "XLS": "#433CC5",
+  "PPT": "#282538"
+ },
+ "rows": [
+  [
+   "DOC",
+   "Proposal_v2.docx",
+   "9:02"
+  ],
+  [
+   "DOC",
+   "Proposal_FINAL.docx",
+   "9:47"
+  ],
+  [
+   "DOC",
+   "Proposal_v4_client.docx",
+   "10:31"
+  ],
+  [
+   "DOC",
+   "Proposal_v2_final.docx",
+   "11:15"
+  ],
+  [
+   "DOC",
+   "Proposal_FINAL(1).docx",
+   "12:40"
+  ],
+  [
+   "DOC",
+   "Proposal_v4_USE-THIS.docx",
+   "1:58"
+  ],
+  [
+   "DOC",
+   "Proposal_v3_FINAL-final.docx",
+   "3:12"
+  ],
+  [
+   "DOC",
+   "Proposal_FINAL_v2(3).docx",
+   "4:36"
+  ]
+ ],
+ "steps_per_loop": 16,
+ "copy": {
+  "en": {
+   "head1": "Which one",
+   "head2": "is final?",
+   "ans1": "Co-edit Word files in the browser.",
+   "ans2": "One version for the team.",
+   "tag": "final?",
+   "cta": "Start for US$1",
+   "price": "US$1 first month, then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "head1+head2": "December plan v6, agency pain column: \"which version is final?\" (tightened to a 3-word hook)",
+  "ans1+ans2": "Iris review 7 Dec: 'Co-edit Word files in the browser. One version for the team.'",
+  "cta": "Landing page button 'Start for $1'",
+  "tag": "ours",
+  "rows": "ours: generic file names, times and types; no people, brands or data",
+  "wordmark": "official Drumee wordmark SVG (indigo mark, dark letters) from drumee.com",
+  "music": "original, music.py (no stock, no sample)",
+  "price": "Agreed price line (Iris, 7 Dec)"
+ },
+ "icons": {
+  "file": [
+   "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+   "M14 2v5a1 1 0 0 0 1 1h5",
+   "M16 13H8",
+   "M16 17H8"
+  ]
+ }
 }

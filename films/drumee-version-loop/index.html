@@ -17,7 +17,7 @@ const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 const u = W / 1080;
 window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
 const X0 = 96 * u, X1 = 936 * u;                                      // the one left edge, and the right edge of the card / CTA
-const CARD = { y0: 506 * u, y1: 946 * u, r: 36 * u };
+const CARD = { y0: 486 * u, y1: 918 * u, r: 36 * u };
 const LIST = { cy: (CARD.y0 + CARD.y1) / 2, pitch: 96 * u, h: 76 * u, x0: X0 + 22 * u, x1: X1 - 22 * u };
 const ICON = Object.fromEntries(Object.entries(TL.icons).map(([k, ds]) => [k, ds.map(d => new Path2D(d))]));
 
@@ -77,8 +77,9 @@ function drawCard(t) {
 function drawStatic() {
   text(C.head1, X0 - 4 * u, 316 * u, 104 * u, 700, P.ink, 'left', SANS, -.045);
   text(C.head2, X0 - 4 * u, 416 * u, 104 * u, 700, P.indigo, 'left', SANS, -.045);
-  text(C.ans1, X0, 1016 * u, 41 * u, 500, P.ink2, 'left', SANS, -.02);
-  text(C.ans2, X0, 1068 * u, 41 * u, 500, P.ink2, 'left', SANS, -.02);
+  text(C.ans1, X0, 984 * u, 41 * u, 500, P.ink2, 'left', SANS, -.02);
+  text(C.ans2, X0, 1034 * u, 41 * u, 600, P.ink, 'left', SANS, -.02);
+  text(C.price, X0, 1094 * u, 31 * u, 600, P.indigo, 'left', SANS, -.01);
   // logo + CTA share one line: wordmark left on X0, CTA pill right on X1, both centred on the same y
   const ly = 1176 * u, im = IM.wordmark;
   if (im) { const lh = 52 * u, lw = lh * im.naturalWidth / im.naturalHeight; g.drawImage(im, X0, ly - lh / 2, lw, lh); }
