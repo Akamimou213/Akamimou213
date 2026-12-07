@@ -286,18 +286,17 @@ function drawEnd(t) {
   if (im && wk > 0) { const wh = LT * .52, ww = wh * WM_W / 40, lx = lx0 + LT * 1.18; g.save(); g.beginPath(); g.rect(lx, cy - 60 * u, ww * wk + 4 * u, 120 * u); g.clip(); const k = im.naturalWidth / 202;
     g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, lx - (1 - wk) * 24 * u, cy - wh * .55, ww, wh); g.restore(); }
 }
-// one CTA for the whole film (Iris round 2): sticky near the bottom from 1.5 s, rises into the end stack on the logo row
+// one CTA for the whole film (Iris round 2): appears only with the end stack, rising in on the logo row
 function drawCta(t) {
-  const t0 = 1.5; if (t < t0) return;
-  const rk = ease(t, EN.row + .1, EN.row + .6, E.inOutCubic), cy = lerp(1336 * u, 1192 * u, rk), cw = 800 * u, ch = 120 * u, bx = CX - cw / 2, cpx = 38 * u;
+  const t0 = EN.row + .1; if (t < t0) return;
+  const rk = 1, cy = 1192 * u + (1 - clamp(spring(t - t0, 240, 18))) * 40 * u, cw = 800 * u, ch = 120 * u, bx = CX - cw / 2, cpx = 38 * u;
   const a = clamp((t - t0) / .35), sp = spring(t - t0, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .18));
   g.save(); g.globalAlpha = a; g.translate(CX, cy); const z = lerp(.9, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-CX, -cy);
   g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.violet; rrect(bx, cy - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
   const lab = C.ctaSticky, lw = tw(lab, cpx, 650), ax = CX - (lw + 50 * u) / 2;
   (a > .6 ? f => f() : noProbe)(() => text(lab, ax, cy + 1, cpx, 650, '#fff', 'left', -.02));
   const nx = ax + lw + 20 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, cy); g.lineTo(nx + 28 * u, cy); g.moveTo(nx + 16 * u, cy - 12 * u); g.lineTo(nx + 28 * u, cy); g.lineTo(nx + 16 * u, cy + 12 * u); g.stroke(); g.restore();
-  const pp = inv(EN.row + .5, EN.row + .9, t); if (pp > 0) { g.save(); g.globalAlpha = lerp(.35, 1, clamp(pp * 3)); text(C.price, CX, cy + 112 * u + (1 - E.o4(pp)) * 30 * u, 32 * u, 600, P.ink2, 'center', -.01); g.restore(); }
-  if (t > EN.row + .45) { const ck = ease(t, EN.row + .45, EN.click - .04, E.inOutCubic); noProbe(() => cursor(lerp(W * .96, CX + cw * .25, ck), lerp(1500 * u, cy + 12 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.row - .45) / .15))); }
+  if (t > EN.row + .45) { const ck = ease(t, EN.row + .45, EN.click - .04, E.inOutCubic); noProbe(() => cursor(lerp(W * .96, CX + cw * .25, ck), lerp(1500 * u, 1192 * u + 12 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.row - .45) / .15))); }
 }
 
 function draw(t) {

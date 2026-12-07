@@ -470,7 +470,7 @@ function drawCursor(t) {
 // ---------------------------------------------------------------- end: the icon glides into the logo row as the wordmark writes on; CTA on "start", click on "$1"; price
 const WM_X0 = 49, WM_W = 153;
 // Iris round 2: sticky CTA (after the story button morphs) fills the lower area; at the end it rises into one centred stack: lockup, CTA, price
-const STICKY = { y: 1330 * u, w: 800 * u, h: 120 * u, label: 'Start for US$1 · up to 10 people' }, END = { lock: 720 * u, cta: 900 * u, price: 1005 * u };
+const STICKY = { y: 1330 * u, w: 800 * u, h: 120 * u, label: 'Start for US$1' }, END = { lock: 720 * u, cta: 900 * u, price: 1005 * u };
 function ctaPill(mv, press) {
   const y = lerp(STICKY.y, END.cta, mv), w = STICKY.w, h = STICKY.h, x = CX - w / 2;
   g.save(); g.translate(CX, y); g.scale(press, press); g.translate(-CX, -y);
@@ -481,9 +481,8 @@ function ctaPill(mv, press) {
   g.restore(); return y;
 }
 function drawEnd(t) {
-  const st = ST.morph[1] + .15, sp0 = spring(t - st, 260, 20), mv = ease(t, EN.cta - .05, EN.cta + .5, E.inOutCubic), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
-  if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 50 * u); const cy = ctaPill(mv, press); g.restore();
-    if (t > EN.price) { const r = rise(t, EN.price, 16); g.save(); g.globalAlpha = r.a; const dw = () => text(C.price, CX, END.price + r.dy, 34 * u, 600, P.ink, 'center', -.01); r.a < 1 ? noProbe(dw) : dw(); g.restore(); }
+  const st = EN.cta - .05, sp0 = spring(t - st, 260, 20), mv = 1, press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
+  if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 40 * u); const cy = ctaPill(mv, press); g.restore();
     if (t > EN.click - .7) { const ck = ease(t, EN.click - .7, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .9, CX + 140 * u, ck), lerp(1500 * u, cy + 16 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15) * (1 - ease(t, EN.click + .5, EN.click + .8)))); } }
   if (t < ST.toIcon[1]) return;
   const lk = ease(t, EN.lockup[0], EN.lockup[1], E.inOutCubic), pulse = spring(t - ST.toIcon[1], 260, 12);
