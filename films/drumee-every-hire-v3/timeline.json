@@ -108,7 +108,7 @@
  "end": {
   "move": 11.111,
   "cta": 11.444,
-  "click": 12.222
+  "click": 12.711
  },
  "icons": {
   "pen": [
@@ -170,14 +170,15 @@
    "proof2": "one price.",
    "seat": "+1 seat",
    "cta": "Start for US$1",
-   "price": "Then US$29/month for up to 10 people"
+   "price": "Then US$29/month for up to 10 people",
+   "ctaSticky": "Start for US$1 · up to 10 people"
   }
  },
  "sources": {
   "head1+head2 / pain": "v3 script C03 first frame + 0-5 s text: 'Every hire, another bill.' / 'Each one charges per person.'",
   "role tiles": "v3 script: seat tiles 'Designer +1 seat'... (Designer, Copywriter, Account manager, Developer, Freelancer)",
   "proof1+proof2": "Iris: 'Up to 10 people, one price.'",
-  "cta + price": "v3 script C03 end: 'Start for US$1 \u00b7 Then US$29/month for up to 10 people'",
+  "cta + price": "v3 script C03 end: 'Start for US$1 · Then US$29/month for up to 10 people'",
   "music": "ElevenLabs 'Warm Reset' (user-supplied), re-fitted by edit_music.py",
   "icons": "lucide-static (ISC)"
  },

@@ -133,7 +133,7 @@
      9.76
     ]
    ],
-   "sep": " \u00b7 "
+   "sep": " · "
   },
   {
    "words": [
@@ -150,7 +150,7 @@
      11.95
     ]
    ],
-   "sep": " \u00b7 "
+   "sep": " · "
   },
   {
    "words": [
@@ -253,15 +253,17 @@
     "Budget_Q4.xlsx"
    ],
    "file": "Brand_brief_v3.pdf",
-   "fileMeta": "1.2 MB \u00b7 Show in folder",
+   "fileMeta": "1.2 MB · Show in folder",
    "medium": "Medium",
-   "url": "drumee.com/s/pink-fo\u2026"
+   "url": "drumee.com/s/pink-fo…",
+   "ctaSticky": "Start for US$1 · up to 10 people",
+   "price": "Then US$29/month for up to 10 people"
   }
  },
  "sources": {
   "hook, pains, Okay try these, One team price, Drumee in three words, Start for US$1": "VO verbatim (Jon C11 take) + v3 script first frame",
-  "Files \u00b7 Chat \u00b7 Tasks": "v3 script Text",
-  "Share \u00b7 Expire \u00b7 Track": "Iris 7 Dec (replaces 'lock')",
+  "Files · Chat · Tasks": "v3 script Text",
+  "Share · Expire · Track": "Iris 7 Dec (replaces 'lock')",
   "US$29/month / for up to 10 people": "v3 script price card",
   "Start for US$1 (pill)": "v3 script end card",
   "Harbor Coffee, Nina Park": "Iris",

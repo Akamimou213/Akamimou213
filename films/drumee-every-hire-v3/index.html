@@ -15,7 +15,7 @@ const cv = document.getElementById('c'); cv.width = W; cv.height = H;
 const g = cv.getContext('2d');
 const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 const u = W / 1080;
-window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: 1500 * W / 1080 };   // Iris round 2: sticky CTA sits below the Meta line on purpose
 const X0 = 110 * u, X1 = 950 * u, CX = W / 2;
 const IM = {}; window.MISSING = [];
 const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
@@ -87,7 +87,7 @@ function nudge(p) {   // slow-fast-slow: 10% ramp-in (20% time), 65% linear burs
 const F0 = TL.fold[0], F1 = TL.fold[1], MV = EN.move;
 
 // ---------------------------------------------------------------- headline: ink lines with one violet word
-const HY0 = 350 * u, HY1 = 560 * u;   // proof headline: top, then nudged down into the end card
+const HY0 = 350 * u, HY1 = 740 * u;   // proof headline: top, then nudged down into the end card
 function lineWithHi(s, hi, x, y, px, wt, col, hiCol) {
   const i = s.indexOf(hi); if (i < 0) { text(s, x, y, px, wt, col, 'left', -.045); return; }
   const a = s.slice(0, i), b = s.slice(i + hi.length);
@@ -108,7 +108,7 @@ function drawHeadline(t) {
   if (t >= F1) { const nd = nudge(inv(MV, MV + .8, t)), y0 = lerp(HY0, HY1, nd);
     [[C.proof1, '\u0000'], [C.proof2, C.proof2]].forEach(([s, hi], i) => {
       const p = inv(F1 + i * .07, F1 + .5 + i * .07, t); if (p <= 0) return;
-      g.save(); g.globalAlpha = lerp(.35, 1, clamp(p * 3)); lineWithHi(s, hi, X0 - 4 * u, y0 + i * lh + (1 - P4out(p)) * 90 * u, HPX, 700, P.ink, P.violet); g.restore(); }); }
+      g.save(); g.globalAlpha = lerp(.35, 1, clamp(p * 3)); const xc = lerp(X0 - 4 * u, 518 * u - tw(s, HPX, 700, -.045) / 2, nd); lineWithHi(s, hi, xc, y0 + i * lh + (1 - P4out(p)) * 90 * u, HPX, 700, P.ink, P.violet); g.restore(); }); }
 }
 
 // ---------------------------------------------------------------- seat tiles: newest on top; 0-5 s a list, 5-7 s it piles into a deck
@@ -125,9 +125,9 @@ function drawTile(h, x, y, w, hh, r, sc, labelA, violet, lo = 0) {
   shadowCard(x, y, w, hh, r, 30, .1);
   if (violet > 0) { g.save(); g.globalAlpha = violet; const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, '#584FDC'); gr.addColorStop(1, P.deep); g.fillStyle = gr; rrect(x, y, w, hh, r); g.fill(); g.restore(); }
   if (labelA > 0) { g.save(); g.globalAlpha *= labelA * (1 - violet); const mid = y + hh / 2 + lo;
-    g.fillStyle = h.col; rrect(x + 26 * u, mid - 28 * u, 56 * u, 56 * u, 15 * u); g.fill(); icon(h.icon, x + 54 * u, mid, 28 * u, '#fff', 2.2);
-    text(h.label, x + 104 * u, mid, 32 * u, 600, P.ink, 'left', -.01);
-    chip(C.seat, x + w - 26 * u, mid, 25 * u, '#B4380E', '#FFEDE5'); g.restore(); }
+    g.fillStyle = h.col; rrect(x + 32 * u, mid - 28 * u, 56 * u, 56 * u, 15 * u); g.fill(); icon(h.icon, x + 60 * u, mid, 28 * u, '#fff', 2.2);
+    text(h.label, x + 112 * u, mid, 32 * u, 600, P.ink, 'left', -.01);
+    chip(C.seat, x + w - 32 * u, mid, 25 * u, '#B4380E', '#FFEDE5'); g.restore(); }
   g.restore();
 }
 function drawTiles(t) {
@@ -150,7 +150,7 @@ function drawTiles(t) {
 }
 
 // ---------------------------------------------------------------- the Drumee tile: lands on the drop, slow push, then flies to the lockup row
-const ROW = { y: 900 * u, T: 76 * u }, WM_X0 = 49, WM_W = 153;
+const ROW = { y: 570 * u, T: 80 * u }, WM_X0 = 49, WM_W = 153;
 function drawIcon(t) {
   if (t < F1) return;
   const imp = spring(t - F1, 220, 14), mv = nudge(inv(MV, MV + .8, t));
@@ -158,25 +158,29 @@ function drawIcon(t) {
   const s0 = ICON.s * lerp(1.1, 1, clamp(imp)) * push, T = lerp(s0, ROW.T, mv);
   // halo ring: one expanding ring on impact (caused by the landing, same frame)
   const hp = inv(F1, F1 + .7, t); if (hp > 0 && hp < 1) { g.save(); g.globalAlpha = (1 - hp) * .5; stroke(P.lilac2, 6 * u * (1 - hp) + 1); g.beginPath(); g.roundRect(ICON.x - (ICON.s / 2) * (1 + hp * .7), ICON.y - (ICON.s / 2) * (1 + hp * .7), ICON.s * (1 + hp * .7), ICON.s * (1 + hp * .7), ICON.s * .3 * (1 + hp * .7)); g.stroke(); g.restore(); }
-  const cx = lerp(ICON.x, X0 + ROW.T / 2, mv), cy = lerp(ICON.y, ROW.y, mv);
+  const LW = ROW.T * 1.18 + ROW.T * .52 * WM_W / 40, LX = CX - LW / 2;
+  const cx = lerp(ICON.x, LX + ROW.T / 2, mv), cy = lerp(ICON.y, ROW.y, mv);
   appIcon(cx, cy, T);
   // wordmark wipes in as the tile arrives in the row
   const wk = P4out(inv(MV + .55, MV + 1.0, t)), im = IM.wordmark;
-  if (im && wk > 0) { const wh = ROW.T * .52, ww = wh * WM_W / 40, k = im.naturalWidth / 202, lx = X0 + ROW.T * 1.18;
+  if (im && wk > 0) { const wh = ROW.T * .52, ww = wh * WM_W / 40, k = im.naturalWidth / 202, lx = LX + ROW.T * 1.18;
     g.save(); g.beginPath(); g.rect(lx, ROW.y - ROW.T, ww * wk + 4 * u, ROW.T * 2); g.clip();
     g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, lx - (1 - wk) * 40 * u, ROW.y - wh * .55, ww, wh); g.restore(); }
 }
 
 // ---------------------------------------------------------------- CTA + price + click
 function drawCta(t) {
-  if (t < EN.cta) return;
-  const ly = ROW.y, sp = spring(t - EN.cta, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 92 * u, cx = X1 - cw;
-  g.save(); g.globalAlpha = clamp((t - EN.cta) / .05); g.translate(cx + cw / 2, ly); const z = lerp(.7, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-(cx + cw / 2), -ly);
-  g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
-  text(C.cta, cx + 36 * u, ly + 1, cpx, 650, '#fff', 'left', -.02);
-  const nx = X1 - 62 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
-  const pp = inv(EN.cta + .15, EN.cta + .6, t); if (pp > 0) { g.save(); g.globalAlpha = lerp(.35, 1, clamp(pp * 3)); text(C.price, X0, ly + 104 * u + (1 - P4out(pp)) * 40 * u, 32 * u, 600, P.ink2, 'left', -.01); g.restore(); }
-  const ck = E.inOutCubic(inv(EN.click - .7, EN.click - .04, t)); noProbe(() => cursor(lerp(W * .95, cx + cw * .55, ck), lerp(1500 * u, ly + 12 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15)));
+  // one CTA for the whole film: sticky near the bottom from 1.5 s, then it rises into the end stack (never two at once)
+  const t0 = 1.5; if (t < t0) return;
+  const rk = nudge(inv(MV + .2, MV + 1.0, t)), cy = lerp(1336 * u, 1022 * u, rk), cw = 800 * u, ch = 120 * u, cx = CX - cw / 2, cpx = 38 * u;
+  const ink = clamp((t - t0) / .35), sp = spring(t - t0, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
+  g.save(); g.globalAlpha = ink; g.translate(CX, cy); const z = lerp(.9, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-CX, -cy);
+  g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.violet; rrect(cx, cy - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+  const lab = C.ctaSticky, lw = tw(lab, cpx, 650), ax = CX - (lw + 50 * u) / 2;
+  (ink > .6 ? f => f() : noProbe)(() => text(lab, ax, cy + 1, cpx, 650, '#fff', 'left', -.02));
+  const nx = ax + lw + 20 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, cy); g.lineTo(nx + 28 * u, cy); g.moveTo(nx + 16 * u, cy - 12 * u); g.lineTo(nx + 28 * u, cy); g.lineTo(nx + 16 * u, cy + 12 * u); g.stroke(); g.restore();
+  const pp = inv(MV + .8, MV + 1.25, t); if (pp > 0) { g.save(); g.globalAlpha = lerp(.35, 1, clamp(pp * 3)); text(C.price, CX, cy + 112 * u + (1 - P4out(pp)) * 30 * u, 32 * u, 600, P.ink2, 'center', -.01); g.restore(); }
+  const ck = E.inOutCubic(inv(EN.click - .7, EN.click - .04, t)); noProbe(() => cursor(lerp(W * .95, CX + cw * .25, ck), lerp(1500 * u, cy + 14 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15)));
 }
 
 function draw(t) {
