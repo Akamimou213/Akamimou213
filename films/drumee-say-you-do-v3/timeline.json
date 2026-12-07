@@ -1,0 +1,699 @@
+{
+ "_doc": "Drumee C10 v3 'Let's say you do' 9:16, 31.8 s, voice-over (Elijah, 7 Dec). Hero-film look (drumee.com 'Meet Drumee 2.0'), same system as C12 v3 but one morphing object carries the whole film: app icon -> create card -> workspace (files, pan to chat, task, share link) -> Team card -> phone -> task board -> violet wall -> icon lockup. Film time = VO + 0.10 s. Share shows expiry only.",
+ "name": "C10-sayyoudo-v3-916",
+ "bpm": 118,
+ "duration": 31.8,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "mark": "assets/brand/mark-white.svg",
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "palette": {
+  "ground": "#FFFFFF",
+  "ink": "#14123A",
+  "ink2": "#3A3754",
+  "grey": "#6E6B86",
+  "grey2": "#A3A1B5",
+  "line": "#ECEBF3",
+  "violet": "#5951FF",
+  "indigo": "#433CC6",
+  "deep": "#2F2B99",
+  "lilac": "#E3E3FF",
+  "lilac2": "#B2ADFF",
+  "glow": "#D9D6FF",
+  "aqua": "#89E4F6",
+  "white": "#FFFFFF",
+  "teal": "#16716C",
+  "purple": "#7C27C3",
+  "orange": "#B84312",
+  "green": "#19783D",
+  "blue": "#2A60D9"
+ },
+ "voOffset": 0.1,
+ "hook": {
+  "notifs": [
+   -1,
+   -1,
+   -1,
+   0.72,
+   1.27,
+   1.82
+  ],
+  "exit": 2.7
+ },
+ "heads": [
+  {
+   "t": 2.7,
+   "big": "Say you try Drumee",
+   "hi": "Drumee",
+   "bigT": 2.75,
+   "small": "for US$1.",
+   "smallT": 4.05
+  },
+  {
+   "t": 5.08,
+   "big": "One workspace",
+   "hi": "workspace",
+   "bigT": 5.12,
+   "small": "for the team.",
+   "smallT": 6.3
+  },
+  {
+   "t": 7.15,
+   "big": "Files go in.",
+   "hi": "Files",
+   "bigT": 7.2,
+   "small": "Chat sits right next to them.",
+   "smallT": 8.3
+  },
+  {
+   "t": 10.18,
+   "big": "A message becomes a task.",
+   "hi": "task.",
+   "bigT": 10.21
+  },
+  {
+   "t": 11.82,
+   "big": "One link",
+   "hi": "link",
+   "bigT": 11.86,
+   "small": "Expires when you say.",
+   "smallT": 13.55
+  },
+  {
+   "t": 15.05,
+   "big": "Nobody's asking",
+   "hi": "Nobody's",
+   "bigT": 15.09,
+   "small": "where the final file is.",
+   "smallT": 15.95
+  },
+  {
+   "t": 18.22,
+   "big": "New hires",
+   "hi": "New hires",
+   "bigT": 18.28,
+   "small": "find everything on day one.",
+   "smallT": 18.85
+  },
+  {
+   "t": 20.88,
+   "big": "And the tool bills?",
+   "hi": "tool bills?",
+   "bigT": 20.93
+  },
+  {
+   "t": 21.98,
+   "big": "One plan",
+   "hi": "One plan",
+   "bigT": 22.04,
+   "small": "for the whole team.",
+   "smallT": 22.6
+  },
+  {
+   "t": 23.93,
+   "big": "Phone off",
+   "hi": "off",
+   "bigT": 23.97,
+   "small": "at dinner.",
+   "smallT": 25.3
+  },
+  {
+   "t": 26.07,
+   "big": "Your team",
+   "hi": "team",
+   "bigT": 26.11,
+   "small": "isn't waiting on you anymore.",
+   "smallT": 26.6
+  }
+ ],
+ "stage": {
+  "icon": 3.62,
+  "click": 4.05,
+  "toCreate": [
+   4.85,
+   5.25
+  ],
+  "type": [
+   5.45,
+   6.15
+  ],
+  "create": 6.6,
+  "toMain": [
+   6.95,
+   7.3
+  ],
+  "tiles": [
+   7.25,
+   7.4,
+   7.55,
+   7.7,
+   7.85,
+   8.0
+  ],
+  "pan": [
+   8.3,
+   8.9
+  ],
+  "msgs": [
+   8.6,
+   9.25
+  ],
+  "hover": 10.3,
+  "createTask": 10.85,
+  "todo": 11.2,
+  "panel": 11.95,
+  "copy": 13.04,
+  "expiry": 13.59,
+  "panelOut": 15.0,
+  "calm": [
+   15.95,
+   16.75
+  ],
+  "join": 18.35,
+  "ninaMsg": 19.2,
+  "mainOut": [
+   20.7,
+   21.0
+  ],
+  "bills": [
+   20.98,
+   21.13,
+   21.28,
+   21.43
+  ],
+  "fold": 22.02,
+  "team": [
+   22.1,
+   22.45
+  ],
+  "toPhone": [
+   23.85,
+   24.25
+  ],
+  "off": 25.12,
+  "toBoard": [
+   25.95,
+   26.35
+  ],
+  "ticks": [
+   26.55,
+   27.0,
+   27.45
+  ]
+ },
+ "wall": [
+  27.75,
+  28.45
+ ],
+ "end": {
+  "lockup": [
+   28.8,
+   29.35
+  ],
+  "h1": [
+   [
+    "Run your team's",
+    29.0
+   ],
+   [
+    "client work",
+    29.15
+   ],
+   [
+    "in one workspace.",
+    29.3
+   ]
+  ],
+  "cta": 29.3,
+  "click": 30.45
+ },
+ "cursor": [
+  [
+   2.9,
+   900,
+   1500,
+   0
+  ],
+  [
+   3.05,
+   880,
+   1400,
+   1
+  ],
+  [
+   3.85,
+   600,
+   975,
+   1
+  ],
+  [
+   4.05,
+   575,
+   960,
+   1
+  ],
+  [
+   4.6,
+   720,
+   1060,
+   1
+  ],
+  [
+   4.8,
+   760,
+   1100,
+   0
+  ],
+  [
+   5.35,
+   900,
+   1100,
+   0
+  ],
+  [
+   5.5,
+   820,
+   1000,
+   1
+  ],
+  [
+   6.0,
+   600,
+   880,
+   1
+  ],
+  [
+   6.4,
+   790,
+   1020,
+   1
+  ],
+  [
+   6.6,
+   785,
+   1018,
+   1
+  ],
+  [
+   7.2,
+   860,
+   1160,
+   1
+  ],
+  [
+   7.45,
+   900,
+   1220,
+   0
+  ],
+  [
+   9.8,
+   900,
+   1200,
+   0
+  ],
+  [
+   9.95,
+   860,
+   1150,
+   1
+  ],
+  [
+   10.3,
+   700,
+   1080,
+   1
+  ],
+  [
+   10.72,
+   812,
+   1022,
+   1
+  ],
+  [
+   10.85,
+   810,
+   1020,
+   1
+  ],
+  [
+   11.4,
+   880,
+   1180,
+   1
+  ],
+  [
+   11.6,
+   900,
+   1220,
+   0
+  ],
+  [
+   12.2,
+   860,
+   1220,
+   0
+  ],
+  [
+   12.35,
+   780,
+   1180,
+   1
+  ],
+  [
+   12.95,
+   560,
+   1086,
+   1
+  ],
+  [
+   13.04,
+   560,
+   1086,
+   1
+  ],
+  [
+   13.5,
+   820,
+   840,
+   1
+  ],
+  [
+   14.6,
+   830,
+   850,
+   1
+  ],
+  [
+   14.85,
+   860,
+   900,
+   0
+  ]
+ ],
+ "clicks": [
+  4.05,
+  6.6,
+  10.85,
+  13.04
+ ],
+ "copy": {
+  "en": {
+   "hook": [
+    "Still the one",
+    "answering",
+    "every question?"
+   ],
+   "notifs": [
+    [
+     "PR",
+     "Paolo Reyes",
+     "Where's the final file?",
+     "#16716C"
+    ],
+    [
+     "AL",
+     "Aisha Lim",
+     "Can you resend the brief?",
+     "#7C27C3"
+    ],
+    [
+     "JC",
+     "Jem Cruz",
+     "Who has access to the folder?",
+     "#2A60D9"
+    ],
+    [
+     "PR",
+     "Paolo Reyes",
+     "Which version do I edit?",
+     "#16716C"
+    ],
+    [
+     "AL",
+     "Aisha Lim",
+     "Did the client approve?",
+     "#7C27C3"
+    ],
+    [
+     "JC",
+     "Jem Cruz",
+     "Can you check this quickly?",
+     "#2A60D9"
+    ]
+   ],
+   "createTitle": "Create a workspace",
+   "nameLabel": "Workspace name",
+   "space": "Harbor Coffee",
+   "createBtn": "Create",
+   "channel": "#client-work",
+   "tiles": [
+    [
+     "DIR",
+     "Menu_photos",
+     "#5951FF"
+    ],
+    [
+     "DOC",
+     "Launch_plan.docx",
+     "#2A60D9"
+    ],
+    [
+     "PDF",
+     "Brand_guide.pdf",
+     "#B84312"
+    ],
+    [
+     "XLS",
+     "Price_list.xlsx",
+     "#19783D"
+    ],
+    [
+     "PNG",
+     "Logo.png",
+     "#7C27C3"
+    ],
+    [
+     "DOC",
+     "Client_brief.docx",
+     "#2A60D9"
+    ]
+   ],
+   "chat": [
+    {
+     "t": "msgs0",
+     "ini": "AL",
+     "col": "#7C27C3",
+     "who": "Aisha Lim",
+     "time": "9:48 AM",
+     "file": "Brand_guide.pdf",
+     "text": "Brand guide is in."
+    },
+    {
+     "t": "msgs1",
+     "ini": "PR",
+     "col": "#16716C",
+     "who": "Paolo Reyes",
+     "time": "9:52 AM",
+     "text": "Launch post on Friday instead?"
+    },
+    {
+     "t": "todo",
+     "task": true
+    },
+    {
+     "t": "calm0",
+     "ini": "PR",
+     "col": "#16716C",
+     "who": "Paolo Reyes",
+     "time": "2:10 PM",
+     "text": "Found the final file in Files."
+    },
+    {
+     "t": "calm1",
+     "ini": "JC",
+     "col": "#2A60D9",
+     "who": "Jem Cruz",
+     "time": "2:11 PM",
+     "text": "Same. Thanks, Aisha!"
+    },
+    {
+     "t": "join",
+     "sys": "Nina Park joined Harbor Coffee"
+    },
+    {
+     "t": "ninaMsg",
+     "ini": "NP",
+     "col": "#B84312",
+     "who": "Nina Park",
+     "time": "3:02 PM",
+     "text": "Found everything I need."
+    }
+   ],
+   "fileMeta": "2.4 MB",
+   "createTask": "Create task",
+   "todo": "To do",
+   "taskName": "Move launch post to Friday",
+   "taskTag": "Medium",
+   "taskDate": "Fri",
+   "shareTitle": "Share Brand_guide.pdf",
+   "linkShare": "Link share",
+   "rows": [
+    [
+     "Link expires",
+     "Fri, 6 pm"
+    ],
+    [
+     "Download",
+     "View only"
+    ],
+    [
+     "Access",
+     "Revoke anytime"
+    ]
+   ],
+   "copy": "Copy link",
+   "copied": "Link copied",
+   "bills": [
+    "File storage",
+    "Team chat",
+    "Task board",
+    "Video calls"
+   ],
+   "billSub": "Monthly bill",
+   "team": "Team plan",
+   "teamOffer": "US$1 first month",
+   "teamPrice": "US$29",
+   "teamPer": "/month",
+   "teamWho": "for up to 10 people",
+   "teamChips": [
+    "Files",
+    "Chat",
+    "Tasks",
+    "Meetings"
+   ],
+   "phoneTime": "8:14",
+   "phoneDate": "Tuesday, 9 December",
+   "phoneNote": "No notifications",
+   "boardTitle": "Harbor Coffee",
+   "boardSub": "Tasks \u00b7 This week",
+   "board": [
+    [
+     "Move launch post to Friday",
+     "PR",
+     "#16716C",
+     "Paolo"
+    ],
+    [
+     "Upload menu photos",
+     "AL",
+     "#7C27C3",
+     "Aisha"
+    ],
+    [
+     "Reply to client feedback",
+     "NP",
+     "#B84312",
+     "Nina"
+    ]
+   ],
+   "wall": [
+    "files",
+    "chat in context",
+    "tasks",
+    "one link",
+    "day one",
+    "one plan",
+    "one workspace",
+    "phone off",
+    "client work"
+   ],
+   "cta": "Start for US$1",
+   "price": "Then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "script": "Scripts v3 C10 (docs/pdf/build.py) + Iris notes 7 Dec",
+  "h1": "Team US$1 landing page H1",
+  "price": "Iris 7 Dec",
+  "share rows": "landing page share card, Password row left out until confirmed",
+  "names": "Harbor Coffee / Nina Park (Iris); others fictional",
+  "music": "ElevenLabs 'Bright Brief' (user), from src 4.11",
+  "vo": "ElevenLabs Elijah 7 Dec"
+ },
+ "scenes": [
+  {
+   "t": 0,
+   "id": "hook"
+  },
+  {
+   "t": 2.7,
+   "id": "try"
+  },
+  {
+   "t": 5.08,
+   "id": "workspace"
+  },
+  {
+   "t": 7.15,
+   "id": "files"
+  },
+  {
+   "t": 10.18,
+   "id": "task"
+  },
+  {
+   "t": 11.82,
+   "id": "link"
+  },
+  {
+   "t": 15.05,
+   "id": "calm"
+  },
+  {
+   "t": 18.22,
+   "id": "newhire"
+  },
+  {
+   "t": 20.88,
+   "id": "bills"
+  },
+  {
+   "t": 23.93,
+   "id": "phone"
+  },
+  {
+   "t": 26.07,
+   "id": "board"
+  },
+  {
+   "t": 27.75,
+   "id": "wall"
+  },
+  {
+   "t": 28.45,
+   "id": "end"
+  }
+ ]
+}
