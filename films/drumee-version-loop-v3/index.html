@@ -16,9 +16,9 @@ const cv = document.getElementById('c'); cv.width = W; cv.height = H;
 const g = cv.getContext('2d');
 const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 const u = W / 1080;
-window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: 1500 * W / 1080 };   // Iris round 2: sticky CTA block sits below the Meta line on purpose
 const X0 = 104 * u, X1 = 944 * u;
-const CARD = { x: X0 - 8 * u, y: 516 * u, w: X1 - X0 + 16 * u, h: 392 * u, r: 34 * u, head: 112 * u };
+const CARD = { x: X0 - 8 * u, y: 566 * u, w: X1 - X0 + 16 * u, h: 392 * u, r: 34 * u, head: 112 * u };
 const LIST = { pitch: 92 * u, h: 74 * u };
 const IM = {}; window.MISSING = [];
 const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
@@ -122,18 +122,19 @@ function drawStatic() {
   const px = 128 * u;
   text(C.head1, X0 - 6 * u, 332 * u, px, 700, P.ink, 'left', -.045);
   lineWithHi(C.head2, C.hi, X0 - 6 * u, 332 * u + px * .96, px, 700, P.ink, P.violet);
-  text(C.ans1, X0, 968 * u, 36 * u, 500, P.ink2, 'left', -.02);
-  lineWithHi(C.ans2, 'One version', X0, 1024 * u, 50 * u, 700, P.ink, P.violet, -.03);
-  
-  // icon + wordmark lockup and the CTA, one line
-  const ly = 1118 * u, T = 76 * u, im = IM.wordmark;
-  text(C.price, X0, 1196 * u, 29 * u, 600, P.ink2, 'left', -.01);   // script: price under the logo + button row
-  appIcon(X0 + T / 2, ly, T);
-  if (im) { const wh = T * .52, ww = wh * WM_W / 40, k = im.naturalWidth / 202; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, X0 + T * 1.18, ly - wh * .55, ww, wh); }
-  const cpx = 34 * u, cw = tw(C.cta, cpx, 650) + 116 * u, ch = 88 * u, cx = X1 - cw;
-  g.save(); g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.restore();
-  text(C.cta, cx + 34 * u, ly + 1, cpx, 650, P.white, 'left', -.02);
-  const nx = X1 - 60 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 26 * u, ly); g.moveTo(nx + 15 * u, ly - 11 * u); g.lineTo(nx + 26 * u, ly); g.lineTo(nx + 15 * u, ly + 11 * u); g.stroke();
+  text(C.ans1, X0, 1030 * u, 36 * u, 500, P.ink2, 'left', -.02);
+  lineWithHi(C.ans2, 'One version', X0, 1088 * u, 50 * u, 700, P.ink, P.violet, -.03);
+
+  // CTA block, centred: lockup, sticky CTA, price (even 40-56 px rhythm)
+  const T = 72 * u, im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, lw = T * 1.18 + ww, lx = W / 2 - lw / 2, ly = 1210 * u;
+  appIcon(lx + T / 2, ly, T);
+  if (im) { const k = im.naturalWidth / 202; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, lx + T * 1.18, ly - wh * .55, ww, wh); }
+  const cy = 1336 * u, cx0 = 140 * u, cw = 800 * u, ch = 120 * u, cpx = 38 * u;
+  g.save(); g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.violet; rrect(cx0, cy - ch / 2, cw, ch, ch / 2); g.fill(); g.restore();
+  const lab = C.ctaSticky, lwid = tw(lab, cpx, 650), ax = W / 2 - (lwid + 50 * u) / 2;
+  text(lab, ax, cy + 1, cpx, 650, P.white, 'left', -.02);
+  const nx = ax + lwid + 20 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, cy); g.lineTo(nx + 28 * u, cy); g.moveTo(nx + 16 * u, cy - 12 * u); g.lineTo(nx + 28 * u, cy); g.lineTo(nx + 16 * u, cy + 12 * u); g.stroke();
+  text(C.price, W / 2, 1448 * u, 30 * u, 600, P.ink2, 'center', -.01);
 }
 
 function draw(T) {
