@@ -1,6 +1,6 @@
 {
- "_doc": "Drumee C10 v3 'Let's say you do' 9:16, 33.5 s, voice-over (Elijah, 7 Dec). Hero-film look (drumee.com 'Meet Drumee 2.0'), same system as C12 v3 but one morphing object carries the whole film: app icon -> create card -> workspace (files, pan to chat, task, share link) -> Team card -> phone -> task board -> violet wall -> icon lockup. Film time = VO + 0.10 s. Share shows expiry only.",
- "name": "C10-sayyoudo-v4-916",
+ "_doc": "Drumee C10 v5 'Let's say you do' 9:16, 33.5 s, Elijah VO, in the drumee.com hero-film language (docs/hero-style.md): the owner's phone buzzing with the team's questions -> click Start for US$1 -> create Harbor Coffee -> Launch_deck.pptx drops in, the chat sits under it -> 'Slide 4 needs the new pricing' becomes a To do -> the client gets one link -> Bob opens the file himself -> Nina joins -> colour tool tiles fold into one Drumee tile = the Team card -> the same phone switches off at dinner -> teammates tick their own tasks -> logo + CTA. Film time = VO + 0.10 s.",
+ "name": "C10-sayyoudo-v5-916",
  "bpm": 118,
  "duration": 33.5,
  "fps": 30,
@@ -50,275 +50,123 @@
   "blue": "#2A60D9"
  },
  "voOffset": 0.1,
- "hook": {
+ "stage": {
   "notifs": [
    -1,
-   -1,
-   -1,
-   0.72,
-   1.27,
-   1.82
+   0.95
   ],
-  "exit": 2.7
- },
- "stage": {
-  "icon": 3.62,
-  "click": 4.05,
-  "toCreate": [
-   4.85,
-   5.25
+  "phoneOut": [
+   2.5,
+   2.95
+  ],
+  "btnIn": 2.72,
+  "btnClick": 3.9,
+  "morph": [
+   4.0,
+   4.45
   ],
   "type": [
-   5.45,
+   4.95,
+   5.8
+  ],
+  "team": [
+   5.85,
+   6.0,
    6.15
   ],
-  "create": 6.6,
+  "create": 6.75,
   "toMain": [
-   6.95,
-   7.3
-  ],
-  "tiles": [
-   7.25,
-   7.4,
-   7.55,
-   7.7,
-   7.85,
-   8.0
-  ],
-  "pan": [
-   8.3,
-   8.9
+   6.85,
+   7.25
   ],
   "msgs": [
-   8.6,
-   9.25
+   8.3,
+   8.95
   ],
-  "hover": 10.3,
-  "createTask": 10.85,
-  "todo": 11.2,
-  "panel": 11.95,
-  "copy": 13.04,
-  "expiry": 13.59,
-  "panelOut": 15.0,
-  "calm": [
-   15.95,
-   16.75
+  "hover": 10.15,
+  "createTask": 10.62,
+  "todo": 10.85,
+  "mini": [
+   15.05,
+   15.45
   ],
-  "join": 18.35,
-  "ninaMsg": 19.2,
+  "open": 17.0,
+  "miniOut": [
+   16.05,
+   16.35
+  ],
+  "join": 18.3,
   "mainOut": [
    20.7,
    21.0
   ],
-  "bills": [
-   20.98,
-   21.13,
-   21.28,
-   21.43
+  "fold": [
+   22.0,
+   22.25
   ],
-  "fold": 22.02,
-  "team": [
-   22.1,
-   22.45
+  "teamIn": 22.1,
+  "teamOut": [
+   23.45,
+   23.8
   ],
-  "toPhone": [
-   23.85,
-   24.25
+  "phoneIn": [
+   23.7,
+   24.15
   ],
-  "off": 25.12,
-  "toBoard": [
-   25.95,
-   26.35
+  "off": 25.0,
+  "phoneOut2": [
+   25.8,
+   26.1
   ],
+  "tasksIn": 25.95,
   "ticks": [
    26.55,
-   27.0,
-   27.45
+   27.15
+  ],
+  "toIcon": [
+   27.8,
+   28.2
+  ],
+  "capEnd": 27.75,
+  "drag": [
+   6.95,
+   7.5
+  ],
+  "drop": 7.55,
+  "fileRow": [
+   7.6,
+   7.95
+  ],
+  "linkOut": [
+   11.7,
+   12.0
+  ],
+  "chipIn": 11.85,
+  "expiry": 13.26,
+  "chipOut": [
+   14.8,
+   15.1
+  ],
+  "mainBack": 16.2,
+  "ninaTap": 19.9,
+  "tools": [
+   20.9,
+   20.98,
+   21.06,
+   21.14,
+   21.22,
+   21.3
   ]
  },
- "wall": [
-  27.95,
-  28.62
- ],
  "end": {
   "lockup": [
-   29.04,
-   29.6
+   28.4,
+   28.95
   ],
-  "cta": 29.27,
-  "price": 29.62,
-  "click": 30.45
+  "cta": 29.29,
+  "click": 29.82,
+  "price": 30.05
  },
- "cursor": [
-  [
-   2.9,
-   900,
-   1500,
-   0
-  ],
-  [
-   3.05,
-   880,
-   1400,
-   1
-  ],
-  [
-   3.85,
-   600,
-   975,
-   1
-  ],
-  [
-   4.05,
-   575,
-   960,
-   1
-  ],
-  [
-   4.6,
-   720,
-   1060,
-   1
-  ],
-  [
-   4.8,
-   760,
-   1100,
-   0
-  ],
-  [
-   5.35,
-   900,
-   1100,
-   0
-  ],
-  [
-   5.5,
-   820,
-   1000,
-   1
-  ],
-  [
-   6.0,
-   600,
-   880,
-   1
-  ],
-  [
-   6.4,
-   790,
-   1020,
-   1
-  ],
-  [
-   6.6,
-   785,
-   1018,
-   1
-  ],
-  [
-   7.2,
-   860,
-   1160,
-   1
-  ],
-  [
-   7.45,
-   900,
-   1220,
-   0
-  ],
-  [
-   9.8,
-   900,
-   1200,
-   0
-  ],
-  [
-   9.95,
-   860,
-   1150,
-   1
-  ],
-  [
-   10.3,
-   700,
-   1080,
-   1
-  ],
-  [
-   10.72,
-   812,
-   1022,
-   1
-  ],
-  [
-   10.85,
-   810,
-   1020,
-   1
-  ],
-  [
-   11.4,
-   880,
-   1180,
-   1
-  ],
-  [
-   11.6,
-   900,
-   1220,
-   0
-  ],
-  [
-   12.2,
-   860,
-   1220,
-   0
-  ],
-  [
-   12.35,
-   780,
-   1180,
-   1
-  ],
-  [
-   12.95,
-   560,
-   1086,
-   1
-  ],
-  [
-   13.04,
-   560,
-   1086,
-   1
-  ],
-  [
-   13.5,
-   820,
-   840,
-   1
-  ],
-  [
-   14.6,
-   830,
-   850,
-   1
-  ],
-  [
-   14.85,
-   860,
-   900,
-   0
-  ]
- ],
- "clicks": [
-  4.05,
-  6.6,
-  10.85,
-  13.04
- ],
  "copy": {
   "en": {
    "hook": [
@@ -326,167 +174,106 @@
     "answering",
     "every question?"
    ],
+   "notes": [
+    [
+     "SA",
+     "#7C27C3",
+     "Sarah",
+     "Can someone update slide 4 with the new pricing?"
+    ],
+    [
+     "BL",
+     "#16716C",
+     "Bob Le",
+     "Where's the final file?"
+    ]
+   ],
+   "wsTitle": "Create a workspace",
+   "wsLabel": "Workspace name",
+   "wsBtn": "Create",
    "space": "Harbor Coffee",
-   "tiles": [
-    [
-     "DIR",
-     "#5951FF"
-    ],
-    [
-     "DOC",
-     "#2A60D9"
-    ],
-    [
-     "PDF",
-     "#B84312"
-    ],
-    [
-     "XLS",
-     "#19783D"
-    ],
-    [
-     "PNG",
-     "#7C27C3"
-    ],
-    [
-     "DOC",
-     "#2A60D9"
+   "msg1": {
+    "who": "Sarah",
+    "ini": "SA",
+    "col": "#7C27C3",
+    "lines": [
+     "Can someone update slide 4 with the new pricing?"
     ]
-   ],
-   "chat": [
-    {
-     "t": "msgs0",
-     "ini": "AL",
-     "col": "#7C27C3",
-     "file": true,
-     "lines": [
-      0.55
-     ]
-    },
-    {
-     "t": "msgs1",
-     "ini": "PR",
-     "col": "#16716C",
-     "lines": [
-      0.7
-     ]
-    },
-    {
-     "t": "todo",
-     "task": true
-    },
-    {
-     "t": "calm0",
-     "ini": "PR",
-     "col": "#16716C",
-     "lines": [
-      0.62
-     ]
-    },
-    {
-     "t": "calm1",
-     "ini": "JC",
-     "col": "#2A60D9",
-     "lines": [
-      0.4
-     ]
-    },
-    {
-     "t": "join",
-     "sys": "Nina Park joined Harbor Coffee"
-    },
-    {
-     "t": "ninaMsg",
-     "ini": "NP",
-     "col": "#B84312",
-     "lines": [
-      0.58
-     ]
-    }
-   ],
+   },
+   "msg2": {
+    "who": "Bob Le",
+    "ini": "BL",
+    "col": "#16716C",
+    "lines": [
+     "Slide 4 needs the new pricing"
+    ]
+   },
+   "createTask": "Create task",
    "todo": "To do",
-   "shareTitle": "Share",
-   "linkShare": "Link share",
-   "rows": [
-    [
-     "Link expires",
-     "Fri, 6 pm"
-    ],
-    [
-     "Download",
-     "View only"
-    ],
-    [
-     "Access",
-     "Revoke anytime"
-    ]
-   ],
+   "noNotes": "No notifications",
+   "joined": "Nina Park joined Harbor Coffee",
+   "nina": "Nina Park",
    "team": "Team",
    "teamPrice": "US$29/month",
-   "teamPer": "/month",
    "teamWho": "for up to 10 people",
    "phoneTime": "9:47",
-   "phoneNote": "No notifications",
-   "boardTitle": "Harbor Coffee",
-   "board": [
+   "tasks": [
     [
-     "PR",
+     "BL",
      "#16716C",
-     0.62
+     "Bob Le",
+     [
+      "Slide 4 needs the new pricing"
+     ]
     ],
     [
-     "AL",
+     "SA",
      "#7C27C3",
-     0.48
-    ],
-    [
-     "NP",
-     "#B84312",
-     0.56
+     "Sarah",
+     [
+      "Review branding sections"
+     ]
     ]
-   ],
-   "wall": [
-    "the files go in",
-    "the chat sits right next to them",
-    "a message becomes a task",
-    "one link",
-    "new hires",
-    "day one",
-    "one plan for the whole team",
-    "phone off at dinner"
    ],
    "cta": "Start for US$1",
    "price": "Then US$29/month for up to 10 people",
-   "hookAv": [
+   "drop": "Drop files to upload here",
+   "today": "Today",
+   "file": "Launch_deck.pptx",
+   "fileMeta": "4.2MB \u00b7 Show in folder",
+   "medium": "Medium",
+   "tools": [
     [
-     "PR",
-     "#16716C"
+     "Files",
+     "#5951FF",
+     "#433CC6"
     ],
     [
-     "AL",
-     "#7C27C3"
+     "Chat",
+     "#8B3FE0",
+     "#6A2BC4"
     ],
     [
-     "JC",
-     "#2A60D9"
+     "Tasks",
+     "#22A05A",
+     "#17804A"
     ],
     [
-     "PR",
-     "#16716C"
+     "Meetings",
+     "#E0662A",
+     "#C24E16"
     ],
     [
-     "AL",
-     "#7C27C3"
+     "Docs",
+     "#3F7BF0",
+     "#2A5ED0"
     ],
     [
-     "JC",
-     "#2A60D9"
+     "Sharing",
+     "#1E9C8C",
+     "#147A6E"
     ]
-   ],
-   "chatTitle": "Team Chat",
-   "filesTitle": "Files",
-   "getLink": "Get link",
-   "wallHi": "one workspace"
+   ]
   }
  },
  "sources": {
@@ -502,60 +289,6 @@
   "music": "ElevenLabs 'Bright Brief' (user), from src 2.76: drop on 'one workspace', final hit on '$1'",
   "vo": "ElevenLabs Elijah 7 Dec"
  },
- "scenes": [
-  {
-   "t": 0,
-   "id": "hook"
-  },
-  {
-   "t": 2.7,
-   "id": "b2"
-  },
-  {
-   "t": 5.13,
-   "id": "b3"
-  },
-  {
-   "t": 7.16,
-   "id": "b4"
-  },
-  {
-   "t": 10.22,
-   "id": "b5"
-  },
-  {
-   "t": 11.86,
-   "id": "b6"
-  },
-  {
-   "t": 15.1,
-   "id": "b7"
-  },
-  {
-   "t": 18.28,
-   "id": "b8"
-  },
-  {
-   "t": 20.93,
-   "id": "b9"
-  },
-  {
-   "t": 23.97,
-   "id": "b10"
-  },
-  {
-   "t": 26.12,
-   "id": "b11"
-  },
-  {
-   "t": 27.95,
-   "id": "wall"
-  },
-  {
-   "t": 28.62,
-   "id": "end"
-  }
- ],
  "blocks": [
   {
    "t": 2.7,

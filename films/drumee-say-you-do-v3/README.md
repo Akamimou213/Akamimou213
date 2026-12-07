@@ -1,45 +1,72 @@
-# C10 v4: Let's say you do (33.5 s, 9:16, voice-over)
+# C10 v5 "Let's say you do" (9:16, 33.5 s, Elijah VO)
 
-Rules: docs/ads-v4-rules.md. The copy comes only from Iris, the v3 script and the VO.
+- Look: drumee.com hero film (docs/hero-style.md). White, violet glows, real UI, no grey placeholders.
+- One thread, one direction (left). Each VO line has the picture that shows it.
 
-## On-screen text and where it comes from
-- **Hook (frame 0):** "Still the one answering every question?" (Iris)
-- **Headlines:** the Elijah VO, word for word. Each word appears as it is spoken.
-  - "Let's say you tried Drumee for US$1."
-  - "You make one workspace for the team."
-  - "The files go in, the chat sits right next to them."
-  - "A message becomes a task,"
-  - "and your client gets one link that expires when you say."
-  - "Pretty soon, nobody's asking you where the final file is."
-  - "New hires find everything on day one."
-  - "And the tool bills? One plan for the whole team."
-  - "You might even switch your phone off at dinner."
-  - "Your team isn't waiting on you anymore."
-- **Names:** "Harbor Coffee" (Iris) and "Nina Park joined Harbor Coffee" (script). Other teammates appear only as initials.
-- **UI labels** (all from the real Drumee UI on the landing page): Files, Team Chat, Share, Link share, Link expires, Fri, 6 pm, Download, View only, Access, Revoke anytime, Get link
-- **Team card:** "Team", "US$29/month", "for up to 10 people" (script)
-- **Lock screen:** "9:47", "No notifications" (approved C09/C10)
-- **Word wall:** fragments of the VO only. The highlighted row is "one workspace".
-- **End:**
-  - logo + "Start for US$1" on one line (script)
-  - "Then US$29/month for up to 10 people" (Iris price rule)
-- **Skeleton bars** stand in for everything else: messages, file names, task names, times and bills.
+## Beats
+- **0–2.6 "Still the one answering every question?"**
+  - The owner's phone.
+  - Sarah's and Bob's questions land on it as notifications.
+- **"Let's say you tried Drumee for US$1."**
+  - The phone leaves.
+  - The "Start for US$1" button arrives.
+  - A click opens the app (the button morphs into the dialog).
+- **"You make one workspace for the team."**
+  - "Create a workspace" dialog.
+  - "Harbor Coffee" types in.
+  - The team joins, then Create.
+- **"The files go in, the chat sits right next to them."**
+  - Launch_deck.pptx is dropped into the drop zone and becomes the file row.
+  - The chat appears under it.
+- **"A message becomes a task,"**
+  - "Slide 4 needs the new pricing" is hovered, then Create task.
+  - The same words land as a To do card.
+- **"and your client gets one link that expires when you say."**
+  - One link chip, Launch_deck.pptx.
+  - A timer badge winds down on "expires".
+- **"Pretty soon, nobody's asking you…"**
+  - The same phone, small: No notifications.
+  - Bob Le opens the file himself.
+- **"New hires find everything on day one."**
+  - "Nina Park joined Harbor Coffee".
+  - Nina goes straight to the file.
+- **"And the tool bills? One plan for the whole team."**
+  - Colour tool tiles (Files, Chat, Tasks, Meetings, Docs, Sharing) fold into one Drumee tile.
+  - That tile opens into the Team card: US$29/month, for up to 10 people.
+- **"…switch your phone off at dinner."** The same phone: 9:47, No notifications, switches off.
+- **"Your team isn't waiting on you anymore."** Bob Le and Sarah each tick their own task with their own cursor.
+- **"Drumee, start for $1."**
+  - The task card folds into the app icon, then the logo row.
+  - "Start for US$1" button.
+  - "Then US$29/month for up to 10 people".
+  - Settled by about 30.5 s, held to 33.5 s.
 
-## Motion
-- **One current:** each headline peels off to the left word by word, and the next one arrives from the right.
-- **One object carries the story:** app icon → workspace → share → Team card → phone → task board → violet wall → logo.
-- **End card:** settled at 30.1 s, then held for 3.4 s.
-
-## Audio
-- **Music:** Bright Brief, starting at src 2.76.
-  - The drop lands on "one workspace".
-  - The final hit lands on "$1".
-- **VO:** Elijah, placed at +0.10 s.
+## Every on-screen string and its source
+- **VO, word for word (captions):** all headline lines ("$1" written as "US$1").
+- **Iris:**
+  - "Still the one answering every question?"
+  - Harbor Coffee, Nina Park
+  - "Then US$29/month for up to 10 people"
+- **v3 script:**
+  - "Nina Park joined Harbor Coffee"
+  - Team, US$29/month, for up to 10 people
+  - "Start for US$1"
+- **Old C10 build:**
+  - Create a workspace, Workspace name, Create, Create task, To do
+  - Sarah, "Can someone update slide 4 with the new pricing?"
+  - "Review branding sections"
+  - 9:47, No notifications
+- **Hero film:**
+  - Bob Le, "Slide 4 needs the new pricing"
+  - Launch_deck.pptx, 4.2MB · Show in folder
+  - Today, Drop files to upload here, Medium
+  - tool labels Files, Chat, Tasks, Meetings, Docs, Sharing
+- **VO "where the final file is":** "Where's the final file?"
 
 ## Build
 ```bash
 python3 -I audio_edit.py out/src_music.wav out/vo.wav out/music.wav out/vo_placed.wav
 python3 -I sfx.py timeline.json out/sfx.wav
 python3 -I $S/scripts/master.py out/audio.wav out/music.wav:.9 out/sfx.wav:.6 --vo out/vo_placed.wav:1.6 --duration 33.5 --ceiling -2
-SEGS=2 CAPTIONS=0 bash $S/scripts/render-all.sh . C10-sayyoudo-v4 en out/audio.wav V=1080x1920
+SEGS=2 CAPTIONS=0 bash $S/scripts/render-all.sh . C10-sayyoudo-v5 en out/audio.wav V=1080x1920
 ```
