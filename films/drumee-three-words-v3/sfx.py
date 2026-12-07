@@ -1,4 +1,4 @@
-"""Sound effects for C11 v4 (VO + music), on the picture's events in timeline.json. Deterministic.
+"""Sound effects for C11 v5 (VO + music), on the picture's events in timeline.json. Deterministic.
 Usage: python3 -I sfx.py timeline.json out/sfx.wav"""
 import json, sys
 import numpy as np, soundfile as sf
@@ -37,11 +37,12 @@ put(TL['hook']['exit'] - .04, swish(.32), .14); put(TL['okay']['exit'] - .04, sw
 for L in TL['lines']:
     for k, (w, t0) in enumerate(L['words']): put(t0, pop(620 + 120 * k, .05), .22)
 put(TL['stackExit'] - .04, swish(.32), .12)
-# the card: tiles land, clicks, toggle, link, rack-focus swap, fold into the icon
-for i in range(3): put(K['tiles'] + i * .07, pop(380 + 40 * i, .03), .14)
-for c in (K['taskClick'], K['shareClick'], K['toggleClick'], K['getClick']): put(c, click(), .38, .2)
-put(K['todo'], pop(760, .05), .14); put(K['panel'], pop(700, .05), .12); put(K['link'], pop(880, .05), .12)
-put(K['swap'] - .12, swish(.3), .12); put(K['fold'][0], swish(.45), .16); put(K['fold'][1] - .02, bloom(), .34)
+# the tiles land with their words (handled by the word pops); the file lands, the task click, the bubble -> To do,
+# the merge into one Drumee tile (impact), the price card opening, the fold into the icon
+put(K['file'], pop(420, .03), .14); put(K['msg'], pop(560, .03), .12)
+put(K['taskClick'], click(), .38, .2); put(K['todo'], pop(760, .05), .14)
+put(K['merge'][0], swish(.36), .16); put(K['merge'][1] - .02, thud(), .3); put(K['merge'][1], pop(330, .05), .14)
+put(K['grow'][0], swish(.4), .1); put(K['fold'][0], swish(.45), .16); put(K['fold'][1] - .02, bloom(), .34)
 for w, t0 in EN['words']: put(t0, pop(520, .06), .18)
 put(EN['row'], swish(.35), .1); put(EN['click'], click(), .6)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):

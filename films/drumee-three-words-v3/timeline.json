@@ -1,7 +1,7 @@
 {
- "_doc": "Drumee C11 v4 'Three words' 9:16, 20.2 s, VO (Jon C11 take, film = VO + 0.20 s; the share line is its own segment, see audio_edit.py). Hero-film look. Copy: Iris + v3 script + VO verbatim only (docs/ads-v4-rules.md); every other UI detail is a skeleton bar.",
- "name": "C11-threewords-v4-916",
- "duration": 20.2,
+ "_doc": "Drumee C11 v5 'Three words' 9:16, 19.0 s, VO (Jon C11 take; the 'Share, lock, expire.' line is cut: film = VO + 0.20 s up to 'tasks', then VO - 1.74 s, see audio_edit.py). Hero-film look: colour app tiles + real UI (hero film copy). Only Files, Chat, Tasks.",
+ "name": "C11-threewords-v5-916",
+ "duration": 19.0,
  "fonts": [
   {
    "family": "Geist",
@@ -35,7 +35,15 @@
   "purple": "#7C27C3",
   "orange": "#B84312",
   "green": "#19783D",
-  "blue": "#2A60D9"
+  "blue": "#2A60D9",
+  "files0": "#5951FF",
+  "files1": "#433CC6",
+  "chat0": "#8B3FE0",
+  "chat1": "#6A2BC4",
+  "tasks0": "#22A05A",
+  "tasks1": "#17804A",
+  "pptx": "#E0662A",
+  "bubble": "#EEEDFF"
  },
  "langs": [
   "en"
@@ -138,95 +146,79 @@
   {
    "words": [
     [
-     "Share",
-     10.63
-    ],
-    [
-     "Expire",
-     11.28
-    ],
-    [
-     "Track",
-     11.95
-    ]
-   ],
-   "sep": " \u00b7 "
-  },
-  {
-   "words": [
-    [
      "One",
-     12.78
+     10.84
     ],
     [
      "team",
-     12.95
+     11.01
     ],
     [
      "price.",
-     13.2
+     11.26
     ]
    ],
    "sep": " "
   }
  ],
- "stackExit": 14.12,
+ "stackExit": 12.18,
  "intro": {
   "words": [
    [
     "Drumee,",
-    14.33
+    12.39
    ],
    [
     "in",
-    14.93
+    12.99
    ],
    [
     "three",
-    15.17
+    13.23
    ],
    [
     "words:",
-    15.45
+    13.51
    ]
   ]
  },
  "card": {
-  "in": 8.26,
-  "tiles": 8.42,
+  "ui": 8.28,
+  "file": 8.42,
   "msg": 9.17,
-  "hover": 9.48,
-  "taskClick": 9.68,
-  "todo": 9.76,
-  "shareClick": 10.5,
-  "panel": 10.56,
-  "toggleClick": 11.2,
-  "expire": 11.28,
-  "getClick": 11.86,
-  "link": 11.95,
-  "swap": 12.66,
+  "hover": 9.38,
+  "taskClick": 9.6,
+  "todo": 9.72,
+  "merge": [
+   10.62,
+   10.95
+  ],
+  "grow": [
+   11.12,
+   11.5
+  ],
   "fold": [
-   15.4,
-   15.85
+   13.46,
+   13.91
   ]
  },
  "end": {
   "words": [
    [
     "Start",
-    16.08
+    14.14
    ],
    [
     "for",
-    16.62
+    14.68
    ],
    [
     "US$1.",
-    16.92
+    14.98
    ]
   ],
-  "row": 17.2,
-  "click": 18.08
+  "row": 15.26,
+  "click": 16.14
  },
  "copy": {
   "en": {
@@ -238,12 +230,18 @@
    "hookHi": "three words.",
    "okay": "Okay, try these.",
    "space": "Harbor Coffee",
+   "tiles": [
+    "Files",
+    "Chat",
+    "Tasks"
+   ],
+   "file": "Launch_deck.pptx",
+   "fileMeta": "Presentation \u00b7 4.2MB",
    "msgWho": "Nina Park",
+   "msg": "Slide 4 needs the new pricing",
+   "createTask": "Create task",
    "todo": "To do",
-   "share": "Share",
-   "linkShare": "Link share",
-   "expires": "Link expires",
-   "getLink": "Get link",
+   "prio": "Medium",
    "planPrice": "US$29/month",
    "planFor": "for up to 10 people",
    "cta": "Start for US$1"
@@ -251,14 +249,11 @@
  },
  "sources": {
   "hook, pains, Okay try these, One team price, Drumee in three words, Start for US$1": "VO verbatim (Jon C11 take) + v3 script first frame",
-  "Files \u00b7 Chat \u00b7 Tasks": "v3 script Text",
-  "Share \u00b7 Expire \u00b7 Track": "Iris 7 Dec (replaces 'lock')",
-  "US$29/month / for up to 10 people": "v3 script price card",
-  "Start for US$1 (pill)": "v3 script end card",
+  "Files \u00b7 Chat \u00b7 Tasks (line + tile pills)": "v3 script Text; user 7 Dec: only Files, Chat, Tasks",
+  "Launch_deck.pptx, Presentation \u00b7 4.2MB, Slide 4 needs the new pricing, Create task, To do, Medium": "Drumee homepage hero film (real UI)",
   "Harbor Coffee, Nina Park": "Iris",
-  "Share, Link share, Link expires, Get link, To do": "real product UI (assets/lp share card + Drumee share panel)",
-  "music": "ElevenLabs 'Three-Hit Groove' (user)",
-  "vo": "ElevenLabs Jon (user), 'lock' cut, 'track' slot open"
+  "US$29/month / for up to 10 people": "v3 script price card",
+  "Start for US$1 (pill)": "v3 script end card"
  },
  "scenes": [
   {
@@ -278,19 +273,15 @@
    "id": "files-chat-tasks"
   },
   {
-   "t": 10.63,
-   "id": "share-expire-track"
-  },
-  {
-   "t": 12.78,
+   "t": 10.84,
    "id": "price"
   },
   {
-   "t": 14.33,
+   "t": 12.39,
    "id": "intro"
   },
   {
-   "t": 16.08,
+   "t": 14.14,
    "id": "end"
   }
  ]
