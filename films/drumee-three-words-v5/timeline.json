@@ -1,0 +1,314 @@
+{
+ "_doc": "Drumee C11 v5 'Three words' 9:16, 18.26 s, VO (Jon C11 take; film = VO + 0.20 s until 'Tasks', then the share line is cut and the take resumes 1.94 s (one bar) earlier, see audio_edit.py). Only Files, Chat, Tasks (Mohamed 7 Dec, docs/hero-style.md): no share panel, no Share/Expire/Track. One Harbor Coffee window, real text; each spoken word lights its app tile and opens its screen.",
+ "name": "C11-threewords-v5-916",
+ "duration": 18.26,
+ "fps": 30,
+ "bpm": 125,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "mark": "assets/brand/mark-white.svg",
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "palette": {
+  "ground": "#FFFFFF",
+  "ink": "#14123A",
+  "ink2": "#3A3754",
+  "soft": "#F5F4FB",
+  "line": "#ECEBF3",
+  "violet": "#5951FF",
+  "indigo": "#433CC6",
+  "deep": "#2F2B99",
+  "lilac": "#EEEDFF",
+  "files": [
+   "#5951FF",
+   "#433CC6"
+  ],
+  "chat": [
+   "#8B3FE0",
+   "#6A2BC4"
+  ],
+  "tasks": [
+   "#22A05A",
+   "#17804A"
+  ],
+  "pptx": "#E0662A",
+  "pdf": "#E5484D",
+  "docx": "#3F7BF0",
+  "nina": "#E0662A",
+  "sarah": "#16716C"
+ },
+ "pains": [
+  [
+   [
+    "Where's",
+    3.18
+   ],
+   [
+    "that",
+    3.51
+   ],
+   [
+    "file?",
+    3.7
+   ]
+  ],
+  [
+   [
+    "Who",
+    4.42
+   ],
+   [
+    "has",
+    4.65
+   ],
+   [
+    "access?",
+    4.96
+   ]
+  ],
+  [
+   [
+    "Just",
+    5.67
+   ],
+   [
+    "ask",
+    5.92
+   ],
+   [
+    "me.",
+    6.16
+   ]
+  ]
+ ],
+ "hook": {
+  "strike": [
+   6.4,
+   6.66
+  ],
+  "exit": 6.7
+ },
+ "okay": {
+  "words": [
+   [
+    "Okay,",
+    6.88
+   ],
+   [
+    "try",
+    7.49
+   ],
+   [
+    "these.",
+    7.65
+   ]
+  ],
+  "exit": 8.08
+ },
+ "lines": [
+  {
+   "words": [
+    [
+     "Files",
+     8.42
+    ],
+    [
+     "Chat",
+     9.17
+    ],
+    [
+     "Tasks",
+     9.76
+    ]
+   ],
+   "sep": " · "
+  },
+  {
+   "words": [
+    [
+     "One",
+     10.84
+    ],
+    [
+     "team",
+     11.01
+    ],
+    [
+     "price.",
+     11.26
+    ]
+   ],
+   "sep": " "
+  }
+ ],
+ "stackExit": 12.18,
+ "intro": {
+  "words": [
+   [
+    "Drumee,",
+    12.39
+   ],
+   [
+    "in",
+    12.99
+   ],
+   [
+    "three",
+    13.23
+   ],
+   [
+    "words:",
+    13.51
+   ]
+  ]
+ },
+ "card": {
+  "in": 8.26,
+  "files": 8.42,
+  "chat": 9.17,
+  "hover": 9.32,
+  "taskClick": 9.58,
+  "tasks": 9.76,
+  "swap": 10.72,
+  "fold": [
+   13.46,
+   13.91
+  ]
+ },
+ "end": {
+  "words": [
+   [
+    "Start",
+    14.14
+   ],
+   [
+    "for",
+    14.68
+   ],
+   [
+    "US$1.",
+    14.98
+   ]
+  ],
+  "row": 15.26,
+  "click": 16.14
+ },
+ "copy": {
+  "en": {
+   "hook": [
+    "Describe your",
+    "workday in",
+    "three words."
+   ],
+   "hookHi": "three words.",
+   "okay": "Okay, try these.",
+   "space": "Harbor Coffee",
+   "tabs": [
+    "Files",
+    "Chat",
+    "Tasks"
+   ],
+   "fileList": [
+    [
+     "Launch_deck.pptx",
+     "pptx",
+     "Presentation · 4.2MB"
+    ],
+    [
+     "Brand_brief_v3.pdf",
+     "pdf",
+     ""
+    ],
+    [
+     "spec_v2.docx",
+     "docx",
+     ""
+    ]
+   ],
+   "nina": "Nina Park",
+   "time1": "9:48 AM",
+   "ninaMsg": "Slide 4 needs the new pricing",
+   "deck": "Launch_deck.pptx",
+   "createTask": "Create task",
+   "todo": "To do",
+   "task1": "Slide 4 needs the new pricing",
+   "task2": "Summarize the three workshop notes",
+   "medium": "Medium",
+   "due": "Nov 20",
+   "planName": "Team",
+   "planPrice": "US$29/month",
+   "planFor": "for up to 10 people",
+   "cta": "Start for US$1",
+   "price": "Then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "hook, pains, Okay try these, Files Chat Tasks, One team price, Drumee in three words, Start for US$1": "VO verbatim (Jon C11 take) + v3 script",
+  "no Share/Expire/Track": "Mohamed 7 Dec + docs/hero-style.md ('only Files, Chat, Tasks'); departs from the v3 script line 'Share, expire, track' -> flag for Iris",
+  "Harbor Coffee, Nina Park": "Iris (statics)",
+  "Launch_deck.pptx, Presentation · 4.2MB, Slide 4 needs the new pricing, Create task, To do, Summarize the three workshop notes, Medium, Nov 20, 9:48 AM": "drumee.com hero film (docs/ref/hero-sheet.png)",
+  "Brand_brief_v3.pdf, spec_v2.docx": "Team US$1 landing page screens (assets/lp)",
+  "Team / US$29/month / for up to 10 people": "v3 script price card + drumee.com/pricing",
+  "end price line": "Iris 7 Dec: 'Then US$29/month for up to 10 people'",
+  "colours": "docs/hero-style.md app tiles",
+  "music": "ElevenLabs 'Three-Hit Groove' (user)",
+  "vo": "ElevenLabs Jon C11 take (user); no new take needed"
+ },
+ "scenes": [
+  {
+   "t": 0,
+   "id": "hook"
+  },
+  {
+   "t": 3.18,
+   "id": "pains"
+  },
+  {
+   "t": 6.88,
+   "id": "okay"
+  },
+  {
+   "t": 8.42,
+   "id": "files"
+  },
+  {
+   "t": 9.17,
+   "id": "chat"
+  },
+  {
+   "t": 9.76,
+   "id": "tasks"
+  },
+  {
+   "t": 10.84,
+   "id": "price"
+  },
+  {
+   "t": 12.39,
+   "id": "intro"
+  },
+  {
+   "t": 14.14,
+   "id": "end"
+  }
+ ]
+}

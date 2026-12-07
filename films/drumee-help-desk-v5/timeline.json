@@ -1,0 +1,75 @@
+{
+ "_doc": "Drumee C12 v5 'Not a help desk' 9:16, 17.5 s, voice-over (Jon, 7 Dec take; word times unchanged from v4). One Harbor Coffee workspace drawn large with real text. The camera visits Files -> Chat -> Tasks -> the link, then pulls back so the viewer sees the three are one workspace, before the H1. No skeleton bars, no word wall, no share panel.",
+ "name": "C12-helpdesk-v5-916",
+ "bpm": 90.7,
+ "duration": 17.5,
+ "fps": 30,
+ "langs": ["en"],
+ "formats": {"V": "1080x1920"},
+ "fonts": [
+  {"family": "Geist", "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2", "style": "normal", "weight": "100 900"},
+  {"family": "Geist Mono", "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf", "style": "normal", "weight": "100 900"}
+ ],
+ "images": {"mark": "assets/brand/mark-white.svg", "wordmark": "assets/brand/wordmark.svg"},
+ "palette": {
+  "ground": "#FFFFFF", "ink": "#14123A", "ink2": "#3A3754", "soft": "#F5F4FB", "line": "#ECEBF3",
+  "violet": "#5951FF", "indigo": "#433CC6", "deep": "#2F2B99", "lilac": "#EEEDFF",
+  "files": ["#5951FF", "#433CC6"], "chat": ["#8B3FE0", "#6A2BC4"], "tasks": ["#22A05A", "#17804A"],
+  "pptx": "#E0662A", "pdf": "#E5484D", "docx": "#3F7BF0", "xlsx": "#22A05A", "note": "#F2B233", "png": "#8B3FE0",
+  "nina": "#E0662A", "sarah": "#16716C"
+ },
+ "hook": {"strike": [2.04, 2.4]},
+ "pairs": [
+  {"t": 2.86, "big": "Run clients,", "bigT": 3.1, "hi": "clients", "small": "not file hunts.", "smallT": 4.07, "strike": [4.3, 4.8]},
+  {"t": 5.51, "big": "Projects,", "bigT": 5.51, "hi": "Projects", "small": "not reply chains.", "smallT": 6.01, "strike": [6.3, 6.95]},
+  {"t": 7.74, "big": "Send links,", "bigT": 7.74, "hi": "links", "small": "not attachments.", "smallT": 8.38, "strike": [8.71, 9.35]}
+ ],
+ "beats": {
+  "winIn": 2.8, "find": 4.45,
+  "toChat": 5.35, "hover": 5.95, "create": 6.4, "toTasks": 6.5, "todo": 6.75,
+  "toLink": 7.55, "post": 8.1, "open": 8.95,
+  "pull": [9.05, 9.85], "pills": [9.75, 9.95, 10.15]
+ },
+ "end": {
+  "lockup": 10.13,
+  "h1": [["Run your team's", 11.02], ["client work", 11.73], ["in one workspace.", 12.42]],
+  "glow": 12.42,
+  "cta": 13.84,
+  "click": 14.95
+ },
+ "copy": {
+  "en": {
+   "hook1": "You started", "hook1b": "a business.", "hookHi": "business.",
+   "hook2": "Not a help desk.", "hookStrike": "help desk",
+   "space": "Harbor Coffee",
+   "files": "Files", "chat": "Team Chat", "tasks": "Tasks", "chatPill": "Chat",
+   "fileList": [["Launch_deck.pptx", "pptx"], ["Brand_brief_v3.pdf", "pdf"], ["spec_v2.docx", "docx"], ["Spreadsheet", "xlsx"], ["note", "note"], ["bg_concept.png", "png"]],
+   "deck": "Launch_deck.pptx", "deckMeta": "Presentation · 4.2MB",
+   "nina": "Nina Park", "ninaMsg": "Slide 4 needs the new pricing",
+   "sarah": "Sarah", "sarahMsg": "Sarah finalizes pricing slide by Fri",
+   "time1": "9:48 AM", "time2": "10:08 AM",
+   "createTask": "Create task", "todo": "To do",
+   "task1": "finalizes pricing slide by Fri", "task2": "Summarize the three workshop notes",
+   "medium": "Medium", "due": "Nov 20", "newTask": "+ New task",
+   "openFile": "Open file →", "typeMsg": "Type a message...",
+   "cta": "Start for US$1",
+   "price": "Then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "hook+pairs+h1 lines": "C12 script v3 (Iris 7 Dec) and Jon's VO, word for word",
+  "end card": "Iris 7 Dec: 'Start for US$1 · Then US$29/month for up to 10 people'",
+  "h1": "Team US$1 landing page H1",
+  "Harbor Coffee, Nina Park": "Iris (to match the statics)",
+  "Launch_deck.pptx, Presentation · 4.2MB, Slide 4 needs the new pricing, Sarah finalizes pricing slide by Fri, Create task, To do, Summarize the three workshop notes, Medium, Nov 20, + New task": "drumee.com hero film 'Meet Drumee 2.0' (docs/ref/hero-sheet.png)",
+  "Files, Team Chat, Brand_brief_v3.pdf, spec_v2.docx, Spreadsheet, note, bg_concept.png, Open file →, Type a message...": "Team US$1 landing page screens (assets/lp)",
+  "9:48 AM, 10:08 AM": "hero film chat timestamps",
+  "colours": "docs/hero-style.md app tiles (Files indigo, Chat purple, Tasks green)",
+  "vo": "ElevenLabs Jon 7 Dec (word times measured in v4)",
+  "music": "ElevenLabs 'Late Afternoon Loop' (user)"
+ },
+ "scenes": [
+  {"t": 0, "id": "hook"}, {"t": 2.86, "id": "files"}, {"t": 5.51, "id": "chat-task"}, {"t": 7.74, "id": "link"},
+  {"t": 9.05, "id": "pull-back"}, {"t": 10.13, "id": "lockup"}, {"t": 13.84, "id": "cta"}
+ ]
+}

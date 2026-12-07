@@ -1,0 +1,49 @@
+{
+ "_doc": "Drumee C08 v5 'Which one is final?' 9:16 seamless 12 s loop, music only, 120 BPM (6 bars). One idea per screen: (1) the problem: three copies, a 'final?' tag jumps on the beat; (2) the answer: the copies fold into one Word file, two people edit it at once (real Drumee editor page); (3) the offer: 'US$1 first month' above the CTA, the price under it; then it loops back to frame 0.",
+ "name": "C08-whichfinal-v5-916",
+ "bpm": 120,
+ "duration": 12.0,
+ "fps": 30,
+ "loop": true,
+ "langs": ["en"],
+ "formats": {"V": "1080x1920"},
+ "fonts": [
+  {"family": "Geist", "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2", "style": "normal", "weight": "100 900"},
+  {"family": "Geist Mono", "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf", "style": "normal", "weight": "100 900"}
+ ],
+ "images": {"mark": "assets/brand/mark-white.svg", "wordmark": "assets/brand/wordmark.svg", "page": "assets/lp/doc_page.png"},
+ "palette": {
+  "ground": "#FFFFFF", "ink": "#14123A", "ink2": "#3A3754", "soft": "#F5F4FB", "line": "#ECEBF3",
+  "violet": "#5951FF", "indigo": "#433CC6", "deep": "#2F2B99", "lilac": "#EEEDFF",
+  "files": ["#5951FF", "#433CC6"], "docx": "#3F7BF0", "tag": "#E0662A",
+  "nina": "#E0662A", "sarah": "#16716C"
+ },
+ "beats": {
+  "fold": [3.0, 3.5], "open": 3.5, "ans1": 3.6, "ans2": 5.1, "edit": [4.0, 7.2],
+  "offer": 7.5, "price": 8.1, "cta": 8.4, "click": 10.0, "back": [11.3, 12.0]
+ },
+ "rows": ["Proposal_v2_final.docx", "Proposal_FINAL(1).docx", "Proposal_USE-THIS.docx"],
+ "copy": {
+  "en": {
+   "head1": "Which one", "head2": "is final?", "hi": "final?", "tag": "final?",
+   "space": "Harbor Coffee", "one": "Proposal.docx",
+   "ans1a": "Co-edit Word files", "ans1b": "in the browser.", "ans2": "One version for the team.",
+   "nina": "Nina Park", "sarah": "Sarah",
+   "offerBig": "US$1", "offerSmall": "first month",
+   "cta": "Start for US$1",
+   "price": "Then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "head": "v3 script first frame: 'Which one is final?'",
+  "rows": "v3 script file names (+ .docx: Iris, Word only)",
+  "tag": "v3 script: a 'final?' tag jumps from file to file",
+  "Proposal.docx": "the one file the three copies become (same name, no version suffix); flag for Iris",
+  "ans": "Iris: 'Co-edit Word files in the browser. One version for the team.'",
+  "offer": "Iris / v3 price line 'US$1 first month, then US$29/month for up to 10 people', split around the button per Mohamed (7 Dec)",
+  "cta": "v3: 'Start for US$1'",
+  "page": "real Drumee document editor screen from the Team US$1 landing page (team_offer_space_docs_clean), its own sample text",
+  "Harbor Coffee, Nina Park, Sarah": "Iris (statics) / hero film",
+  "music": "ElevenLabs 'Open Loop' (user): needs a 12 s cut (6 bars) with loop_music.py from 2.0 s"
+ }
+}
