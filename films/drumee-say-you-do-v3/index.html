@@ -158,7 +158,7 @@ function drawHook(t) {
   const ex = exitL(t, ...ST.phoneOut, 900);
   const buzz = ST.notifs.reduce((m, t0) => t0 < 0 || t < t0 ? m : m + Math.sin((t - t0) * 70) * Math.exp(-(t - t0) / .09) * 1.6, 0);
   g.save(); g.globalAlpha = ex.a; g.translate(ex.dx, 0);
-  g.save(); g.translate(PHONE.x + PHONE.w / 2, PHONE.y + PHONE.h / 2); g.rotate(buzz * Math.PI / 180); g.translate(-(PHONE.x + PHONE.w / 2), -(PHONE.y + PHONE.h / 2)); phoneShell(PHONE); g.restore();
+  // no phone body here: the questions land on their own as notifications
   const arrived = ST.notifs.map((t0, k) => ({ k, t0 })).filter(n => t >= n.t0), n = arrived.length, cw = 860 * u, ch = 132 * u, top = 760 * u;
   arrived.forEach(({ k, t0 }, j) => {
     let slot = 0; arrived.slice(j + 1).forEach(m => { slot += m.t0 < 0 ? 1 : spring(t - m.t0, 300, 22); });
