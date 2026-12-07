@@ -3,9 +3,10 @@
 <style>html,body{margin:0;overflow:hidden;background:#fff}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-// Drumee C03 v4 "Every hire, another bill." 9:16, 15.5 s, music only, strictly the v3 script. One canvas, one pure draw(t).
+// Drumee C03 v5 "Every hire, another bill." 9:16, 11.1 s, music only. One canvas, one pure draw(t).
 // Look = the drumee.com "Meet Drumee 2.0" hero film (same system as C12 v3): white ground, lilac glows + dot grid, ink headline with one violet word,
-// native UI cards in code. The seat card folds into the app icon, the icon opens into the workspace, a violet word wall folds into the icon, lockup.
+// centred one-idea screens, colour role tiles with label pills (docs/hero-style.md). Hires land one per beat and the seat badge counts;
+// the stack flows into one Drumee tile ('tools -> 1 workspace -> one bill'), 9 people fill a 10-slot strip, then the centred lockup + CTA.
 const { clamp, lerp, inv, spring } = window.Motion;
 const E = { ...window.Motion.E, inCubic: x => x * x * x };
 const Q = new URLSearchParams(location.search);
@@ -78,111 +79,137 @@ function chip(s, xr, cy, px, fg, bg, align = 'right') {   // pill; xr = right ed
   g.fillStyle = bg; rrect(x, cy - h / 2, w, h, h / 2); g.fill(); text(s, x + w / 2, cy + 1 * u, px, 650, fg, 'center', 0); return w;
 }
 
-// ---------------------------------------------------------------- eases (cut-the-curve: mirrored power4; nudge curve for group moves)
+// ---------------------------------------------------------------- eases
 const P4in = x => x * x * x * x, P4out = x => 1 - Math.pow(1 - x, 4);
-function nudge(p) {   // slow-fast-slow: 10% ramp-in (20% time), 65% linear burst (18%), 25% decaying tail (62%)
-  p = clamp(p); if (p < .2) return .1 * Math.pow(p / .2, 3); if (p < .38) return .1 + .65 * (p - .2) / .18;
-  return .75 + .25 * (1 - Math.pow(1 - (p - .38) / .62, 4));
-}
-const F0 = TL.fold[0], F1 = TL.fold[1], MV = EN.move;
+const K = TL.story;
+const B = 60 / TL.bpm;
 
-// ---------------------------------------------------------------- headline: ink lines with one violet word
-const HY0 = 350 * u, HY1 = 560 * u;   // proof headline: top, then nudged down into the end card
-function lineWithHi(s, hi, x, y, px, wt, col, hiCol) {
-  const i = s.indexOf(hi); if (i < 0) { text(s, x, y, px, wt, col, 'left', -.045); return; }
-  const a = s.slice(0, i), b = s.slice(i + hi.length);
-  text(a, x, y, px, wt, col, 'left', -.045); const ax = x + tw(a, px, wt, -.045);
-  text(hi, ax, y, px, wt, hiCol, 'left', -.045); text(b, ax + tw(hi, px, wt, -.045), y, px, wt, col, 'left', -.045);
+// ---------------------------------------------------------------- hero pieces: gradient tile, pill, badge
+function gradTile(x, y, s, c0, c1, r = s * .24) {
+  g.save(); g.shadowColor = 'rgba(40,36,120,.28)'; g.shadowBlur = s * .22; g.shadowOffsetY = s * .09;
+  const gr = g.createLinearGradient(0, y - s / 2, 0, y + s / 2); gr.addColorStop(0, c0); gr.addColorStop(1, c1);
+  g.fillStyle = gr; rrect(x - s / 2, y - s / 2, s, s, r); g.fill(); g.restore();
 }
-const HPX = Math.min(...[C.head1, C.head2, C.proof1, C.proof2].map(s => fit(s, 124 * u, 700, X1 - X0 - 24 * u, -.045)));
+function pill(s, cx, cy, dot, px = 28 * u, col = P.ink) {   // white, soft shadow, coloured dot + label, centred on cx
+  const w = tw(s, px, 600, -.01) + px * 2.1, h = px * 1.9, x0 = cx - w / 2;
+  g.save(); g.shadowColor = 'rgba(40,36,120,.16)'; g.shadowBlur = 22 * u; g.shadowOffsetY = 7 * u; g.fillStyle = '#fff'; rrect(x0, cy - h / 2, w, h, h / 2); g.fill(); g.restore();
+  g.strokeStyle = 'rgba(20,18,58,.06)'; g.lineWidth = 1.5 * u; rrect(x0, cy - h / 2, w, h, h / 2); g.stroke();
+  g.fillStyle = dot; g.beginPath(); g.arc(x0 + px * .8, cy, px * .22, 0, 7); g.fill();
+  text(s, x0 + px * 1.3, cy + 1, px, 600, col, 'left', -.01); return w;
+}
+function lineC(s, hi, y, px, col, hiCol) {   // centred line with one violet word
+  const i = hi ? s.indexOf(hi) : -1;
+  if (i < 0) { text(s, CX, y, px, 700, col, 'center', -.045); return; }
+  const a = s.slice(0, i), b = s.slice(i + hi.length), w = tw(s, px, 700, -.045); let x = CX - w / 2;
+  text(a, x, y, px, 700, col, 'left', -.045); x += tw(a, px, 700, -.045);
+  text(hi, x, y, px, 700, hiCol, 'left', -.045); x += tw(hi, px, 700, -.045); text(b, x, y, px, 700, col, 'left', -.045);
+}
+
+// ---------------------------------------------------------------- headline: hook (frame 0) -> proof, one upward current
+let HPX = 0;   // measured on first draw, after the fonts load
+const HY = 338 * u;
 function drawHeadline(t) {
-  const lh = HPX;
-  // hook: on screen from frame 0; exits UP (cut-the-curve, power4.in, linear fade gone by ~70% of travel), staggered per line
-  if (t < F1) [[C.head1, '\u0000', 0], [C.head2, C.headHi, 1], [C.pain, null, 2]].forEach(([s, hi, i]) => {
-    const p = inv(F0 + i * .03, F0 + .26 + i * .03, t), dy = -P4in(p) * 90 * u, a = 1 - clamp(p / .7);
-    if (a <= 0) return; g.save(); g.globalAlpha = a;
-    if (hi === null) text(s, X0, HY0 + lh + 104 * u + dy, 52 * u, 500, P.grey, 'left', -.02);
-    else lineWithHi(s, hi, X0 - 4 * u, HY0 + i * lh + dy, HPX, 700, P.ink, P.violet);
-    g.restore(); });
-  // proof: enters mid-flight from below on the drop (power4.out, ignites at .35), then nudges down for the end card
-  if (t >= F1) { const nd = nudge(inv(MV, MV + .8, t)), y0 = lerp(HY0, HY1, nd);
-    [[C.proof1, '\u0000'], [C.proof2, C.proof2]].forEach(([s, hi], i) => {
-      const p = inv(F1 + i * .07, F1 + .5 + i * .07, t); if (p <= 0) return;
-      g.save(); g.globalAlpha = lerp(.35, 1, clamp(p * 3)); lineWithHi(s, hi, X0 - 4 * u, y0 + i * lh + (1 - P4out(p)) * 90 * u, HPX, 700, P.ink, P.violet); g.restore(); }); }
+  if (!HPX) HPX = Math.min(...[C.head1, C.head2, C.proof1, C.proof2].map(s => fit(s, 122 * u, 700, 800 * u, -.045)));
+  const sw = (i) => inv(K.land - .05 + i * .05, K.land + .4 + i * .05, t);
+  [[C.head1, null], [C.head2, C.headHi], [C.pain, 'pain']].forEach(([s, hi], i) => {
+    const p = sw(i); if (p >= 1) return; const a = 1 - clamp(p * 2.2), dy = -P4in(p) * 80 * u; if (a <= 0) return;
+    g.save(); g.globalAlpha = a; g.translate(0, dy);
+    const f = () => hi === 'pain' ? text(s, CX, HY + HPX + 104 * u, 46 * u, 500, P.ink2, 'center', -.02) : lineC(s, hi, HY + i * HPX, HPX, P.ink, P.violet);
+    a > .5 ? f() : noProbe(f); g.restore();
+  });
+  [[C.proof1, null], [C.proof2, C.proof2]].forEach(([s, hi], i) => {
+    const p = inv(K.land + .12 + i * .06, K.land + .5 + i * .06, t); if (p <= 0) return; const q = p, a = clamp(q * 1.6), dy = (1 - P4out(q)) * 80 * u;
+    g.save(); g.globalAlpha = a; g.translate(0, dy); const f = () => lineC(s, hi, HY + i * HPX, HPX, P.ink, P.violet); a > .5 ? f() : noProbe(f); g.restore();
+  });
 }
 
-// ---------------------------------------------------------------- seat tiles: newest on top; 0-5 s a list, 5-7 s it piles into a deck
-const TILE = { x: 96 * u, w: 888 * u, h: 92 * u, r: 26 * u, top: 690 * u, span: 450 * u };
-const ICON = { x: CX, y: 860 * u, s: 240 * u };
-function tileAt(t, k) {   // layout of tile k at time t: y and scale, from how many tiles have landed after it
-  const Hs = TL.hires, after = Hs.slice(k + 1).reduce((s, j) => s + (t >= j.t ? clamp(spring(t - j.t, 260, 22), 0, 1.05) : 0), 0);
-  const landed = Hs.reduce((s, j) => s + (t >= j.t ? clamp(spring(t - j.t, 260, 22), 0, 1.05) : 0), 0);   // smooth count
-  const pitch = Math.min(112 * u, TILE.span / Math.max(1, landed - 1));
-  return { y: TILE.top + after * pitch, depth: after, pitch, sc: 1 - .018 * Math.max(0, after - 0) * clamp((landed - 5) / 2) };
-}
-function drawTile(h, x, y, w, hh, r, sc, labelA, violet, lo = 0) {
-  g.save(); g.translate(x + w / 2, y + hh / 2); g.scale(sc, sc); g.translate(-(x + w / 2), -(y + hh / 2));
-  shadowCard(x, y, w, hh, r, 30, .1);
-  if (violet > 0) { g.save(); g.globalAlpha = violet; const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, '#584FDC'); gr.addColorStop(1, P.deep); g.fillStyle = gr; rrect(x, y, w, hh, r); g.fill(); g.restore(); }
-  if (labelA > 0) { g.save(); g.globalAlpha *= labelA * (1 - violet); const mid = y + hh / 2 + lo;
-    g.fillStyle = h.col; rrect(x + 26 * u, mid - 28 * u, 56 * u, 56 * u, 15 * u); g.fill(); icon(h.icon, x + 54 * u, mid, 28 * u, '#fff', 2.2);
-    text(h.label, x + 104 * u, mid, 32 * u, 600, P.ink, 'left', -.01);
-    chip(C.seat, x + w - 26 * u, mid, 25 * u, '#B4380E', '#FFEDE5'); g.restore(); }
-  g.restore();
-}
-function drawTiles(t) {
-  if (t >= F1) return;
-  const Hs = TL.hires, n = Hs.filter(h => t >= h.t).length;
-  for (let k = 0; k < Hs.length; k++) {   // oldest first (behind), newest last (in front)
-    const h = Hs[k]; if (t < h.t) continue;
-    const L = tileAt(t, k), ent = h.t < 0 ? 1 : clamp(spring(t - h.t, 300, 20), 0, 1.1);
-    let x = TILE.x, y = L.y - (1 - ent) * 70 * u, w = TILE.w, hh = TILE.h, r = TILE.r, sc = L.sc;
-    const a0 = h.t < 0 ? 1 : clamp((t - h.t) / .06);   // arrivals are near-binary (waterfall entry), not fades
-    // the converge: every tile accelerates into the Drumee tile and arrives on the drop (power4.in, same arrival time)
-    const st = F0 + (Hs.length - 1 - k) * .018, p = P4in(inv(st, F1, t));
-    x = lerp(x, ICON.x - ICON.s / 2, p); y = lerp(y, ICON.y - ICON.s / 2, p); w = lerp(w, ICON.s, p); hh = lerp(hh, ICON.s, p); r = lerp(r, ICON.s * .24, p); sc = lerp(sc, 1, p);
-    const labelA = (L.depth === 0 ? 1 : clamp((L.pitch - 44 * u) / (20 * u))) * (1 - clamp(p * 4)), lo = L.depth === 0 ? 0 : Math.max(0, hh - L.pitch) / 2;   // behind tiles: label sits in their visible strip
-    g.save(); g.globalAlpha = a0;
-    const fn = () => drawTile(h, x, y, w, hh, r, sc, labelA, clamp(p * 1.6), lo);
-    (L.depth === 0 || (L.pitch >= 100 * u && p === 0)) ? fn() : noProbe(fn);
+// ---------------------------------------------------------------- role tiles: colour app tiles + role pill + "+1 seat"
+const TS = 170 * u, DECK = { x: CX, y: 772 * u, s: 240 * u };
+const POS = [[250, 712], [540, 712], [830, 712], [395, 968], [685, 968]].map(([x, y]) => [x * u, y * u]);
+function drawRoles(t) {
+  if (t > K.land + .02) return;
+  TL.hires.forEach((h, k) => {
+    if (t < h.t) return;
+    const ent = h.t < 0 ? 1 : clamp(spring(t - h.t, 300, 18), 0, 1.15), [px, py] = POS[k];
+    // converge: newest tile in front; every tile accelerates into the deck and arrives on the drop
+    const st = K.conv + (4 - k) * .02, p = P4in(inv(st, K.land, t)), L = 4 - k;   // L = depth in the deck (0 front)
+    const x = lerp(px, DECK.x, p), y = lerp(py, DECK.y - L * 18 * u, p), s = lerp(TS * lerp(.5, 1, Math.min(1, ent)), DECK.s * (1 - L * .05), p) * (ent > 1 ? ent : 1);
+    g.save(); g.globalAlpha = h.t < 0 ? 1 : clamp((t - h.t) / .08);
+    gradTile(x, y, s, h.c0, h.c1);
+    icon(h.icon, x, y, s * .4, '#fff', 2.1);
+    const la = (1 - clamp(p * 5)) * clamp((ent - .3) / .5);
+    if (la > 0) { g.save(); g.globalAlpha *= la;
+      const f = () => { pill(h.label, px, py + TS / 2 + 38 * u, h.c0, 27 * u);
+        const cw = chip(C.seat, px + TS / 2 + 18 * u, py - TS / 2 + 4 * u, 23 * u, '#B4380E', '#FFEDE5'); };
+      la > .5 ? f() : noProbe(f); g.restore(); }
     g.restore();
-  }
+  });
 }
-
-// ---------------------------------------------------------------- the Drumee tile: lands on the drop, slow push, then flies to the lockup row
-const ROW = { y: 900 * u, T: 76 * u }, WM_X0 = 49, WM_W = 153;
-function drawIcon(t) {
-  if (t < F1) return;
-  const imp = spring(t - F1, 220, 14), mv = nudge(inv(MV, MV + .8, t));
-  const push = 1 + .09 * P4out(inv(F1 + .3, MV, t));   // camera with intent: a slow push while the line reads
-  const s0 = ICON.s * lerp(1.1, 1, clamp(imp)) * push, T = lerp(s0, ROW.T, mv);
-  // halo ring: one expanding ring on impact (caused by the landing, same frame)
-  const hp = inv(F1, F1 + .7, t); if (hp > 0 && hp < 1) { g.save(); g.globalAlpha = (1 - hp) * .5; stroke(P.lilac2, 6 * u * (1 - hp) + 1); g.beginPath(); g.roundRect(ICON.x - (ICON.s / 2) * (1 + hp * .7), ICON.y - (ICON.s / 2) * (1 + hp * .7), ICON.s * (1 + hp * .7), ICON.s * (1 + hp * .7), ICON.s * .3 * (1 + hp * .7)); g.stroke(); g.restore(); }
-  const cx = lerp(ICON.x, X0 + ROW.T / 2, mv), cy = lerp(ICON.y, ROW.y, mv);
+// ---------------------------------------------------------------- the deck: coloured layers behind one Drumee tile
+function drawDeck(t) {
+  if (t < K.land) return; const ROW = rowOf();
+  const imp = spring(t - K.land, 220, 13), mv = P4out(inv(EN.move, EN.move + .75, t)), push = 1 + .06 * P4out(inv(K.land + .3, EN.move, t));
+  const lay = 1 - clamp((t - EN.move) / .3);
+  if (lay > 0) TL.hires.forEach((h, k) => { const L = 4 - k; if (L === 0) return; g.save(); g.globalAlpha = lay;
+    gradTile(DECK.x, DECK.y - L * 18 * u * push, DECK.s * (1 - L * .05) * push, h.c0, h.c1); g.restore(); });
+  // halo on landing
+  const hp = inv(K.land, K.land + .7, t); if (hp > 0 && hp < 1) { g.save(); g.globalAlpha = (1 - hp) * .5; stroke(P.lilac2, 6 * u * (1 - hp) + 1); const R = DECK.s * (1 + hp * .7); g.beginPath(); g.roundRect(DECK.x - R / 2, DECK.y - R / 2, R, R, R * .3); g.stroke(); g.restore(); }
+  const s0 = DECK.s * lerp(1.1, 1, clamp(imp)) * push, T = lerp(s0, ROW.T, mv), cx = lerp(DECK.x, ROW.x0 + ROW.T / 2, mv), cy = lerp(DECK.y, ROW.y, mv);
   appIcon(cx, cy, T);
-  // wordmark wipes in as the tile arrives in the row
-  const wk = P4out(inv(MV + .55, MV + 1.0, t)), im = IM.wordmark;
-  if (im && wk > 0) { const wh = ROW.T * .52, ww = wh * WM_W / 40, k = im.naturalWidth / 202, lx = X0 + ROW.T * 1.18;
+  const wk = P4out(inv(EN.move + .5, EN.move + .95, t)), im = IM.wordmark;
+  if (im && wk > 0) { const wh = ROW.T * .52, ww = wh * WM_W / 40, k = im.naturalWidth / 202, lx = ROW.x0 + ROW.T * 1.18;
     g.save(); g.beginPath(); g.rect(lx, ROW.y - ROW.T, ww * wk + 4 * u, ROW.T * 2); g.clip();
     g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, lx - (1 - wk) * 40 * u, ROW.y - wh * .55, ww, wh); g.restore(); }
 }
-
-// ---------------------------------------------------------------- CTA + price + click
+// ---------------------------------------------------------------- seat badge: 1 -> 5 seats, struck, flips to "1 price"
+function drawBadge(t) {
+  const out = clamp((t - EN.move) / .3); if (out >= 1) return;
+  const n = TL.hires.filter(h => t >= h.t).length, by = 1185 * u;
+  const flip = t >= K.land, last = TL.hires.reduce((m, h) => (t >= h.t ? h.t : m), -1);
+  const bump = flip ? spring(t - K.land, 260, 14) : (last < 0 ? 1 : spring(t - last, 300, 14));
+  const z = lerp(1.15, 1, clamp(bump));
+  g.save(); g.globalAlpha = 1 - out; g.translate(CX, by - out * 40 * u); g.scale(z, z); g.translate(-CX, -by);
+  const s = flip ? C.oneprice : (n === 1 ? C.seat1 : `${n} ${C.seats}`);
+  const w = pill(s, CX, by, flip ? P.violet : '#E0662A', 34 * u, flip ? P.indigo : P.ink);
+  // the strike across "5 seats"
+  if (!flip) { const sp = E.inOutCubic(inv(K.strike, K.strike + .22, t)); if (sp > 0) { stroke(P.violet, 6 * u); g.beginPath(); g.moveTo(CX - w / 2 + 34 * u, by); g.lineTo(CX - w / 2 + 34 * u + (w - 60 * u) * sp, by); g.stroke(); } }
+  g.restore();
+}
+// ---------------------------------------------------------------- proof: 9 people fill a 10-slot strip
+const STRIP = { y: 1042 * u, r: 31 * u, gap: 14 * u };
+function drawStrip(t) {
+  if (t < K.land + .2) return;
+  const a = clamp((t - K.land - .2) / .3) * (1 - clamp((t - EN.move) / .3)), dy = -clamp((t - EN.move) / .3) * 40 * u; if (a <= 0) return;
+  const n = 10, w = n * 2 * STRIP.r + (n - 1) * STRIP.gap, x0 = CX - w / 2 + STRIP.r;
+  g.save(); g.globalAlpha = a; g.translate(0, dy);
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * (2 * STRIP.r + STRIP.gap), at = K.people + i * K.step, m = TL.members[i];
+    g.setLineDash([6 * u, 6 * u]); stroke('rgba(89,81,255,.35)', 2.5 * u); g.beginPath(); g.arc(x, STRIP.y, STRIP.r - 2 * u, 0, 7); g.stroke(); g.setLineDash([]);
+    if (m && t >= at) { const sp = clamp(spring(t - at, 320, 16), 0, 1.15); g.save(); g.translate(x, STRIP.y); g.scale(sp, sp); g.translate(-x, -STRIP.y); avatar(x, STRIP.y, STRIP.r, m[0], m[1]); g.restore(); }
+  }
+  g.restore();
+}
+// ---------------------------------------------------------------- end: centred lockup + CTA on one line, price under
+const WM_X0 = 49, WM_W = 153;
+let ROW_ = null; const rowOf = () => ROW_ || (ROW_ = (() => { const T = 92 * u, wh = T * .52, ww = wh * WM_W / 40, logoW = T * 1.18 + ww, cpx = 38 * u;
+  g.font = `650 ${cpx}px "Geist", sans-serif`; const cw = g.measureText(TL.copy.en.cta).width + 124 * u, gap = 52 * u, tot = logoW + gap + cw;
+  return { T, y: 742 * u, x0: CX - tot / 2, ctaX: CX - tot / 2 + logoW + gap, cw, cpx }; })());
 function drawCta(t) {
-  if (t < EN.cta) return;
-  const ly = ROW.y, sp = spring(t - EN.cta, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 92 * u, cx = X1 - cw;
-  g.save(); g.globalAlpha = clamp((t - EN.cta) / .05); g.translate(cx + cw / 2, ly); const z = lerp(.7, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-(cx + cw / 2), -ly);
+  if (t < EN.cta) return; const ROW = rowOf();
+  const ly = ROW.y, sp = spring(t - EN.cta, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2)), cw = tw(C.cta, ROW.cpx, 650) + 124 * u, ch = 98 * u, cx = ROW.ctaX;
+  g.save(); g.globalAlpha = clamp((t - EN.cta) / .06); const dx = (1 - P4out(clamp((t - EN.cta) / .45))) * 160 * u; g.translate(dx, 0);
+  g.translate(cx + cw / 2, ly); g.scale(press, press); g.translate(-(cx + cw / 2), -ly);
   g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
-  text(C.cta, cx + 36 * u, ly + 1, cpx, 650, '#fff', 'left', -.02);
-  const nx = X1 - 62 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
-  const pp = inv(EN.cta + .15, EN.cta + .6, t); if (pp > 0) { g.save(); g.globalAlpha = lerp(.35, 1, clamp(pp * 3)); text(C.price, X0, ly + 104 * u + (1 - P4out(pp)) * 40 * u, 32 * u, 600, P.ink2, 'left', -.01); g.restore(); }
-  const ck = E.inOutCubic(inv(EN.click - .7, EN.click - .04, t)); noProbe(() => cursor(lerp(W * .95, cx + cw * .55, ck), lerp(1500 * u, ly + 12 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15)));
+  text(C.cta, cx + 38 * u, ly + 1, ROW.cpx, 650, '#fff', 'left', -.02);
+  const nx = cx + cw - 64 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
+  const pp = inv(EN.price, EN.price + .45, t); if (pp > 0) { g.save(); g.globalAlpha = clamp(pp * 2); text(C.price, CX, ly + 118 * u + (1 - P4out(pp)) * 30 * u, 36 * u, 600, P.ink2, 'center', -.01); g.restore(); }
+  const ck = E.inOutCubic(inv(EN.click - .7, EN.click - .04, t)); noProbe(() => cursor(lerp(W * .9, cx + cw * .55, ck), lerp(1300 * u, ly + 14 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15)));
 }
 
 function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  ground(t); drawTiles(t); drawIcon(t); drawHeadline(t); drawCta(t);
+  ground(t); drawRoles(t); drawDeck(t); drawStrip(t); drawBadge(t); drawHeadline(t); drawCta(t);
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');

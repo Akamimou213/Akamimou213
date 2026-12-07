@@ -1,8 +1,8 @@
 {
- "_doc": "Drumee C03 v4 'Every hire, another bill.' 9:16, 15.5 s, music only (test ad), strictly the v3 script. 108 BPM (beat 0.5556 s). 0-4.4 s: five seat tiles, one per 2 beats; 5-6.7 s: four more, one per beat (the pile); 7.0-7.5 stillness; 7.5-7.78 the tiles converge, the Drumee tile lands on the drop; 7.78-10.0 'Up to 10 people, one price.' (slow push); 10.0 the end card forms (settled by ~10.9, click 11.67, held to 15.5).",
- "name": "C03-everyhire-v4-916",
+ "_doc": "Drumee C03 v5 'Every hire, another bill.' 9:16, 11.1 s, music only (test ad). 108 BPM (beat 0.5556 s). 0-2.22 s five role tiles land one per beat, the seat badge counts 1->5; 2.78 the badge is struck; 3.06-3.33 the tiles flow into one Drumee tile (lands on the drop), badge -> '1 price', headline -> 'Up to 10 people, one price.'; 3.9-5.4 nine people fill a 10-slot strip; 6.11 the end card forms (settled ~7.1), click 8.0, held to 11.1.",
+ "name": "C03-everyhire-v5-916",
  "bpm": 108,
- "duration": 15.5,
+ "duration": 11.111,
  "fps": 30,
  "langs": [
   "en"
@@ -54,61 +54,43 @@
    "t": -1,
    "label": "Designer",
    "icon": "pen",
-   "col": "#675BE6"
+   "c0": "#5951FF",
+   "c1": "#433CC6"
+  },
+  {
+   "t": 0.556,
+   "label": "Copywriter",
+   "icon": "penline",
+   "c0": "#8B3FE0",
+   "c1": "#6A2BC4"
   },
   {
    "t": 1.111,
-   "label": "Copywriter",
-   "icon": "penline",
-   "col": "#8C3CD2"
+   "label": "Account manager",
+   "icon": "briefcase",
+   "c0": "#3F7BF0",
+   "c1": "#2A5ED0"
+  },
+  {
+   "t": 1.667,
+   "label": "Developer",
+   "icon": "code",
+   "c0": "#22A05A",
+   "c1": "#17804A"
   },
   {
    "t": 2.222,
-   "label": "Account manager",
-   "icon": "briefcase",
-   "col": "#2359D5"
-  },
-  {
-   "t": 3.333,
-   "label": "Developer",
-   "icon": "code",
-   "col": "#1E7A3C"
-  },
-  {
-   "t": 4.444,
    "label": "Freelancer",
    "icon": "userplus",
-   "col": "#B03C0D"
-  },
-  {
-   "t": 5.0,
-   "label": "Designer",
-   "icon": "pen",
-   "col": "#675BE6"
-  },
-  {
-   "t": 5.556,
-   "label": "Copywriter",
-   "icon": "penline",
-   "col": "#8C3CD2"
-  },
-  {
-   "t": 6.111,
-   "label": "Account manager",
-   "icon": "briefcase",
-   "col": "#2359D5"
-  },
-  {
-   "t": 6.667,
-   "label": "Developer",
-   "icon": "code",
-   "col": "#1E7A3C"
+   "c0": "#E0662A",
+   "c1": "#C24E16"
   }
  ],
  "end": {
-  "move": 10.0,
-  "cta": 10.333,
-  "click": 11.667
+  "move": 6.111,
+  "cta": 6.667,
+  "price": 6.95,
+  "click": 8.0
  },
  "icons": {
   "pen": [
@@ -170,26 +152,66 @@
    "proof2": "one price.",
    "seat": "+1 seat",
    "cta": "Start for US$1",
-   "price": "Then US$29/month for up to 10 people"
+   "price": "Then US$29/month for up to 10 people",
+   "seat1": "1 seat",
+   "seats": "seats",
+   "oneprice": "1 price"
   }
  },
  "sources": {
   "head1+head2 / pain": "v3 script C03 first frame + 0-5 s text: 'Every hire, another bill.' / 'Each one charges per person.'",
   "role tiles": "v3 script: seat tiles 'Designer +1 seat'... (Designer, Copywriter, Account manager, Developer, Freelancer)",
   "proof1+proof2": "Iris: 'Up to 10 people, one price.'",
-  "cta + price": "v3 script C03 end: 'Start for US$1 · Then US$29/month for up to 10 people'",
+  "cta + price": "v3 script C03 end: 'Start for US$1 \u00b7 Then US$29/month for up to 10 people'",
   "music": "ElevenLabs 'Warm Reset' (user-supplied), re-fitted by edit_music.py",
-  "icons": "lucide-static (ISC)"
+  "icons": "lucide-static (ISC)",
+  "seat badge": "old C03 build (films/drumee-every-hire): '1 seat' -> '5 seats', struck, -> '1 price'",
+  "members strip": "old C03 proof: 9 people in a 10-slot strip (Team = up to 10, confirmed 4 Dec); initials only",
+  "look": "docs/hero-style.md: colour app tiles + label pills, tools -> 1 workspace -> one bill"
  },
- "fold": [
-  7.5,
-  7.778
- ],
- "holds": [
+ "members": [
   [
-   12.07,
-   15.5,
-   "end card: settled and held (rule: end card settled >= 2.5 s before the end)"
+   "NP",
+   "#C2410C"
+  ],
+  [
+   "PR",
+   "#0F766E"
+  ],
+  [
+   "AL",
+   "#7E22CE"
+  ],
+  [
+   "JC",
+   "#2563EB"
+  ],
+  [
+   "MS",
+   "#15803D"
+  ],
+  [
+   "KT",
+   "#5951FF"
+  ],
+  [
+   "RD",
+   "#B45309"
+  ],
+  [
+   "BV",
+   "#0E7490"
+  ],
+  [
+   "SL",
+   "#BE185D"
   ]
- ]
+ ],
+ "story": {
+  "strike": 2.78,
+  "conv": 3.06,
+  "land": 3.333,
+  "people": 3.9,
+  "step": 0.185
+ }
 }
