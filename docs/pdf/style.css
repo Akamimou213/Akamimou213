@@ -1,0 +1,22 @@
+@font-face { font-family: Geist; src: url(geist.woff2) format('woff2'); font-weight: 100 900; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Geist, sans-serif; color: #14123A; font-size: 12.5pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; padding: 20mm 22mm; position: relative; page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.logo { height: 26px; margin-bottom: 14mm; }
+h1 { font-size: 30pt; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 10mm; }
+h2 { font-size: 24pt; letter-spacing: -.02em; line-height: 1.1; }
+.len { color: #5951FF; font-weight: 600; margin: 2mm 0 6mm; }
+.idea { font-size: 13.5pt; color: #3A3754; margin-bottom: 6mm; }
+h3 { font-size: 10pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #9A98B0; margin: 7mm 0 2.5mm; }
+ul { list-style: none; }
+li { padding: 1.4mm 0 1.4mm 7mm; position: relative; }
+li::before { content: ''; position: absolute; left: 0; top: 4mm; width: 7px; height: 7px; border-radius: 50%; background: #5951FF; }
+.hook { font-size: 20pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: #5951FF; }
+.sc { display: flex; gap: 5mm; padding: 2.6mm 0; border-bottom: 1px solid #EEEDF5; }
+.sc .t { width: 17mm; flex: none; font-weight: 600; color: #5951FF; font-size: 11pt; padding-top: .5mm; }
+.sc p { margin: .4mm 0; }
+.sc b { display: inline-block; width: 14mm; font-size: 9.5pt; font-weight: 600; color: #9A98B0; text-transform: uppercase; letter-spacing: .06em; }
+.dense { font-size: 10.6pt; padding-top: 14mm; } .dense .sc { padding: 1.4mm 0; } .dense h3 { margin: 5mm 0 2mm; } .dense .idea { margin-bottom: 4mm; } .dense li { padding: .8mm 0 .8mm 7mm; } .dense li::before { top: 3mm; }
+.foot { position: absolute; left: 22mm; bottom: 11mm; font-size: 9pt; color: #9A98B0; }
