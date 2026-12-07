@@ -1,4 +1,4 @@
-"""Sound effects for C03 v5 (11.1 s), on the picture's events in timeline.json. Deterministic.
+"""Sound effects for C03 v4 (15.5 s), on the picture's events in timeline.json. Deterministic.
 Usage: python3 -I sfx.py timeline.json out/sfx.wav"""
 import json, sys
 import numpy as np, soundfile as sf
@@ -26,13 +26,10 @@ def thud():
 def bloom():
     n = int(.9 * SR); t = np.arange(n) / SR; f = 70 + 50 * np.exp(-t / .06)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .25) * .8 + bp(rng.uniform(-1, 1, n), 2000, 9000) * env(n, .01, .12) * .35
-K = TL['story']
-for k, h in enumerate(TL['hires']):   # each role tile: a pop and a low "bill" thump, heavier each time
-    t = max(0.03, h['t']); put(t, pop(700 + 60 * k, .05), .22, -.2 + .1 * k); put(t + .02, thud(), .14 + .03 * k)
-put(K['strike'], scratch(.25), .3)
-put(K['conv'] - .02, swish(K['land'] - K['conv'] + .08), .26)
-put(K['land'], bloom(), .45); put(K['land'], thud(), .3)
-for i in range(9): put(K['people'] + i * K['step'], pop(900 + 40 * i, .03), .1, -.4 + .1 * i)
+for k, h in enumerate(TL['hires']):   # each tile: a pop and a low "bill" thump; the pile tiles get heavier
+    t = max(0.03, h['t']); put(t, pop(700 + 60 * (k % 5), .05), .22, -.2 + .1 * (k % 5)); put(t + .02, thud(), .14 + .025 * k)
+f0, f1 = TL['fold']; put(f0 - .02, swish(f1 - f0 + .08), .26)        # the converge rides the music's rest
+put(f1, bloom(), .45); put(f1, thud(), .3)                            # the Drumee tile lands on the drop
 put(EN['move'], swish(.6), .12); put(EN['move'] + .55, pop(600, .06), .14)
 put(EN['cta'], pop(820, .05), .14); put(EN['click'], click(), .3)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):

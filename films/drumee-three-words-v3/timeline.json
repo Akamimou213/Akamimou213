@@ -1,7 +1,7 @@
 {
- "_doc": "Drumee C11 v5 'Three words' 9:16, 19.0 s, VO (Jon C11 take; the 'Share, lock, expire.' line is cut: film = VO + 0.20 s up to 'tasks', then VO - 1.74 s, see audio_edit.py). Hero-film look: colour app tiles + real UI (hero film copy). Only Files, Chat, Tasks.",
- "name": "C11-threewords-v5-916",
- "duration": 19.0,
+ "_doc": "Drumee C11 v4 'Three words' 9:16, 20.2 s, VO (Jon C11 take, film = VO + 0.20 s; the share line is its own segment, see audio_edit.py). Hero-film look. Copy: Iris + v3 script + VO verbatim only (docs/ads-v4-rules.md); every other UI detail is a skeleton bar.",
+ "name": "C11-threewords-iris-916",
+ "duration": 20.2,
  "fonts": [
   {
    "family": "Geist",
@@ -35,15 +35,7 @@
   "purple": "#7C27C3",
   "orange": "#B84312",
   "green": "#19783D",
-  "blue": "#2A60D9",
-  "files0": "#5951FF",
-  "files1": "#433CC6",
-  "chat0": "#8B3FE0",
-  "chat1": "#6A2BC4",
-  "tasks0": "#22A05A",
-  "tasks1": "#17804A",
-  "pptx": "#E0662A",
-  "bubble": "#EEEDFF"
+  "blue": "#2A60D9"
  },
  "langs": [
   "en"
@@ -146,79 +138,95 @@
   {
    "words": [
     [
+     "Share",
+     10.63
+    ],
+    [
+     "Expire",
+     11.28
+    ],
+    [
+     "Track",
+     11.95
+    ]
+   ],
+   "sep": " \u00b7 "
+  },
+  {
+   "words": [
+    [
      "One",
-     10.84
+     12.78
     ],
     [
      "team",
-     11.01
+     12.95
     ],
     [
      "price.",
-     11.26
+     13.2
     ]
    ],
    "sep": " "
   }
  ],
- "stackExit": 12.18,
+ "stackExit": 14.12,
  "intro": {
   "words": [
    [
     "Drumee,",
-    12.39
+    14.33
    ],
    [
     "in",
-    12.99
+    14.93
    ],
    [
     "three",
-    13.23
+    15.17
    ],
    [
     "words:",
-    13.51
+    15.45
    ]
   ]
  },
  "card": {
-  "ui": 8.28,
-  "file": 8.42,
+  "in": 8.26,
+  "tiles": 8.42,
   "msg": 9.17,
-  "hover": 9.38,
-  "taskClick": 9.6,
-  "todo": 9.72,
-  "merge": [
-   10.62,
-   10.95
-  ],
-  "grow": [
-   11.12,
-   11.5
-  ],
+  "hover": 9.48,
+  "taskClick": 9.68,
+  "todo": 9.76,
+  "shareClick": 10.5,
+  "panel": 10.56,
+  "toggleClick": 11.2,
+  "expire": 11.28,
+  "getClick": 11.86,
+  "link": 11.95,
+  "swap": 12.66,
   "fold": [
-   13.46,
-   13.91
+   15.4,
+   15.85
   ]
  },
  "end": {
   "words": [
    [
     "Start",
-    14.14
+    16.08
    ],
    [
     "for",
-    14.68
+    16.62
    ],
    [
     "US$1.",
-    14.98
+    16.92
    ]
   ],
-  "row": 15.26,
-  "click": 16.14
+  "row": 17.2,
+  "click": 18.08
  },
  "copy": {
   "en": {
@@ -230,30 +238,36 @@
    "hookHi": "three words.",
    "okay": "Okay, try these.",
    "space": "Harbor Coffee",
-   "tiles": [
-    "Files",
-    "Chat",
-    "Tasks"
-   ],
-   "file": "Launch_deck.pptx",
-   "fileMeta": "Presentation \u00b7 4.2MB",
    "msgWho": "Nina Park",
-   "msg": "Slide 4 needs the new pricing",
-   "createTask": "Create task",
    "todo": "To do",
-   "prio": "Medium",
+   "share": "Share",
+   "linkShare": "Link share",
+   "expires": "Link expires",
+   "getLink": "Get link",
    "planPrice": "US$29/month",
    "planFor": "for up to 10 people",
-   "cta": "Start for US$1"
+   "cta": "Start for US$1",
+   "files": [
+    "Campaign_copy.docx",
+    "Brand_brief_v3.pdf",
+    "Budget_Q4.xlsx"
+   ],
+   "file": "Brand_brief_v3.pdf",
+   "fileMeta": "1.2 MB \u00b7 Show in folder",
+   "medium": "Medium",
+   "url": "drumee.com/s/pink-fo\u2026"
   }
  },
  "sources": {
   "hook, pains, Okay try these, One team price, Drumee in three words, Start for US$1": "VO verbatim (Jon C11 take) + v3 script first frame",
-  "Files \u00b7 Chat \u00b7 Tasks (line + tile pills)": "v3 script Text; user 7 Dec: only Files, Chat, Tasks",
-  "Launch_deck.pptx, Presentation \u00b7 4.2MB, Slide 4 needs the new pricing, Create task, To do, Medium": "Drumee homepage hero film (real UI)",
-  "Harbor Coffee, Nina Park": "Iris",
+  "Files \u00b7 Chat \u00b7 Tasks": "v3 script Text",
+  "Share \u00b7 Expire \u00b7 Track": "Iris 7 Dec (replaces 'lock')",
   "US$29/month / for up to 10 people": "v3 script price card",
-  "Start for US$1 (pill)": "v3 script end card"
+  "Start for US$1 (pill)": "v3 script end card",
+  "Harbor Coffee, Nina Park": "Iris",
+  "Share, Link share, Link expires, Get link, To do": "real product UI (assets/lp share card + Drumee share panel)",
+  "music": "ElevenLabs 'Three-Hit Groove' (user)",
+  "vo": "ElevenLabs Jon (user), 'lock' cut, 'track' slot open"
  },
  "scenes": [
   {
@@ -273,15 +287,19 @@
    "id": "files-chat-tasks"
   },
   {
-   "t": 10.84,
+   "t": 10.63,
+   "id": "share-expire-track"
+  },
+  {
+   "t": 12.78,
    "id": "price"
   },
   {
-   "t": 12.39,
+   "t": 14.33,
    "id": "intro"
   },
   {
-   "t": 14.14,
+   "t": 16.08,
    "id": "end"
   }
  ]

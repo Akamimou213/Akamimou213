@@ -80,25 +80,11 @@ for b, (arp, root, motif) in enumerate(BARS):
         if q in (1, 3): put(mus, t0 + q * BEAT, snap(), .32, -.1)
     for s in range(16): put(mus, t0 + s * BEAT / 4, shaker([1, .45, .7, .45][s % 4]), .09, .45)
 
-# ---------------------------------------------------------------- sfx (v5): ticks on the 6 list steps, a merge whoosh + thump, soft pops as the offer builds, a split swish
-def whoosh(d=.5, up=True):
-    n = int(d * SR); t = np.arange(n) / SR; x = rng.uniform(-1, 1, n)
-    f = np.linspace(800, 5000, n) if up else np.linspace(5000, 800, n)
-    y = np.zeros(n); seg = int(.02 * SR)
-    for i in range(0, n, seg): y[i:i + seg] = bp(x[i:i + seg + 200], max(200, f[i] * .6), min(20000, f[i] * 1.4))[:len(y[i:i + seg])]
-    e = np.sin(np.pi * np.minimum(1, t / d)) ** 2
-    return y * e
-def thump():
-    n = int(.35 * SR); t = np.arange(n) / SR; f = 70 + 90 * np.exp(-t / .03)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .1)
-K = TL['beats']
-for k in TL['steps']:
+# ---------------------------------------------------------------- sfx: one paper tick per row step, a pop on each "final?" tag
+for k in range(TL['steps_per_loop']):
+    if k % 4 == 3: continue   # beat 4 is the hold: no step, no tick
     put(sfx, k * BEAT - .01, tick(), .5, [-.25, .25][k % 2])
-    put(sfx, k * BEAT + .14, pop(96 if k % 3 != 2 else 98), .12, .35)
-put(sfx, K['merge'] - .35, whoosh(.45, True), .35, 0); put(sfx, K['merge'] + .05, thump(), .6, 0)
-put(sfx, K['merge'] + .2, pop(91), .14, -.2)
-put(sfx, K['chip'] + .05, pop(100), .1, -.2); put(sfx, K['row'] + .05, pop(103), .1, .2); put(sfx, K['price'] + .05, pop(98), .07, 0)
-put(sfx, K['split'] - .05, whoosh(.45, False), .3, 0)
+    put(sfx, k * BEAT + .14, pop(96 if k % 4 != 2 else 98), .12, .35)
 
 # light room, then fold the overhang onto the start so the loop is sample-continuous
 for buf, wet in ((mus, .16), (sfx, .08)):

@@ -3,12 +3,11 @@
 <style>html,body{margin:0;overflow:hidden;background:#fff}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-// Drumee C08 v5 "Which one is final?" 9:16 seamless 8 s loop (draw(0) === draw(DUR)). One canvas, one pure draw(t).
+// Drumee C08 v3 "Which one is final?" 9:16 seamless 8 s loop (draw(0) === draw(DUR)). One canvas, one pure draw(t).
 // Look = the drumee.com "Meet Drumee 2.0" hero film (same kit as C12 v3): white ground, drifting lilac glows + dot grid,
 // ink headline with one violet word, a native Drumee Files card where copies of the same proposal tick past one per beat and
 // each copy in focus gets a "final?" chip; the answer, price and icon + wordmark + CTA row stay on screen.
 const { clamp, lerp, inv, E, spring, loopT, subframeTimes } = window.Motion;
-const ease = (t, a, b, f = E.inOutCubic) => f(clamp((t - a) / (b - a)));
 const Q = new URLSearchParams(location.search);
 const [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number);
 const TL = window.TL, C = TL.copy[Q.get('lang') || TL.langs[0]], P = TL.palette, DUR = TL.duration, ROWS = TL.rows;
@@ -19,7 +18,7 @@ const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 const u = W / 1080;
 window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
 const X0 = 104 * u, X1 = 944 * u;
-const CARD = { x: X0 - 8 * u, y: 544 * u, w: X1 - X0 + 16 * u, h: 408 * u, r: 34 * u, head: 112 * u };
+const CARD = { x: X0 - 8 * u, y: 516 * u, w: X1 - X0 + 16 * u, h: 392 * u, r: 34 * u, head: 112 * u };
 const LIST = { pitch: 92 * u, h: 74 * u };
 const IM = {}; window.MISSING = [];
 const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
@@ -63,17 +62,10 @@ function ground(t) {
   mask(o1, 380 * u); mask(o2, 440 * u); g.restore();
 }
 
-// ---------------------------------------------------------------- story (8 s loop, 120 BPM, 16 beats)
-// 0–4.0  the problem: "Which one is final?" + copies of the proposal tick past, a "final?" tag on each (6 steps)
-// 4.0    the fix (bar 3 downbeat): the copies collapse into ONE file, headline swaps to "One version for the team."
-// 4.5–7.5 the answer + offer build up, three co-editors type in the same file
-// 7.5–8  the file splits back into copies, the question returns (seamless: draw(8) === draw(0))
-const K = TL.beats;                        // story keys (s)
-const STEPS_AT = TL.steps;                 // beats where the list steps
-const off = t => { let s = 0; for (const k of STEPS_AT) s += spring(t - k * BEAT, 150, 20); return s; };   // 0 -> 6 (names repeat every 3)
-const NOFF = STEPS_AT.length;
-// collapse amount: 0 = list, 1 = one file
-const merge = t => t < 6 ? ease(t, K.merge, K.merge + .45, E.inOutCubic) : 1 - ease(t, K.split, K.split + .45, E.inOutCubic);
+// ---------------------------------------------------------------- the Files card: header + a treadmill of copies, one step per beat
+const HOLD = k => ((k % 4) + 4) % 4 === 3;   // beat 4 of each bar is a hold: three steps, then stillness
+const NSTEP = (() => { let n = 0; for (let k = 0; k < STEPS; k++) if (!HOLD(k)) n++; return n; })();   // 12: a multiple of the 3 names
+const off = t => { let s = -3; for (let k = -4; k < STEPS; k++) if (!HOLD(k)) s += spring(t - k * BEAT, 150, 20); return s; };   // off(DUR) = off(0) + NSTEP
 function docIcon(x, y, s, on) {   // a Word-type doc tile (generic, no third-party logo)
   g.fillStyle = on ? P.violet : P.doc; rrect(x, y - s / 2, s, s, 14 * u); g.fill();
   stroke('rgba(255,255,255,.9)', 3 * u); const a = x + s * .3, b = x + s * .7;
@@ -84,154 +76,70 @@ function folderGlyph(x, y, s) {
   g.fillStyle = P.violet; const fx = x + s * .2, fy = y + s * .3, fw = s * .6, fh = s * .44;
   rrect(fx, fy, fw * .45, fh * .3, 3 * u); g.fill(); rrect(fx, fy + fh * .15, fw, fh * .85, 5 * u); g.fill();
 }
-function avatar(x, y, r, ini, col) {
-  g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-  g.strokeStyle = P.white; g.lineWidth = 3 * u; g.stroke();
-  noProbe(() => text(ini, x, y + 1, r * .78, 700, P.white, 'center', 0));
-}
-function caret(x, y, h, col, ini, a) {   // a co-editor's live caret with an initials flag
-  g.save(); g.globalAlpha *= a; g.fillStyle = col; g.fillRect(x - 1.5 * u, y - h / 2, 3 * u, h);
-  const fw = 40 * u, fh = 26 * u; rrect(x - 1.5 * u, y - h / 2 - fh + 2 * u, fw, fh, 7 * u); g.fill();
-  noProbe(() => text(ini, x + fw / 2 - 1.5 * u, y - h / 2 - fh / 2 + 3 * u, 17 * u, 700, P.white, 'center', 0));
-  g.restore();
-}
-const EDITORS = [['NP', '#C2410C'], ['PR', '#0F766E'], ['AL', '#7E22CE']];
-function docsGrad(x, y, w, h, r) { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#3F7BF0'); gr.addColorStop(1, '#2A5ED0'); g.fillStyle = gr; rrect(x, y, w, h, r); g.fill(); }
-function pill(s, x, y, dot, px = 28 * u, align = 'left') {   // hero pill: white, soft shadow, coloured dot + label
-  const w = tw(s, px, 600, -.01) + px * 2.1, h = px * 1.9, x0 = align === 'left' ? x : x - w;
-  g.save(); g.shadowColor = 'rgba(40,36,120,.18)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 8 * u; g.fillStyle = '#fff'; rrect(x0, y - h / 2, w, h, h / 2); g.fill(); g.restore();
-  g.fillStyle = dot; g.beginPath(); g.arc(x0 + px * .8, y, px * .2, 0, 7); g.fill();
-  text(s, x0 + px * 1.3, y + 1, px, 600, P.ink, 'left', -.01); return w;
-}
-function arrow(x, y, col, ini, a) {   // a named live cursor
-  if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, y); const k = 1.9 * u; g.scale(k, k);
-  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 28); g.lineTo(7.5, 21.5); g.lineTo(12.5, 32); g.lineTo(17, 30); g.lineTo(12, 19.5); g.lineTo(21.5, 19.5); g.closePath();
-  g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.2)'; g.shadowBlur = 6; g.fill(); g.shadowColor = 'transparent'; g.stroke();
-  g.restore();
-  g.save(); g.globalAlpha *= a; const fw = 64 * u, fh = 40 * u, fx = x + 32 * u, fy = y + 50 * u; g.fillStyle = col; rrect(fx, fy, fw, fh, fh / 2); g.fill();
-  noProbe(() => text(ini, fx + fw / 2, fy + fh / 2 + 1, 23 * u, 700, '#fff', 'center', 0)); g.restore();
-}
-function drawOne(t) {   // the ONE file: a Docs-blue hero tile, its label pill, three co-editors' live cursors
-  const m = merge(t); if (m <= .55) return;
-  const a = clamp((m - .55) / .3), { cx, cy, s } = TILE, imp = t < 6 ? spring(t - K.merge - .3, 220, 13) : 1, z = lerp(.92, 1, clamp(imp));
-  g.save(); g.globalAlpha = a; g.translate(cx, cy); g.scale(z, z); g.translate(-cx, -cy);
-  g.save(); g.shadowColor = 'rgba(42,94,208,.4)'; g.shadowBlur = 60 * u; g.shadowOffsetY = 22 * u; docsGrad(cx - s / 2, cy - s / 2, s, s, s * .24); g.restore();
-  // white doc glyph
-  const gw = s * .36, gh = s * .46, gx = cx - gw / 2, gy = cy - gh / 2, fold = gw * .32;
-  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(gx, gy + 8 * u); g.quadraticCurveTo(gx, gy, gx + 8 * u, gy); g.lineTo(gx + gw - fold, gy); g.lineTo(gx + gw, gy + fold); g.lineTo(gx + gw, gy + gh - 8 * u); g.quadraticCurveTo(gx + gw, gy + gh, gx + gw - 8 * u, gy + gh); g.lineTo(gx + 8 * u, gy + gh); g.quadraticCurveTo(gx, gy + gh, gx, gy + gh - 8 * u); g.closePath(); g.fill();
-  g.fillStyle = '#2A5ED0'; [.42, .58, .74].forEach((k, i) => rrect(gx + gw * .18, gy + gh * k, gw * (i === 2 ? .4 : .64), 7 * u, 3.5 * u) || g.fill());
-  g.restore();
-  // label pill, overlapping the tile's top-left corner (hero)
-  const pa = clamp((m - .75) / .25); if (pa > 0) { g.save(); g.globalAlpha = pa; g.translate(0, (1 - out4(pa)) * 16 * u); const f = () => pill(C.one, cx - s / 2 - 70 * u, cy - s / 2 + 26 * u, '#3F7BF0'); pa > .5 ? f() : noProbe(f); g.restore(); }
-  // three co-editors: each cursor works on the file (moves between spots on the page, one move per beat)
-  EDITORS.forEach(([ini, col], k) => {
-    const st = K.merge + .5 + k * .18, ca = t < 6 ? clamp((t - st) / .2) : 1 - clamp((t - K.split) / .2);
-    const spots = [[[.62, .12], [.78, .34], [.66, .62]], [[-.78, .5], [-.62, .78], [-.82, .2]], [[.24, .5], [-.06, .58], [.36, .44]]][k];
-    const bt = (t - st) / BEAT, i = Math.max(0, Math.floor(bt)), f = E.inOutCubic(clamp((bt - i) / .6));
-    const p0 = spots[i % 3], p1 = spots[(i + 1) % 3], px = cx + lerp(p0[0], p1[0], f) * s * .62, py = cy + lerp(p0[1], p1[1], f) * s * .62 - s * .1;
-    arrow(px, py, col, ini, a * ca);
-  });
-}
-const TILE = { cx: 540 * u, cy: 736 * u, s: 290 * u };
 function drawCard(t) {
-  const m = merge(t); if (m >= .999) return;
-  const mm = E.inOutCubic(clamp(m / .8));   // the card shrinks into the tile
-  const x = lerp(CARD.x, TILE.cx - TILE.s / 2, mm), y = lerp(CARD.y, TILE.cy - TILE.s / 2, mm), w = lerp(CARD.w, TILE.s, mm), h = lerp(CARD.h, TILE.s, mm), r = lerp(CARD.r, TILE.s * .24, mm), head = CARD.head;
-  g.save(); g.globalAlpha = 1 - clamp((m - .6) / .3);
+  const { x, y, w, h, r, head } = CARD;
   shadowCard(x, y, w, h, r, 60, .12);
-  if (m > 0) { g.save(); g.globalAlpha *= clamp(m * 1.6); docsGrad(x, y, w, h, r); g.restore(); }
-  g.save(); rrect(x, y, w, h, r); g.clip(); g.globalAlpha *= 1 - clamp(m * 2.2);
+  g.save(); rrect(x, y, w, h, r); g.clip();
   folderGlyph(x + 30 * u, y + 26 * u, 60 * u);
   text(C.space, x + 110 * u, y + 57 * u, 32 * u, 700, P.ink, 'left', -.01);
   g.fillStyle = P.grey; [0, 1, 2].forEach(i => { g.beginPath(); g.arc(x + w - 46 * u, y + (46 + i * 10) * u, 2.6 * u, 0, 7); g.fill(); });
   g.fillStyle = P.line; g.fillRect(x, y + head, w, 2 * u);
-  const by = y + head + 2 * u, bh = h - head - 2 * u, cy = by + bh / 2, lx = x + 22 * u, lw = w - 44 * u;
-  const topY = by + 60 * u;
+  // list body
+  const by = y + head + 2 * u, bh = h - head - 2 * u, cy = by + bh / 2;
   g.save(); g.beginPath(); g.rect(x, by, w, bh); g.clip();
-  // ---- the copies (fade + converge onto the one row as m -> 1)
-  if (m < 1) {
-    const o = off(t), first = Math.floor(o) - 3;
-    for (let i = first; i <= first + 7; i++) {
-      const d = i - o, ry0 = cy + d * LIST.pitch, ad = Math.abs(d);
-      const ry = lerp(ry0, topY + clamp(d, -2, 2) * 8 * u, m);
-      if (ry < by - LIST.h || ry > by + bh + LIST.h) continue;
-      const [, name] = ROWS[((i % ROWS.length) + ROWS.length) % ROWS.length];
-      const f = clamp(1 - ad * 1.4), on = f > .5, a = clamp(1 - Math.pow(ad / 2.4, 3)) * (1 - m) ** 1.4;
-      const inside = ry - 30 * u > by && ry + 30 * u < by + bh && m < .35;
-      const row = () => {
-        g.save(); g.globalAlpha = a;
-        if (f > 0) { g.save(); g.globalAlpha = a * f; g.fillStyle = P.lilac; rrect(lx, ry - LIST.h / 2, lw, LIST.h, 18 * u); g.fill();
-          g.fillStyle = P.violet; rrect(lx, ry - 22 * u, 6 * u, 44 * u, 3 * u); g.fill(); g.restore(); }
-        docIcon(lx + 22 * u, ry, 50 * u, on);
-        text(name, lx + 94 * u, ry + 1 * u, 30 * u, on ? 650 : 500, P.ink, 'left', -.01);
-        const tg = clamp(f * 1.6 - .4) * (1 - clamp(m * 3)), rx = lx + lw - 20 * u;
-        if (tg > 0) {
-          const cw = tw(C.tag, 26 * u, 650, -.01) + 34 * u, sc = lerp(.6, 1, tg);
-          g.save(); g.translate(rx - cw / 2, ry); g.scale(sc, sc); g.globalAlpha *= tg;
-          g.shadowColor = 'rgba(89,81,255,.4)'; g.shadowBlur = 16 * u; g.shadowOffsetY = 5 * u;
-          g.fillStyle = P.violet; rrect(-cw / 2, -22 * u, cw, 44 * u, 22 * u); g.fill(); g.shadowColor = 'transparent';
-          text(C.tag, 0, 1, 26 * u, 650, P.white, 'center', -.01); g.restore();
-        }
-        if (!on && f <= 0) { g.fillStyle = P.line; g.fillRect(lx + 94 * u, ry + LIST.pitch / 2, lw - 94 * u, 2 * u); }
-        g.restore();
-      };
-      inside ? row() : noProbe(row);
-    }
+  const o = off(t), first = Math.floor(o) - 3, lx = x + 22 * u, lw = w - 44 * u;
+  for (let i = first; i <= first + 7; i++) {
+    const d = i - o, ry = cy + d * LIST.pitch, ad = Math.abs(d);
+    if (ry < by - LIST.h || ry > by + bh + LIST.h) continue;
+    const [, name] = ROWS[((i % ROWS.length) + ROWS.length) % ROWS.length];
+    const f = clamp(1 - ad * 1.4), on = f > .5, a = clamp(1 - Math.pow(ad / 2.4, 3));
+    const inside = ry - 30 * u > by && ry + 30 * u < by + bh;   // fully visible rows are probed; the clipped edge rows are scenery
+    const row = () => {
+      g.save(); g.globalAlpha = a;
+      if (f > 0) { g.save(); g.globalAlpha = a * f; g.fillStyle = P.lilac; rrect(lx, ry - LIST.h / 2, lw, LIST.h, 18 * u); g.fill();
+        g.fillStyle = P.violet; rrect(lx, ry - 22 * u, 6 * u, 44 * u, 3 * u); g.fill(); g.restore(); }
+      docIcon(lx + 22 * u, ry, 50 * u, on);
+      text(name, lx + 94 * u, ry + 1 * u, 30 * u, on ? 650 : 500, P.ink, 'left', -.01);
+      const tg = clamp(f * 1.6 - .4), rx = lx + lw - 20 * u;
+            if (tg > 0) {
+        const cw = tw(C.tag, 26 * u, 650, -.01) + 34 * u, sc = lerp(.6, 1, spring(tg, 1, 1) * 0 + tg);
+        g.save(); g.translate(rx - cw / 2, ry); g.scale(sc, sc); g.globalAlpha *= tg;
+        g.shadowColor = 'rgba(89,81,255,.4)'; g.shadowBlur = 16 * u; g.shadowOffsetY = 5 * u;
+        g.fillStyle = P.violet; rrect(-cw / 2, -22 * u, cw, 44 * u, 22 * u); g.fill(); g.shadowColor = 'transparent';
+        text(C.tag, 0, 1, 26 * u, 650, P.white, 'center', -.01); g.restore();
+      }
+      if (!on && f <= 0) { g.fillStyle = P.line; g.fillRect(lx + 94 * u, ry + LIST.pitch / 2, lw - 94 * u, 2 * u); }
+      g.restore();
+    };
+    inside ? row() : noProbe(row);
   }
-  g.restore(); g.restore(); g.restore();
+  g.restore(); g.restore();
 }
 
-// ---------------------------------------------------------------- headline: question <-> answer, one upward current
-const WM_X0 = 49, WM_W = 153, CXC = 540 * u;
-function lineWithHiC(s, hi, cx, y, px, wt, col, hiCol, ls = -.045) { const w = tw(s.replace(hi, ''), px, wt, ls) + tw(hi, px, Math.max(wt, 700), ls); lineWithHi(s, hi, cx - w / 2, y, px, wt, col, hiCol, ls); }
-const out4 = k => 1 - Math.pow(1 - k, 4);
-function swapState(t) {   // returns [question {a,dy}, answer {a,dy}] for one line with stagger s
-  return s => {
-    const D = 70 * u;
-    if (t < 6) { const p = ease(t, K.merge + s, K.merge + s + .42, E.inOutCubic); return [{ a: 1 - clamp(p * 2.2), dy: -p * D }, { a: clamp(p * 2.2 - 1.2), dy: (1 - p) * D }]; }
-    const p = ease(t, K.split + s, K.split + s + .42, E.inOutCubic); return [{ a: clamp(p * 2.2 - 1.2), dy: (1 - p) * D }, { a: 1 - clamp(p * 2.2), dy: -p * D }];
-  };
-}
-function drawHeadline(t) {
-  const px = 128 * u, y1 = 332 * u, y2 = y1 + px * .96, sw = swapState(t);
-  const put = (st, fn) => { if (st.a <= 0) return; g.save(); g.globalAlpha = st.a; g.translate(0, st.dy); st.a > .5 ? fn() : noProbe(fn); g.restore(); };
-  const [q1, a1] = sw(0), [q2, a2] = sw(.06);
-  put(q1, () => text(C.head1, CXC, y1, px, 700, P.ink, 'center', -.045));
-  put(q2, () => lineWithHiC(C.head2, C.hi, CXC, y2, px, 700, P.ink, P.violet));
-  put(a1, () => text(C.ans2a, CXC, y1, px, 700, P.violet, 'center', -.045));
-  put(a2, () => text(C.ans2b, CXC, y2, px, 700, P.ink, 'center', -.045));
-}
-// ---------------------------------------------------------------- answer + offer: builds after the merge, leaves upward at the split
-function enter(t, at) {   // rise in from below; leave upward with the split
-  if (t < 6) { const p = clamp((t - at) / .5); return { a: clamp(p * 1.8), dy: (1 - out4(p)) * 34 * u }; }
-  const p = clamp((t - K.split) / .3); return { a: 1 - p, dy: -p * 34 * u };
-}
-function drawOffer(t) {
-  if (t < K.merge || (t >= 6 && t > K.split + .3)) return;
-  const put = (st, fn) => { if (st.a <= 0) return; g.save(); g.globalAlpha = st.a; g.translate(0, st.dy); st.a > .5 ? fn() : noProbe(fn); g.restore(); };
-  put(enter(t, K.ans), () => text(C.ans1, CXC, 984 * u, 42 * u, 500, P.ink2, 'center', -.02));
-  put(enter(t, K.chip), () => {   // "US$1 first month" chip, above the CTA row
-    const cpx = 28 * u, cw = tw(C.chip, cpx, 650, -.01) + 44 * u, ch = 54 * u, cy = 1062 * u, x = CXC - cw / 2;
-    g.fillStyle = P.lilac; rrect(x, cy - ch / 2, cw, ch, ch / 2); g.fill();
-    g.strokeStyle = 'rgba(89,81,255,.35)'; g.lineWidth = 2 * u; rrect(x, cy - ch / 2, cw, ch, ch / 2); g.stroke();
-    text(C.chip, CXC, cy + 1, cpx, 650, P.indigo, 'center', -.01);
-  });
-  const ly = 1146 * u, T = 76 * u, im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, logoW = T * 1.18 + ww;
-  const cpx = 34 * u, cw = tw(C.cta, cpx, 650) + 116 * u, ch = 88 * u, gap = 56 * u, rx = CXC - (logoW + gap + cw) / 2, cx = rx + logoW + gap;
-  put(enter(t, K.row), () => { appIcon(rx + T / 2, ly, T);
-    if (im) { const k = im.naturalWidth / 202; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, rx + T * 1.18, ly - wh * .55, ww, wh); } });
-  put(enter(t, K.row + .08), () => {
-    g.save(); g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.restore();
-    text(C.cta, cx + 34 * u, ly + 1, cpx, 650, P.white, 'left', -.02);
-    const nx = cx + cw - 60 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 26 * u, ly); g.moveTo(nx + 15 * u, ly - 11 * u); g.lineTo(nx + 26 * u, ly); g.lineTo(nx + 15 * u, ly + 11 * u); g.stroke();
-  });
-  put(enter(t, K.price), () => text(C.price, CXC, 1222 * u, 30 * u, 600, P.ink2, 'center', -.01));
+// ---------------------------------------------------------------- static block
+const WM_X0 = 49, WM_W = 153;
+function drawStatic() {
+  const px = 128 * u;
+  text(C.head1, X0 - 6 * u, 332 * u, px, 700, P.ink, 'left', -.045);
+  lineWithHi(C.head2, C.hi, X0 - 6 * u, 332 * u + px * .96, px, 700, P.ink, P.violet);
+  text(C.ans1, X0, 968 * u, 36 * u, 500, P.ink2, 'left', -.02);
+  lineWithHi(C.ans2, 'One version', X0, 1024 * u, 50 * u, 700, P.ink, P.violet, -.03);
+  
+  // icon + wordmark lockup and the CTA, one line
+  const ly = 1118 * u, T = 76 * u, im = IM.wordmark;
+  text(C.price, X0, 1196 * u, 29 * u, 600, P.ink2, 'left', -.01);   // script: price under the logo + button row
+  appIcon(X0 + T / 2, ly, T);
+  if (im) { const wh = T * .52, ww = wh * WM_W / 40, k = im.naturalWidth / 202; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, X0 + T * 1.18, ly - wh * .55, ww, wh); }
+  const cpx = 34 * u, cw = tw(C.cta, cpx, 650) + 116 * u, ch = 88 * u, cx = X1 - cw;
+  g.save(); g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.restore();
+  text(C.cta, cx + 34 * u, ly + 1, cpx, 650, P.white, 'left', -.02);
+  const nx = X1 - 60 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 26 * u, ly); g.moveTo(nx + 15 * u, ly - 11 * u); g.lineTo(nx + 26 * u, ly); g.lineTo(nx + 15 * u, ly + 11 * u); g.stroke();
 }
 
 function draw(T) {
   const t = loopT(T, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  ground(t); drawCard(t); drawOne(t); drawHeadline(t); drawOffer(t);
+  ground(t); drawCard(t); drawStatic();
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
