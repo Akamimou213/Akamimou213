@@ -1,0 +1,122 @@
+{
+ "_doc": "Drumee C08 v3 'Which one is final?' 9:16 seamless 8 s loop, hero-film look (white, lilac glows, native Files card, icon + wordmark lockup). 120 BPM, one row step per beat.",
+ "name": "C08-whichfinal-v3-916",
+ "bpm": 120,
+ "duration": 8.0,
+ "fps": 30,
+ "loop": true,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "mark": "assets/brand/mark-white.svg",
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "palette": {
+  "ground": "#FFFFFF",
+  "ink": "#14123A",
+  "ink2": "#3A3754",
+  "grey": "#6E6B86",
+  "line": "#ECEBF3",
+  "violet": "#5951FF",
+  "indigo": "#433CC6",
+  "deep": "#2F2B99",
+  "lilac": "#F1F0FF",
+  "lilac2": "#B2ADFF",
+  "white": "#FFFFFF",
+  "doc": "#2F6FE4"
+ },
+ "rows": [
+  [
+   "DOC",
+   "Proposal_v2.docx",
+   "9:02"
+  ],
+  [
+   "DOC",
+   "Proposal_FINAL.docx",
+   "9:47"
+  ],
+  [
+   "DOC",
+   "Proposal_v4_client.docx",
+   "10:31"
+  ],
+  [
+   "DOC",
+   "Proposal_v2_final.docx",
+   "11:15"
+  ],
+  [
+   "DOC",
+   "Proposal_FINAL(1).docx",
+   "12:40"
+  ],
+  [
+   "DOC",
+   "Proposal_v4_USE-THIS.docx",
+   "1:58"
+  ],
+  [
+   "DOC",
+   "Proposal_v3_FINAL-final.docx",
+   "3:12"
+  ],
+  [
+   "DOC",
+   "Proposal_FINAL_v2(3).docx",
+   "4:36"
+  ]
+ ],
+ "steps_per_loop": 16,
+ "copy": {
+  "en": {
+   "head1": "Which one",
+   "head2": "is final?",
+   "ans1": "Co-edit Word files in the browser.",
+   "ans2": "One version for the team.",
+   "tag": "final?",
+   "cta": "Start for US$1",
+   "price": "US$1 first month, then US$29/month for up to 10 people",
+   "space": "Harbor Coffee",
+   "folder": "Proposals",
+   "folderMeta": "8 files",
+   "hi": "final?"
+  }
+ },
+ "sources": {
+  "head1+head2": "December plan v6, agency pain column: \"which version is final?\" (tightened to a 3-word hook)",
+  "ans1+ans2": "Iris review 7 Dec: 'Co-edit Word files in the browser. One version for the team.'",
+  "cta": "Landing page button 'Start for $1'",
+  "tag": "ours",
+  "rows": "ours: generic file names, times and types; no people, brands or data",
+  "wordmark": "official Drumee wordmark SVG (indigo mark, dark letters) from drumee.com",
+  "music": "original, music.py (no stock, no sample)",
+  "price": "Agreed price line (Iris, 7 Dec)"
+ },
+ "icons": {
+  "file": [
+   "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+   "M14 2v5a1 1 0 0 0 1 1h5",
+   "M16 13H8",
+   "M16 17H8"
+  ]
+ }
+}
