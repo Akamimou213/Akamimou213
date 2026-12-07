@@ -40,6 +40,7 @@ function cursor(x, y, press = 0, a = 1) {
   g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 30); g.lineTo(8, 23); g.lineTo(13, 34); g.lineTo(18, 32); g.lineTo(13, 21); g.lineTo(23, 21); g.closePath();
   g.fillStyle = '#111'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 6; g.fill(); g.shadowColor = 'transparent'; g.stroke(); g.restore();
 }
+function skel(x, y, w, h = 16 * u, col = '#E4E3EE') { g.fillStyle = col; rrect(x, y - h / 2, w, h, h / 2); g.fill(); }   // UI placeholder line (no invented copy)
 function stroke(col, lw) { g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; }
 // the app icon (brand file): violet gradient rounded square + white cloud mark
 function appIcon(x, y, s, a = 1, r = s * .24) {
@@ -79,13 +80,16 @@ function strikeLine(s, sub, x, y, px, wt, k) {
   if (k <= 0) return; const i = s.indexOf(sub), x0 = x + tw(s.slice(0, i), px, wt, -.03) - 4 * u, x1 = x + tw(s.slice(0, i + sub.length), px, wt, -.03) + 4 * u;
   stroke(P.violet, Math.max(5, px * .09) * u / u); g.beginPath(); g.moveTo(x0, y + 2 * u); g.lineTo(lerp(x0, x1, k), y + 2 * u); g.stroke();
 }
-function rise(t, t0, d = 36) { const sp = spring(t - t0, 300, 22); return { a: clamp((t - t0) / .12), dy: (1 - sp) * d * u }; }
+function rise(t, t0, d = 36) { const sp = spring(t - t0, 300, 22); return { a: t < t0 ? 0 : .35 + .65 * clamp((t - t0) / .1), dy: (1 - sp) * d * u }; }
 function drawHeadline(t) {
   const P0 = TL.pairs;
   // hook: both lines on frame 0
-  if (t < P0[0].t + .3) {
-    const out = ease(t, P0[0].t - .05, P0[0].t + .22, E.inCubic);
-    g.save(); g.globalAlpha = 1 - out; g.translate(0, -out * 60 * u);
+  const hk = P0[0].bigT;   // the hook hands over to the first line in one upward move
+  if (t < hk) {
+    const out = ease(t, hk - .26, hk, E.inCubic), fade = clamp((t - (hk - .26)) / .22);
+    g.save(); g.globalAlpha = 1 - fade; g.translate(0, -out * 70 * u);
+    const pk = clamp(t / hk), push = 1 + .07 * (.5 - .5 * Math.cos(Math.PI * pk));   // camera with intent: a slow push into the hook until it hands over
+    g.translate(X0, HY + 60 * u); g.scale(push, push); g.translate(-X0, -(HY + 60 * u));
     const px = 128 * u, lh = px * 1.02;
     text('You started', X0 - 4 * u, HY - 40 * u, px, 700, P.ink, 'left', -.045);
     lineWithHi('a business.', 'business.', X0 - 4 * u, HY - 40 * u + lh, px, 700, P.ink, P.violet);
@@ -96,44 +100,30 @@ function drawHeadline(t) {
   }
   // the three pairs: big line rises on its word, small grey line on "not", the strike on the chore
   P0.forEach((p, k) => {
-    const next = P0[k + 1] ? P0[k + 1].t : TL.wall[0]; if (t < p.t - .05 || t > next + .3) return;
-    const out = ease(t, next - .05, next + .22, E.inCubic);
-    g.save(); g.globalAlpha = 1 - out; g.translate(0, -out * 60 * u);
-    const px = fit(p.big, 120 * u, 700, X1 - X0), r1 = rise(t, p.bigT);
+    const next = P0[k + 1] ? P0[k + 1].t : TL.wall[0] - .02; if (t < p.bigT - .01 || t >= next) return;
+    const out = ease(t, next - .26, next, E.inCubic), fade = clamp((t - (next - .26)) / .22);
+    g.save(); g.globalAlpha = 1 - fade; g.translate(0, -out * 70 * u);
+    const px = fit(p.big, 120 * u, 700, X1 - X0), r1 = rise(t, p.bigT, 70);
     g.save(); g.globalAlpha *= r1.a; lineWithHi(p.big, p.hi, X0, HY + r1.dy, px, 700, P.ink, P.violet); g.restore();
-    if (t >= p.smallT - .02) { const r2 = rise(t, p.smallT - .02, 24), px2 = 68 * u, y2 = HY + 112 * u;
+    const sT = Math.min(p.smallT - .02, p.bigT + .18);   // the whole line reads early; the strike lands on the VO word
+    if (t >= sT) { const r2 = rise(t, sT, 50), px2 = 68 * u, y2 = HY + 112 * u;
       g.save(); g.globalAlpha *= r2.a; text(p.small, X0, y2 + r2.dy, px2, 500, P.grey, 'left', -.03); g.restore();
       strikeLine(p.small, p.small.replace(/^not /, '').replace(/\.$/, ''), X0, y2, px2, 500, ease(t, p.strike[0], p.strike[1], E.outCubic)); }
     g.restore();
   });
 }
 
-// ---------------------------------------------------------------- hook: the help-desk pings (scenery under the headline)
-function drawPings(t) {
-  const out = ease(t, TL.hook.strike[0] + .1, TL.pairs[0].t + .05, E.inCubic); if (out >= 1) return;
-  C.pings.forEach(([ini, who, msg, col], k) => {
-    const t0 = TL.hook.pings[k]; if (t < t0) return;
-    const sp = t0 < 0 ? 1 : spring(t - t0, 320, 20), x = X0 + (k % 2 ? 70 : 0) * u, y = 760 * u + k * 120 * u;
-    g.save(); g.globalAlpha = clamp((t - t0) / .08) * (1 - out); g.translate(x, y + (1 - sp) * 40 * u + out * 50 * u);
-    const bw = tw(msg, 33 * u, 500, -.01) + 64 * u;
-    avatar(30 * u, 22 * u, 30 * u, ini, col);
-    text(who, 76 * u, -6 * u, 24 * u, 600, P.grey, 'left', 0);
-    g.fillStyle = '#F3F2F7'; rrect(76 * u, 18 * u, bw, 72 * u, 26 * u); g.fill();
-    text(msg, 108 * u, 55 * u, 33 * u, 500, P.ink, 'left', -.01);
-    g.restore();
-  });
-}
-
 // ---------------------------------------------------------------- the one card (scenes 2-4): Harbor Coffee channel -> file drop -> task -> share link
+const ASKW = 500 * u;   // Paolo's bubble width (skeleton)
 const CARD = { x: 96 * u, y: 600 * u, w: 888 * u, h: 600 * u, r: 34 * u };
 function cardRect(t) {   // rises in at scene 2; at the wall it grows to full frame
-  const inK = spring(t - TL.pairs[0].t + .05, 240, 22), grow = ease(t, TL.wall[0], TL.wall[0] + .32, E.inOutCubic);
-  return { x: lerp(CARD.x, 0, grow), y: lerp(CARD.y + (1 - inK) * 160 * u, 0, grow), w: lerp(CARD.w, W, grow), h: lerp(CARD.h, H, grow), r: lerp(CARD.r, 0, grow), a: clamp((t - TL.pairs[0].t + .05) / .12), grow };
+  const C0 = TL.pairs[0].bigT - .06, inK = spring(t - C0, 240, 22), grow = ease(t, TL.wall[0], TL.wall[0] + .32, E.inOutCubic);
+  return { x: lerp(CARD.x, 0, grow), y: lerp(CARD.y + (1 - inK) * 160 * u, 0, grow), w: lerp(CARD.w, W, grow), h: lerp(CARD.h, H, grow), r: lerp(CARD.r, 0, grow), a: t < C0 ? 0 : .35 + .65 * clamp((t - C0) / .1), grow };
 }
 function fileRow(x, y, w, a = 1) {   // Brand_guide.pdf attachment row
   g.save(); g.globalAlpha *= a; g.fillStyle = P.white; rrect(x, y, w, 92 * u, 18 * u); g.fill(); stroke('rgba(20,18,58,.1)', 1.5 * u); rrect(x, y, w, 92 * u, 18 * u); g.stroke();
   g.fillStyle = P.orange; rrect(x + 18 * u, y + 18 * u, 56 * u, 56 * u, 14 * u); g.fill(); noProbe(() => text(C.fileKind, x + 46 * u, y + 47 * u, 18 * u, 700, '#fff', 'center', 0, MONO));
-  text(C.file, x + 92 * u, y + 34 * u, 28 * u, 600, P.ink, 'left', -.01); text(C.fileMeta, x + 92 * u, y + 64 * u, 22 * u, 500, P.grey, 'left', 0);
+  skel(x + 92 * u, y + 36 * u, 230 * u, 18 * u, '#D9D8E6'); skel(x + 92 * u, y + 64 * u, 150 * u, 14 * u);
   // share glyph at the right
   const sx = x + w - 44 * u, sy = y + 46 * u; stroke(P.grey, 2.6 * u);
   g.beginPath(); g.arc(sx + 9 * u, sy - 10 * u, 5 * u, 0, 7); g.arc(sx - 9 * u, sy, 5 * u, 0, 7); g.stroke(); g.beginPath(); g.arc(sx + 9 * u, sy + 10 * u, 5 * u, 0, 7); g.stroke();
@@ -141,17 +131,17 @@ function fileRow(x, y, w, a = 1) {   // Brand_guide.pdf attachment row
   g.restore();
 }
 function drawCard(t) {
-  if (t < TL.pairs[0].t - .05) return;
+  if (t < TL.pairs[0].bigT - .06) return;
   const R = cardRect(t); if (R.grow >= 1) return;
   g.save(); g.globalAlpha = R.a;
-  shadowCard(R.x, R.y, R.w, R.h, R.r, 60, .12, R.grow > 0 ? `rgb(${Math.round(lerp(255, 89, R.grow))},${Math.round(lerp(255, 81, R.grow))},255)` : P.white);
+  shadowCard(R.x, R.y, R.w, R.h, R.r, 60, .12, R.grow > 0 ? `rgb(${Math.round(lerp(255, 89, clamp(R.grow * 3)))},${Math.round(lerp(255, 81, clamp(R.grow * 3)))},255)` : P.white);
   if (R.grow > .02) { g.restore(); return; }
-  g.globalAlpha *= 1 - ease(t, TL.wall[0] - .14, TL.wall[0] + .01);
+  g.globalAlpha *= 1 - ease(t, TL.wall[0] - .08, TL.wall[0] + .02);
   const x = R.x, y = R.y, w = R.w;
   g.save(); rrect(x, y, w, R.h, R.r); g.clip();
   // header: workspace avatar, name, channel
   g.fillStyle = P.violet; rrect(x + 32 * u, y + 28 * u, 60 * u, 60 * u, 16 * u); g.fill(); noProbe(() => text('H', x + 62 * u, y + 59 * u, 30 * u, 700, '#fff', 'center', 0));
-  text(C.space, x + 112 * u, y + 46 * u, 30 * u, 700, P.ink, 'left', -.01); text(C.channel, x + 112 * u, y + 76 * u, 22 * u, 500, P.grey, 'left', 0);
+  text(C.space, x + 112 * u, y + 46 * u, 30 * u, 700, P.ink, 'left', -.01); skel(x + 112 * u, y + 80 * u, 140 * u, 13 * u);
   stroke(P.grey, 2.6 * u); rrect(x + w - 128 * u, y + 46 * u, 30 * u, 24 * u, 6 * u); g.stroke(); g.beginPath(); g.moveTo(x + w - 98 * u, y + 58 * u); g.lineTo(x + w - 86 * u, y + 50 * u); g.lineTo(x + w - 86 * u, y + 66 * u); g.closePath(); g.stroke();
   g.fillStyle = P.grey; [0, 1, 2].forEach(i => { g.beginPath(); g.arc(x + w - 46 * u, y + (48 + i * 10) * u, 2.6 * u, 0, 7); g.fill(); });
   g.fillStyle = P.line; g.fillRect(x, y + 116 * u, w, 2 * u);
@@ -166,20 +156,19 @@ function drawCard(t) {
     g.fillStyle = `rgba(89,81,255,${.03 + .05 * hot})`; rrect(zx, zy, zw, zh, 24 * u); g.fill();
     g.setLineDash([12 * u, 10 * u]); stroke(`rgba(89,81,255,${.45 + .4 * hot})`, 2.5 * u); rrect(zx, zy, zw, zh, 24 * u); g.stroke(); g.setLineDash([]);
     g.fillStyle = P.violet; g.beginPath(); g.arc(zx + zw / 2, zy + 160 * u, 34 * u, 0, 7); g.fill(); stroke('#fff', 4 * u); g.beginPath(); g.moveTo(zx + zw / 2, zy + 176 * u); g.lineTo(zx + zw / 2, zy + 146 * u); g.moveTo(zx + zw / 2 - 12 * u, zy + 157 * u); g.lineTo(zx + zw / 2, zy + 145 * u); g.lineTo(zx + zw / 2 + 12 * u, zy + 157 * u); g.stroke();
-    text(C.drop, zx + zw / 2, zy + 240 * u, 26 * u, 500, P.grey, 'center', 0); g.restore(); }
+    skel(zx + zw / 2 - 130 * u, zy + 240 * u, 260 * u, 16 * u); g.restore(); }
   // 2) Nina's message with the file
   if (t >= K.msg) { const r = rise(t, K.msg, 30); g.save(); g.globalAlpha *= r.a; g.translate(0, r.dy);
-    const head = () => { text('Today', x + w / 2, by + 52 * u, 22 * u, 500, P.grey, 'center', 0);
-      avatar(x + 66 * u, by + 120 * u, 28 * u, 'NP', P.orange); text(C.msg1Who, x + 110 * u, by + 108 * u, 24 * u, 650, P.ink, 'left', 0); text('9:48 AM', x + 110 * u + tw(C.msg1Who, 24 * u, 650, 0) + 14 * u, by + 108 * u, 22 * u, 500, P.grey, 'left', 0); };
+    const head = () => { avatar(x + 66 * u, by + 120 * u, 28 * u, 'NP', P.orange); text(C.msg1Who, x + 110 * u, by + 108 * u, 24 * u, 650, P.ink, 'left', 0); };
     if (by + 108 * u < y + 140 * u) noProbe(head); else head();   // scrolled under the header: hidden by the clip
     fileRow(x + 110 * u, by + 134 * u, 560 * u);
-    g.fillStyle = '#F3F2F7'; rrect(x + 110 * u, by + 244 * u, tw(C.msg1, 28 * u, 500, -.01) + 48 * u, 62 * u, 22 * u); g.fill(); text(C.msg1, x + 134 * u, by + 276 * u, 28 * u, 500, P.ink, 'left', -.01);
+    g.fillStyle = '#F3F2F7'; rrect(x + 110 * u, by + 244 * u, 380 * u, 62 * u, 22 * u); g.fill(); skel(x + 134 * u, by + 276 * u, 320 * u, 16 * u, '#DAD9E6');
     g.restore(); }
   // 3) Paolo asks; hover toolbar + "Create task"; the To do card arrives
   if (t >= K.ask) { const r = rise(t, K.ask, 30), my = by + 340 * u; g.save(); g.globalAlpha *= r.a; g.translate(0, r.dy);
-    avatar(x + 66 * u, my + 30 * u, 28 * u, 'PR', P.teal); text(C.askWho, x + 110 * u, my + 18 * u, 24 * u, 650, P.ink, 'left', 0); text('9:52 AM', x + 110 * u + tw(C.askWho, 24 * u, 650, 0) + 14 * u, my + 18 * u, 22 * u, 500, P.grey, 'left', 0);
-    const bw = tw(C.ask, 28 * u, 500, -.01) + 48 * u, hov = ease(t, K.hover, K.hover + .12);
-    g.fillStyle = hov > 0 ? `rgb(${Math.round(lerp(243, 236, hov))},${Math.round(lerp(242, 235, hov))},${Math.round(lerp(247, 255, hov))})` : '#F3F2F7'; rrect(x + 110 * u, my + 42 * u, bw, 62 * u, 22 * u); g.fill(); text(C.ask, x + 134 * u, my + 74 * u, 28 * u, 500, P.ink, 'left', -.01);
+    avatar(x + 66 * u, my + 30 * u, 28 * u, 'PR', P.teal); skel(x + 110 * u, my + 18 * u, 130 * u, 16 * u, '#D9D8E6');
+    const bw = ASKW, hov = ease(t, K.hover, K.hover + .12);
+    g.fillStyle = hov > 0 ? `rgb(${Math.round(lerp(243, 236, hov))},${Math.round(lerp(242, 235, hov))},${Math.round(lerp(247, 255, hov))})` : '#F3F2F7'; rrect(x + 110 * u, my + 42 * u, bw, 62 * u, 22 * u); g.fill(); skel(x + 134 * u, my + 74 * u, bw - 48 * u, 16 * u, '#DAD9E6');
     if (hov > 0 && t < K.todo + .3) { const tx = x + 110 * u + bw - 190 * u, ty = my + 8 * u, ha = hov * (1 - ease(t, K.todo, K.todo + .2));
       g.save(); g.globalAlpha *= ha; shadowCard(tx, ty - 26 * u, 190 * u, 52 * u, 14 * u, 20, .12);
       [0, 1, 2, 3].forEach(i => { const ix = tx + 30 * u + i * 44 * u; stroke(i === 1 ? P.violet : P.grey, 2.4 * u); if (i === 1) { rrect(ix - 10 * u, ty - 11 * u, 20 * u, 22 * u, 4 * u); g.stroke(); g.beginPath(); g.moveTo(ix - 5 * u, ty); g.lineTo(ix - 1 * u, ty + 4 * u); g.lineTo(ix + 6 * u, ty - 5 * u); g.stroke(); } else { g.beginPath(); g.arc(ix, ty, 8 * u, 0, 7); g.stroke(); } });
@@ -189,9 +178,9 @@ function drawCard(t) {
   if (t >= K.todo && t < K.share + .3) { const sp = spring(t - K.todo, 260, 20), tx = x + w - 560 * u, ty = y + R.h - 236 * u + (1 - sp) * 200 * u, tw0 = 520 * u;
     g.save(); g.globalAlpha *= clamp((t - K.todo) / .08) * (1 - ease(t, K.share, K.share + .25)); shadowCard(tx, ty, tw0, 220 * u, 24 * u, 50, .16);
     g.fillStyle = P.violet; g.beginPath(); g.arc(tx + 36 * u, ty + 40 * u, 7 * u, 0, 7); g.fill(); text(C.todo, tx + 54 * u, ty + 41 * u, 22 * u, 600, P.grey, 'left', 0);
-    text(C.taskName, tx + 28 * u, ty + 96 * u, 30 * u, 700, P.ink, 'left', -.01);
-    g.fillStyle = '#EEEDFF'; const cw1 = tw(C.taskTag, 22 * u, 600, 0) + 44 * u; rrect(tx + 28 * u, ty + 140 * u, cw1, 44 * u, 22 * u); g.fill(); g.fillStyle = P.violet; g.beginPath(); g.arc(tx + 46 * u, ty + 162 * u, 5 * u, 0, 7); g.fill(); text(C.taskTag, tx + 58 * u, ty + 163 * u, 22 * u, 600, P.indigo, 'left', 0);
-    g.fillStyle = '#F3F2F7'; const cw2 = tw(C.taskDate, 22 * u, 600, 0) + 32 * u; rrect(tx + 40 * u + cw1, ty + 140 * u, cw2, 44 * u, 22 * u); g.fill(); text(C.taskDate, tx + 56 * u + cw1, ty + 163 * u, 22 * u, 600, P.ink2, 'left', 0);
+    skel(tx + 28 * u, ty + 96 * u, 330 * u, 20 * u, '#D3D2E2');
+    g.fillStyle = '#EEEDFF'; const cw1 = 110 * u; rrect(tx + 28 * u, ty + 140 * u, cw1, 44 * u, 22 * u); g.fill(); g.fillStyle = P.violet; g.beginPath(); g.arc(tx + 46 * u, ty + 162 * u, 5 * u, 0, 7); g.fill(); skel(tx + 60 * u, ty + 162 * u, 60 * u, 12 * u, '#C9C6F5');
+    g.fillStyle = '#F3F2F7'; const cw2 = 76 * u; rrect(tx + 40 * u + cw1, ty + 140 * u, cw2, 44 * u, 22 * u); g.fill(); skel(tx + 56 * u + cw1, ty + 162 * u, 44 * u, 12 * u);
     avatar(tx + tw0 - 50 * u, ty + 162 * u, 24 * u, 'NP', P.orange); g.restore(); }
   g.restore();
   // 4) share panel (expiry only)
@@ -200,14 +189,23 @@ function drawCard(t) {
     g.translate(px + pw / 2, py + ph / 2); const z = lerp(.92, 1, clamp(sp)); g.scale(z, z); g.translate(-(px + pw / 2), -(py + ph / 2));
     shadowCard(px, py, pw, ph, 28 * u, 60, .2);
     stroke(P.ink, 3 * u); const lx = px + 46 * u, ly = py + 60 * u; g.beginPath(); g.arc(lx - 6 * u, ly + 6 * u, 9 * u, Math.PI * .25, Math.PI * 1.75); g.stroke(); g.beginPath(); g.arc(lx + 6 * u, ly - 6 * u, 9 * u, Math.PI * 1.25, Math.PI * .75); g.stroke();
-    text(C.shareTitle, px + 76 * u, ly + 1 * u, 30 * u, 700, P.ink, 'left', -.01);
+    skel(px + 76 * u, ly + 1 * u, 300 * u, 20 * u, '#D3D2E2');
     const lw = tw(C.linkShare, 22 * u, 600, 0) + 32 * u; g.fillStyle = '#FDEAF5'; rrect(px + pw - 32 * u - lw, ly - 22 * u, lw, 44 * u, 22 * u); g.fill(); text(C.linkShare, px + pw - 32 * u - lw / 2, ly + 1 * u, 22 * u, 600, '#A8287A', 'center', 0);
     C.rows.forEach(([k, v], i) => { const ry = py + 140 * u + i * 76 * u; g.fillStyle = P.line; g.fillRect(px + 32 * u, ry - 38 * u, pw - 64 * u, 2 * u);
-      text(k, px + 32 * u, ry, 28 * u, 500, P.ink2, 'left', -.01); text(v, px + pw - 32 * u, ry, 28 * u, i ? 650 : 600, i ? P.ink : '#1A7F9C', 'right', -.01); });
+      text(k, px + 32 * u, ry, 28 * u, 500, P.ink2, 'left', -.01);
+      if (v) text(v, px + pw - 32 * u, ry, 28 * u, 650, P.ink, 'right', -.01);
+      else { const hl = ease(t, K.panel + .35, K.panel + .55); g.fillStyle = `rgba(137,228,246,${.35 + .35 * hl})`; rrect(px + pw - 32 * u - 150 * u, ry - 22 * u, 150 * u, 44 * u, 22 * u); g.fill();   // the expiry value (skeleton, lit)
+        stroke('#1A7F9C', 2.4 * u); const cx0 = px + pw - 32 * u - 124 * u; rrect(cx0 - 10 * u, ry - 10 * u, 20 * u, 20 * u, 4 * u); g.stroke(); g.beginPath(); g.moveTo(cx0 - 10 * u, ry - 3 * u); g.lineTo(cx0 + 10 * u, ry - 3 * u); g.stroke(); skel(cx0 + 22 * u, ry, 86 * u, 12 * u, '#5DB8CC'); } });
     const done = ease(t, K.copy + .05, K.copy + .2), bx = px + 32 * u, byy = py + ph - 116 * u, bw2 = pw - 64 * u, press = 1 - .04 * Math.sin(Math.PI * clamp((t - K.copy) / .16));
     g.save(); g.translate(bx + bw2 / 2, byy + 42 * u); g.scale(press, press); g.translate(-(bx + bw2 / 2), -(byy + 42 * u));
-    g.fillStyle = done > 0 ? `rgb(${Math.round(lerp(89, 25, done))},${Math.round(lerp(81, 120, done))},${Math.round(lerp(255, 61, done))})` : P.violet; rrect(bx, byy, bw2, 84 * u, 42 * u); g.fill();
-    text(done > .5 ? '✓  ' + C.copied : C.copy, bx + bw2 / 2, byy + 43 * u, 28 * u, 650, '#fff', 'center', 0); g.restore();
+    if (done < 1) { g.save(); g.globalAlpha *= 1 - done; g.fillStyle = P.indigo; rrect(bx, byy, bw2, 84 * u, 42 * u); g.fill();
+      const gx = bx + bw2 / 2 - tw(C.getLink, 28 * u, 650, 0) / 2 - 26 * u; stroke('#fff', 3 * u); g.beginPath(); g.arc(gx - 5 * u, byy + 47 * u, 8 * u, Math.PI * .25, Math.PI * 1.75); g.stroke(); g.beginPath(); g.arc(gx + 5 * u, byy + 37 * u, 8 * u, Math.PI * 1.25, Math.PI * .75); g.stroke();
+      text(C.getLink, bx + bw2 / 2 + 10 * u, byy + 43 * u, 28 * u, 650, '#fff', 'center', 0); g.restore(); }
+    if (done > 0) { g.save(); g.globalAlpha *= done; g.fillStyle = '#EEEDFF'; rrect(bx, byy, bw2, 84 * u, 42 * u); g.fill();   // the link field (as in the product)
+      const lx2 = bx + 44 * u, ly2 = byy + 42 * u; stroke(P.violet, 3 * u); g.beginPath(); g.arc(lx2 - 5 * u, ly2 + 5 * u, 8 * u, Math.PI * .25, Math.PI * 1.75); g.stroke(); g.beginPath(); g.arc(lx2 + 5 * u, ly2 - 5 * u, 8 * u, Math.PI * 1.25, Math.PI * .75); g.stroke();
+      skel(lx2 + 34 * u, ly2, lerp(120, 380, done) * u, 16 * u, '#C9C6F5');
+      const cx2 = bx + bw2 - 56 * u; stroke(P.violet, 2.6 * u); rrect(cx2 - 8 * u, ly2 - 8 * u, 18 * u, 22 * u, 4 * u); g.stroke(); rrect(cx2 - 2 * u, ly2 - 14 * u, 18 * u, 22 * u, 4 * u); g.stroke(); g.restore(); }
+    g.restore();
     g.restore(); }
   g.restore();
   // the dragged file chip (scenery: crosses the frame edge)
@@ -223,7 +221,7 @@ function drawCard(t) {
 function drawCursor(t) {
   const R = cardRect(t), x = CARD.x, y = CARD.y, w = CARD.w;
   const pts = [[K.drag[0] - .2, x + w + 120 * u, y + R.h + 260 * u], [K.drag[0], x + w + 120 * u, y + R.h + 200 * u], [K.drag[1], x + w / 2 + 160 * u, y + 380 * u], [K.drop + .3, x + w / 2 + 170 * u, y + 400 * u],
-    [K.hover, x + 560 * u, y + 116 * u - 120 * u + 340 * u + 82 * u], [K.create - .15, x + 110 * u + (tw(C.ask, 28 * u, 500, -.01) + 48 * u) - 116 * u, y + 116 * u - 120 * u + 340 * u + 18 * u],
+    [K.hover, x + 560 * u, y + 116 * u - 120 * u + 340 * u + 82 * u], [K.create - .15, x + 110 * u + ASKW - 116 * u, y + 116 * u - 120 * u + 340 * u + 18 * u],
     [K.create + .3, x + 620 * u, y + 520 * u], [K.share - .05, x + 110 * u + 560 * u - 44 * u, y + 116 * u - 120 * u + 134 * u + 52 * u], [K.panel + .3, x + 600 * u, y + 470 * u], [K.copy - .05, x + w / 2 + 60 * u, y + 70 * u + 470 * u - 70 * u], [TL.wall[0], x + w / 2 + 80 * u, y + 540 * u]];
   if (t < pts[0][0] || t > TL.wall[0]) return;
   let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++;
@@ -246,7 +244,7 @@ function drawWall(t) {
     for (let r = 0; r < rows; r++) { const y = 140 * u + r * 132 * u, dir = r % 2 ? 1 : -1, hiRow = r === 6;
       const s = C.wall.slice(r % C.wall.length).concat(C.wall).join('   ·   ');
       const x0 = -200 * u + dir * ty * 520 * u - (r * 173 % 400) * u;
-      if (hiRow) { const h = 'one workspace', hw = tw(h, px, 750, -.04); text(h, CX - hw / 2 + dir * ty * 60 * u, y, px, 750, '#fff', 'left', -.04);
+      if (hiRow) { const h = 'in one workspace', hw = tw(h, px, 750, -.04); text(h, CX - hw / 2 + dir * ty * 60 * u, y, px, 750, '#fff', 'left', -.04);
         g.globalAlpha *= .3; text(s, CX + hw / 2 + 60 * u + dir * ty * 60 * u, y, px, 600, '#fff', 'left', -.04); text(s, CX - hw / 2 - 60 * u - tw(s, px, 600, -.04) + dir * ty * 60 * u, y, px, 600, '#fff', 'left', -.04); g.globalAlpha /= .3; }
       else { g.globalAlpha *= .3; text(s, x0, y, px, 600, '#fff', 'left', -.04); g.globalAlpha /= .3; } }
   });
@@ -282,7 +280,7 @@ function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
   ground(t);
-  if (t < TL.wall[1] + .5) { drawPings(t); drawCard(t); drawHeadline(t); drawCursor(t); }
+  if (t < TL.wall[1] + .5) { drawCard(t); drawHeadline(t); drawCursor(t); }
   drawWall(t); drawEnd(t);
 }
 window.draw = window.seek = draw;

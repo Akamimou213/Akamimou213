@@ -1,4 +1,4 @@
-"""Sound effects for C12 v3 (15.6 s), on the picture's events in timeline.json. Deterministic.
+"""Sound effects for C12 v4 (17.5 s), on the picture's events in timeline.json. Deterministic.
 Usage: python3 -I sfx.py timeline.json out/sfx.wav"""
 import json, sys
 import numpy as np, soundfile as sf
@@ -26,8 +26,6 @@ def thud():
 def bloom():
     n = int(.9 * SR); t = np.arange(n) / SR; f = 70 + 50 * np.exp(-t / .06)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .25) * .8 + bp(rng.uniform(-1, 1, n), 2000, 9000) * env(n, .01, .12) * .35
-for k, p in enumerate(TL['hook']['pings']):
-    if p >= 0: put(p, pop(880 + 120 * k), .22, -.2 + .15 * k)
 put(TL['hook']['strike'][0], scratch(.36), .28)
 for p in TL['pairs']:
     put(p['t'] - .08, swish(.3), .12); put(p['bigT'], pop(620, .05), .2); put(p['strike'][0], scratch(p['strike'][1] - p['strike'][0] + .05), .26)
