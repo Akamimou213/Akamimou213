@@ -1,32 +1,51 @@
-# C11 v3 — Three words (13.2 s, 9:16, music only)
+# C11 v4 — Three words (20.2 s, 9:16, voice-over)
 
-- Look: C12 v3 hero film (white, lilac glow, native UI card, violet word wall, icon lockup)
-- Frame 0: "Describe your workday in three words." + three empty numbered rows
-- 1.4–3.3 s: the owner's week fills the rows ("Where's that file?" / "Who has access?" / "Just ask me."), then struck through
-- 3.9 s (drop): "Files · Chat · Tasks." one word per beat, over the Harbor Coffee card (file lands, Nina's message, message → To do)
-- 6.8 s: "Share · Expire · Revoke." over the share panel (expiry only, no password); each row lights up on its word
-- 8.7 s: "One team price." + Team card: US$29/month, for up to 10 people, US$1 first month
-- 10.2 s: violet word wall → folds into the app icon
-- 11.1 s: "Drumee, in three words:" Start / for / US$1. (on the track's last hit), then logo + "Start for US$1", "Then US$29/month for up to 10 people"
-- Word choice: "Revoke" instead of "Track" (tracking is not confirmed; "Revoke anytime" is on the share card)
-- Music: ElevenLabs "Three-Hit Groove" (user), edited by audio_edit.py
-- Output: out/C11-threewords-v3-916.mp4
+- Look: the hero film (white, lilac glow, native Drumee card, app icon + wordmark lockup)
+- Copy rule: docs/ads-v4-rules.md (Iris + v3 script + VO word for word; all other UI is skeleton bars)
+- Voice: Jon's C11 take; "lock" is cut (see "Track" below)
+- Music: "Three-Hit Groove"
+  - it stops on "Okay, try these."
+  - it drops on "Files"
+  - it hits on the logo row and the CTA click
+- Output: out/C11-threewords-v4-916.mp4
+
+## Scenes (film time)
+- 0.0: "Describe your workday in three words." (readable on frame 0)
+- 3.2 / 4.4 / 5.7: "Where's that file?" · "Who has access?" · "Just ask me." fill three rows, word by word
+- 6.4: struck through; 6.9 "Okay, try these."
+- 8.4: "Files · Chat · Tasks"
+  - files drop into the Harbor Coffee card
+  - Nina Park's message arrives
+  - a click turns it into a To do card
+- 10.6: "Share · Expire · Track"
+  - the share panel opens (expiry only)
+  - the Link expires toggle switches on
+  - Get link turns into the link field
+- 12.8: "One team price." with the card "US$29/month / for up to 10 people" (rack-focus swap on the same card)
+- 14.3: "Drumee, in three words:"
+- 15.4: the card folds into the app icon
+- 16.1: "Start / for / US$1."
+- 17.2: the icon docks into the logo row and the "Start for US$1" pill lands; 18.1 click
+- 17.7–20.2: end card held, settled (2.5 s)
+
+## "Track" — VO needed
+- Iris: "Share · Expire · Track" (replaces "lock")
+- Until the new take arrives:
+  - "Share," and "expire." come from the old take
+  - **"track" is silent** at film 11.95–12.50 s; the word still lands on screen at 11.95
+- Generate in ElevenLabs:
+  - voice: **Jon** (same voice and settings as the C11 take)
+  - line: **"Share, expire, track."**
+  - pacing: like the take's "Files, chat, tasks." — about 0.65 s between words, about 1.6 s in total
+- To drop it in, re-time `lines[1]` in timeline.json to the take's "Expire" and "Track" onsets.
+  - `python3 -I audio_edit.py out/src_music.wav out/vo_src.wav out/music.wav out/vo_placed.wav <share_take.wav>`
+  - the take starts on "Share" at 10.63
 
 ## Build
 ```bash
-python3 -I audio_edit.py out/src_music.wav out/music.wav
+python3 -I audio_edit.py out/src_music.wav out/vo_src.wav out/music.wav out/vo_placed.wav
 python3 -I sfx.py timeline.json out/sfx.wav
-python3 -I $S/scripts/master.py out/audio.wav out/music.wav:.9 out/sfx.wav:.6 --duration 13.2 --ceiling -2
-SEGS=2 CAPTIONS=0 bash $S/scripts/render-all.sh . C11-threewords-v3 en out/audio.wav V=1080x1920
+python3 -I $S/scripts/master.py out/audio.wav out/music.wav:.9 out/sfx.wav:.6 --vo out/vo_placed.wav:1.6 --duration 20.2 --ceiling -2
+SEGS=2 CAPTIONS=0 bash $S/scripts/render-all.sh . C11-threewords-v4 en out/audio.wav V=1080x1920
 ```
-
-## VO prompt (optional, ElevenLabs, same voice as C12 "Jon")
-- Style: warm, quick, playful; short pauses between words; about 12 s total
-- Lines (each should land on its on-screen time):
-  - 0.2 s "Describe your workday in three words."
-  - 1.4 s "Where's that file? Who has access? Just ask me."
-  - 3.9 s "Okay. Files." · 4.85 s "Chat." · 5.8 s "Tasks."
-  - 6.8 s "Share." · 7.3 s "Expire." · 7.75 s "Revoke."
-  - 8.7 s "One team price."
-  - 11.0 s "Drumee, in three words: start for one dollar."
-- To add it: place the take with an audio_edit step (as in C12) and add `--vo out/vo_placed.wav:1.6` to master.py
+- `out/vo_src.wav` is the Jon C11 mp3 (0ae4442b…) converted to 48 kHz stereo.

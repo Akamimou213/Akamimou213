@@ -1,4 +1,4 @@
-"""Sound effects for C11 v3 (13.2 s, music only), on the picture's events in timeline.json. Deterministic.
+"""Sound effects for C11 v4 (VO + music), on the picture's events in timeline.json. Deterministic.
 Usage: python3 -I sfx.py timeline.json out/sfx.wav"""
 import json, sys
 import numpy as np, soundfile as sf
@@ -28,20 +28,22 @@ def thud():
 def bloom():
     n = int(.9 * SR); t = np.arange(n) / SR; f = 70 + 50 * np.exp(-t / .06)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .25) * .8 + bp(rng.uniform(-1, 1, n), 2000, 9000) * env(n, .01, .12) * .35
-H0 = TL['hook']
-for k, t0 in enumerate(H0['fill']):
-    for j in range(3): put(t0 + j * .045, key(), .22, -.15 + .15 * k)
-for k in range(3): put(H0['strike'][0] + k * .1, scratch(H0['strike'][1] - H0['strike'][0] + .05), .22, -.2 + .2 * k)
-put(H0['out'] - .05, swish(.35), .14)
-for s in TL['sets']:
-    for k, t0 in enumerate(s['t']): put(t0, pop(660 + 110 * k, .05), .24)
-put(TL['price']['t'], pop(560, .06), .24)
-put(K['drop'], thud(), .3)
-for c in (K['drag'][0], K['create'], K['share'], K['copy']): put(c, click(), .4, .2)
-put(K['panel'], pop(720, .05), .14); put(K['plan'] - .08, swish(.3), .12)
-put(TL['wall'][0] - .05, swish(.5), .22); put(TL['wall'][1], bloom(), .42)
-for _, t0 in EN['words']: put(t0, pop(520, .06), .2)
-put(EN['row'] - .05, swish(.35), .1); put(EN['click'], click(), .65)
+# owner's questions: a soft type tick per word; strikes on "Okay"; swish on each upward exit
+for k, line in enumerate(TL['pains']):
+    for w, t0 in line: put(t0, key(), .2, -.15 + .15 * k)
+for k in range(3): put(TL['hook']['strike'][0] + k * .06, scratch(.3), .2, -.2 + .2 * k)
+put(TL['hook']['exit'] - .04, swish(.32), .14); put(TL['okay']['exit'] - .04, swish(.32), .12)
+# one pop per answer word (pitch climbs through each line)
+for L in TL['lines']:
+    for k, (w, t0) in enumerate(L['words']): put(t0, pop(620 + 120 * k, .05), .22)
+put(TL['stackExit'] - .04, swish(.32), .12)
+# the card: tiles land, clicks, toggle, link, rack-focus swap, fold into the icon
+for i in range(3): put(K['tiles'] + i * .07, pop(380 + 40 * i, .03), .14)
+for c in (K['taskClick'], K['shareClick'], K['toggleClick'], K['getClick']): put(c, click(), .38, .2)
+put(K['todo'], pop(760, .05), .14); put(K['panel'], pop(700, .05), .12); put(K['link'], pop(880, .05), .12)
+put(K['swap'] - .12, swish(.3), .12); put(K['fold'][0], swish(.45), .16); put(K['fold'][1] - .02, bloom(), .34)
+for w, t0 in EN['words']: put(t0, pop(520, .06), .18)
+put(EN['row'], swish(.35), .1); put(EN['click'], click(), .6)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
     i = int(d * SR); out[i:, ch] += out[:-i, 1 - ch] * g_
 sf.write(OUT, out / np.abs(out).max() * .8, SR, subtype='PCM_24'); print('wrote', OUT)

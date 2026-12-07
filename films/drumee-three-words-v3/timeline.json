@@ -1,15 +1,7 @@
 {
- "_doc": "Drumee C11 v3 'Three words' 9:16, 13.2 s, music only (a VO can be laid on later; prompt in README). Hero-film look of C12 v3 (drumee.com 'Meet Drumee 2.0'). Words land on the beats of 'Three-Hit Groove' (125 BPM, beat 0.485 s). Share panel shows expiry only; third share word is 'Revoke' (matches the panel's 'Revoke anytime' row) instead of the unconfirmed 'Track'.",
- "name": "C11-threewords-v3-916",
- "bpm": 125,
- "duration": 13.2,
- "fps": 30,
- "langs": [
-  "en"
- ],
- "formats": {
-  "V": "1080x1920"
- },
+ "_doc": "Drumee C11 v4 'Three words' 9:16, 20.2 s, VO (Jon C11 take, film = VO + 0.20 s; the share line is its own segment, see audio_edit.py). Hero-film look. Copy: Iris + v3 script + VO verbatim only (docs/ads-v4-rules.md); every other UI detail is a skeleton bar.",
+ "name": "C11-threewords-v4-916",
+ "duration": 20.2,
  "fonts": [
   {
    "family": "Geist",
@@ -24,10 +16,6 @@
    "weight": "100 900"
   }
  ],
- "images": {
-  "mark": "assets/brand/mark-white.svg",
-  "wordmark": "assets/brand/wordmark.svg"
- },
  "palette": {
   "ground": "#FFFFFF",
   "ink": "#14123A",
@@ -49,90 +37,196 @@
   "green": "#19783D",
   "blue": "#2A60D9"
  },
- "hook": {
-  "fill": [
-   1.45,
-   1.93,
-   2.41
-  ],
-  "strike": [
-   2.72,
-   3.0
-  ],
-  "out": 3.3
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
  },
- "sets": [
+ "fps": 30,
+ "bpm": 125,
+ "images": {
+  "mark": "assets/brand/mark-white.svg",
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "pains": [
+  [
+   [
+    "Where's",
+    3.18
+   ],
+   [
+    "that",
+    3.51
+   ],
+   [
+    "file?",
+    3.7
+   ]
+  ],
+  [
+   [
+    "Who",
+    4.42
+   ],
+   [
+    "has",
+    4.65
+   ],
+   [
+    "access?",
+    4.96
+   ]
+  ],
+  [
+   [
+    "Just",
+    5.67
+   ],
+   [
+    "ask",
+    5.92
+   ],
+   [
+    "me.",
+    6.16
+   ]
+  ]
+ ],
+ "hook": {
+  "strike": [
+   6.4,
+   6.66
+  ],
+  "exit": 6.7
+ },
+ "okay": {
+  "words": [
+   [
+    "Okay,",
+    6.88
+   ],
+   [
+    "try",
+    7.49
+   ],
+   [
+    "these.",
+    7.65
+   ]
+  ],
+  "exit": 8.08
+ },
+ "lines": [
   {
    "words": [
-    "Files",
-    "Chat",
-    "Tasks"
+    [
+     "Files",
+     8.42
+    ],
+    [
+     "Chat",
+     9.17
+    ],
+    [
+     "Tasks",
+     9.76
+    ]
    ],
-   "t": [
-    3.88,
-    4.85,
-    5.82
-   ]
+   "sep": " \u00b7 "
   },
   {
    "words": [
-    "Share",
-    "Expire",
-    "Revoke"
+    [
+     "Share",
+     10.63
+    ],
+    [
+     "Expire",
+     11.28
+    ],
+    [
+     "Track",
+     11.95
+    ]
    ],
-   "t": [
-    6.79,
-    7.27,
-    7.75
-   ]
+   "sep": " \u00b7 "
+  },
+  {
+   "words": [
+    [
+     "One",
+     12.78
+    ],
+    [
+     "team",
+     12.95
+    ],
+    [
+     "price.",
+     13.2
+    ]
+   ],
+   "sep": " "
   }
  ],
- "price": {
-  "t": 8.72,
-  "big": "One team price.",
-  "hi": "price"
+ "stackExit": 14.12,
+ "intro": {
+  "words": [
+   [
+    "Drumee,",
+    14.33
+   ],
+   [
+    "in",
+    14.93
+   ],
+   [
+    "three",
+    15.17
+   ],
+   [
+    "words:",
+    15.45
+   ]
+  ]
  },
  "card": {
-  "drag": [
-   3.64,
-   4.2
-  ],
-  "drop": 4.25,
-  "msg": 4.85,
-  "ask": 5.3,
-  "hover": 5.5,
-  "create": 5.74,
-  "todo": 5.82,
-  "share": 6.58,
-  "panel": 6.72,
-  "exp": 7.27,
-  "rev": 7.75,
-  "copy": 8.15,
-  "plan": 8.72
+  "in": 8.26,
+  "tiles": 8.42,
+  "msg": 9.17,
+  "hover": 9.48,
+  "taskClick": 9.68,
+  "todo": 9.76,
+  "shareClick": 10.5,
+  "panel": 10.56,
+  "toggleClick": 11.2,
+  "expire": 11.28,
+  "getClick": 11.86,
+  "link": 11.95,
+  "swap": 12.66,
+  "fold": [
+   15.4,
+   15.85
+  ]
  },
- "wall": [
-  10.2,
-  10.68
- ],
  "end": {
-  "lockup": 11.1,
-  "intro": 11.05,
   "words": [
    [
     "Start",
-    11.15
+    16.08
    ],
    [
     "for",
-    11.39
+    16.62
    ],
    [
     "US$1.",
-    11.63
+    16.92
    ]
   ],
-  "row": 12.05,
-  "click": 12.75
+  "row": 17.2,
+  "click": 18.08
  },
  "copy": {
   "en": {
@@ -142,77 +236,29 @@
     "three words."
    ],
    "hookHi": "three words.",
-   "pains": [
-    "Where's that file?",
-    "Who has access?",
-    "Just ask me."
-   ],
+   "okay": "Okay, try these.",
    "space": "Harbor Coffee",
-   "channel": "#client-work",
-   "drop": "Drop files to upload here",
-   "file": "Brand_guide.pdf",
-   "fileMeta": "2.4 MB \u00b7 Show in folder",
-   "fileKind": "PDF",
-   "msg1Who": "Nina Park",
-   "msg1": "Final brand guide is in.",
-   "ask": "Can we move the launch post to Friday?",
-   "askWho": "Paolo Reyes",
-   "createTask": "Create task",
+   "msgWho": "Nina Park",
    "todo": "To do",
-   "taskName": "Move launch post to Friday",
-   "taskTag": "Medium",
-   "taskDate": "Fri",
-   "shareTitle": "Share Brand_guide.pdf",
+   "share": "Share",
    "linkShare": "Link share",
-   "rows": [
-    [
-     "Link expires",
-     "Fri, 6 pm"
-    ],
-    [
-     "Download",
-     "View only"
-    ],
-    [
-     "Access",
-     "Revoke anytime"
-    ]
-   ],
-   "copy": "Copy link",
-   "copied": "Link copied",
-   "plan": "Team",
+   "expires": "Link expires",
+   "getLink": "Get link",
    "planPrice": "US$29/month",
    "planFor": "for up to 10 people",
-   "planFeat": [
-    "Files",
-    "Chat",
-    "Tasks",
-    "Meetings"
-   ],
-   "planOffer": "US$1 first month",
-   "wall": [
-    "files",
-    "chat",
-    "tasks",
-    "share",
-    "expire",
-    "revoke",
-    "one team price",
-    "one workspace",
-    "send one link"
-   ],
-   "intro": "Drumee, in three words:",
-   "cta": "Start for US$1",
-   "price": "Then US$29/month for up to 10 people"
+   "cta": "Start for US$1"
   }
  },
  "sources": {
-  "script": "Scripts v3 C11 + Iris 7 Dec (low priority; no lock claim)",
-  "price": "Iris 7 Dec: 'Start for US$1 \u00b7 Then US$29/month for up to 10 people'",
-  "share rows": "landing page share card, Password row left out until confirmed",
-  "plan features": "C03 approved line 'Files, chat, tasks and meetings.'",
-  "names": "Harbor Coffee / Nina Park (Iris); others fictional",
-  "music": "ElevenLabs 'Three-Hit Groove' (user)"
+  "hook, pains, Okay try these, One team price, Drumee in three words, Start for US$1": "VO verbatim (Jon C11 take) + v3 script first frame",
+  "Files \u00b7 Chat \u00b7 Tasks": "v3 script Text",
+  "Share \u00b7 Expire \u00b7 Track": "Iris 7 Dec (replaces 'lock')",
+  "US$29/month / for up to 10 people": "v3 script price card",
+  "Start for US$1 (pill)": "v3 script end card",
+  "Harbor Coffee, Nina Park": "Iris",
+  "Share, Link share, Link expires, Get link, To do": "real product UI (assets/lp share card + Drumee share panel)",
+  "music": "ElevenLabs 'Three-Hit Groove' (user)",
+  "vo": "ElevenLabs Jon (user), 'lock' cut, 'track' slot open"
  },
  "scenes": [
   {
@@ -220,23 +266,31 @@
    "id": "hook"
   },
   {
-   "t": 3.88,
+   "t": 3.18,
+   "id": "pains"
+  },
+  {
+   "t": 6.88,
+   "id": "okay"
+  },
+  {
+   "t": 8.42,
    "id": "files-chat-tasks"
   },
   {
-   "t": 6.79,
-   "id": "share-expire-revoke"
+   "t": 10.63,
+   "id": "share-expire-track"
   },
   {
-   "t": 8.72,
+   "t": 12.78,
    "id": "price"
   },
   {
-   "t": 10.2,
-   "id": "wall"
+   "t": 14.33,
+   "id": "intro"
   },
   {
-   "t": 11.1,
+   "t": 16.08,
    "id": "end"
   }
  ]
