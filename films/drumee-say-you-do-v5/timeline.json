@@ -1,0 +1,766 @@
+{
+ "_doc": "Drumee C10 v5 'Let's say you do' 9:16, 33.5 s, voice-over (Elijah 7 Dec; word times unchanged). The owner's phone is the recurring character: it fills with questions (hook), the US$1 click clears it, the same phone comes back quiet and switches off (payoff). The middle is the one Harbor Coffee workspace (same system as C12 v5), drawn large with real text; a pull-back gives the workspace time; tool tiles fold into the Team card; teammates tick their own tasks.",
+ "name": "C10-sayyoudo-v5-916",
+ "bpm": 118,
+ "duration": 33.5,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "mark": "assets/brand/mark-white.svg",
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "palette": {
+  "ground": "#FFFFFF",
+  "ink": "#14123A",
+  "ink2": "#3A3754",
+  "soft": "#F5F4FB",
+  "line": "#ECEBF3",
+  "violet": "#5951FF",
+  "indigo": "#433CC6",
+  "deep": "#2F2B99",
+  "lilac": "#EEEDFF",
+  "files": [
+   "#5951FF",
+   "#433CC6"
+  ],
+  "chat": [
+   "#8B3FE0",
+   "#6A2BC4"
+  ],
+  "tasks": [
+   "#22A05A",
+   "#17804A"
+  ],
+  "meetings": [
+   "#E0662A",
+   "#C24E16"
+  ],
+  "docs": [
+   "#3F7BF0",
+   "#2A5ED0"
+  ],
+  "pptx": "#E0662A",
+  "pdf": "#E5484D",
+  "docx": "#3F7BF0",
+  "xlsx": "#22A05A",
+  "note": "#F2B233",
+  "png": "#8B3FE0",
+  "nina": "#E0662A",
+  "sarah": "#16716C",
+  "aqua": "#89E4F6"
+ },
+ "hook": {
+  "notifs": [
+   -1,
+   0.72,
+   1.27,
+   1.82
+  ],
+  "exit": 2.6
+ },
+ "beats": {
+  "cta": 3.3,
+  "click": 3.95,
+  "sweep": 4.0,
+  "phoneOut": [
+   4.2,
+   4.7
+  ],
+  "toCreate": [
+   4.75,
+   5.15
+  ],
+  "type": [
+   5.45,
+   6.15
+  ],
+  "create": 6.5,
+  "winIn": 6.6,
+  "tiles": [
+   7.18,
+   7.32,
+   7.46,
+   7.6,
+   7.74,
+   7.88
+  ],
+  "toChat": 8.2,
+  "hover": 10.3,
+  "createTask": 10.85,
+  "toTasks": 10.95,
+  "todo": 11.35,
+  "toLink": 11.85,
+  "post": 12.5,
+  "expiry": 13.26,
+  "toFiles": 15.1,
+  "open": [
+   16.6,
+   16.98
+  ],
+  "pull": [
+   18.1,
+   18.9
+  ],
+  "join": 18.5,
+  "pills": [
+   18.92,
+   19.07,
+   19.22
+  ],
+  "winOut": [
+   20.6,
+   21.0
+  ],
+  "tools": [
+   21.02,
+   21.1,
+   21.18,
+   21.26,
+   21.34
+  ],
+  "fold": [
+   22.0,
+   22.3
+  ],
+  "team": 22.35,
+  "teamOut": [
+   23.7,
+   23.95
+  ],
+  "phoneIn": 23.9,
+  "off": 24.98,
+  "phoneOut2": [
+   25.8,
+   26.1
+  ],
+  "board": 26.0,
+  "ticks": [
+   26.44,
+   26.9
+  ],
+  "boardOut": [
+   27.85,
+   28.2
+  ]
+ },
+ "end": {
+  "lockup": 29.04,
+  "cta": 29.27,
+  "price": 29.62,
+  "click": 30.45
+ },
+ "blocks": [
+  {
+   "t": 2.7,
+   "words": [
+    {
+     "w": "Let's",
+     "t": 2.64,
+     "hi": false
+    },
+    {
+     "w": "say",
+     "t": 2.88,
+     "hi": false
+    },
+    {
+     "w": "you",
+     "t": 3.04,
+     "hi": false
+    },
+    {
+     "w": "tried",
+     "t": 3.16,
+     "hi": false
+    },
+    {
+     "w": "Drumee",
+     "t": 3.38,
+     "hi": false
+    },
+    {
+     "w": "for",
+     "t": 3.74,
+     "hi": false
+    },
+    {
+     "w": "US$1.",
+     "t": 3.88,
+     "hi": true
+    }
+   ]
+  },
+  {
+   "t": 5.13,
+   "words": [
+    {
+     "w": "You",
+     "t": 5.09,
+     "hi": false
+    },
+    {
+     "w": "make",
+     "t": 5.16,
+     "hi": false
+    },
+    {
+     "w": "one",
+     "t": 5.24,
+     "hi": true
+    },
+    {
+     "w": "workspace",
+     "t": 5.52,
+     "hi": true
+    },
+    {
+     "w": "for",
+     "t": 5.86,
+     "hi": false
+    },
+    {
+     "w": "the",
+     "t": 6.24,
+     "hi": false
+    },
+    {
+     "w": "team.",
+     "t": 6.36,
+     "hi": false
+    }
+   ]
+  },
+  {
+   "t": 7.16,
+   "words": [
+    {
+     "w": "The",
+     "t": 7.12,
+     "hi": false
+    },
+    {
+     "w": "files",
+     "t": 7.18,
+     "hi": true
+    },
+    {
+     "w": "go",
+     "t": 7.36,
+     "hi": false
+    },
+    {
+     "w": "in,",
+     "t": 7.6,
+     "hi": false
+    },
+    {
+     "w": "the",
+     "t": 8.14,
+     "hi": false
+    },
+    {
+     "w": "chat",
+     "t": 8.28,
+     "hi": true
+    },
+    {
+     "w": "sits",
+     "t": 8.46,
+     "hi": false
+    },
+    {
+     "w": "right",
+     "t": 8.74,
+     "hi": false
+    },
+    {
+     "w": "next",
+     "t": 9.1,
+     "hi": false
+    },
+    {
+     "w": "to",
+     "t": 9.44,
+     "hi": false
+    },
+    {
+     "w": "them.",
+     "t": 9.6,
+     "hi": false
+    }
+   ]
+  },
+  {
+   "t": 10.22,
+   "words": [
+    {
+     "w": "A",
+     "t": 10.18,
+     "hi": false
+    },
+    {
+     "w": "message",
+     "t": 10.22,
+     "hi": false
+    },
+    {
+     "w": "becomes",
+     "t": 10.46,
+     "hi": false
+    },
+    {
+     "w": "a",
+     "t": 10.9,
+     "hi": false
+    },
+    {
+     "w": "task,",
+     "t": 11.06,
+     "hi": true
+    }
+   ]
+  },
+  {
+   "t": 11.86,
+   "words": [
+    {
+     "w": "and",
+     "t": 11.82,
+     "hi": false
+    },
+    {
+     "w": "your",
+     "t": 11.88,
+     "hi": false
+    },
+    {
+     "w": "client",
+     "t": 11.96,
+     "hi": false
+    },
+    {
+     "w": "gets",
+     "t": 12.22,
+     "hi": false
+    },
+    {
+     "w": "one",
+     "t": 12.48,
+     "hi": true
+    },
+    {
+     "w": "link",
+     "t": 12.78,
+     "hi": true
+    },
+    {
+     "w": "that",
+     "t": 13.08,
+     "hi": false
+    },
+    {
+     "w": "expires",
+     "t": 13.26,
+     "hi": false
+    },
+    {
+     "w": "when",
+     "t": 13.58,
+     "hi": false
+    },
+    {
+     "w": "you",
+     "t": 14.0,
+     "hi": false
+    },
+    {
+     "w": "say.",
+     "t": 14.26,
+     "hi": false
+    }
+   ]
+  },
+  {
+   "t": 15.1,
+   "words": [
+    {
+     "w": "Pretty",
+     "t": 15.06,
+     "hi": false
+    },
+    {
+     "w": "soon,",
+     "t": 15.16,
+     "hi": false
+    },
+    {
+     "w": "nobody's",
+     "t": 15.82,
+     "hi": false
+    },
+    {
+     "w": "asking",
+     "t": 16.28,
+     "hi": false
+    },
+    {
+     "w": "you",
+     "t": 16.54,
+     "hi": false
+    },
+    {
+     "w": "where",
+     "t": 16.76,
+     "hi": false
+    },
+    {
+     "w": "the",
+     "t": 16.88,
+     "hi": false
+    },
+    {
+     "w": "final",
+     "t": 16.98,
+     "hi": true
+    },
+    {
+     "w": "file",
+     "t": 17.22,
+     "hi": true
+    },
+    {
+     "w": "is.",
+     "t": 17.48,
+     "hi": false
+    }
+   ]
+  },
+  {
+   "t": 18.28,
+   "words": [
+    {
+     "w": "New",
+     "t": 18.24,
+     "hi": false
+    },
+    {
+     "w": "hires",
+     "t": 18.32,
+     "hi": false
+    },
+    {
+     "w": "find",
+     "t": 18.62,
+     "hi": false
+    },
+    {
+     "w": "everything",
+     "t": 18.92,
+     "hi": false
+    },
+    {
+     "w": "on",
+     "t": 19.42,
+     "hi": false
+    },
+    {
+     "w": "day",
+     "t": 19.86,
+     "hi": true
+    },
+    {
+     "w": "one.",
+     "t": 20.1,
+     "hi": true
+    }
+   ]
+  },
+  {
+   "t": 20.93,
+   "words": [
+    {
+     "w": "And",
+     "t": 20.89,
+     "hi": false
+    },
+    {
+     "w": "the",
+     "t": 20.94,
+     "hi": false
+    },
+    {
+     "w": "tool",
+     "t": 21.06,
+     "hi": false
+    },
+    {
+     "w": "bills?",
+     "t": 21.22,
+     "hi": false
+    },
+    {
+     "w": "One",
+     "t": 22.01,
+     "hi": true
+    },
+    {
+     "w": "plan",
+     "t": 22.16,
+     "hi": true
+    },
+    {
+     "w": "for",
+     "t": 22.42,
+     "hi": false
+    },
+    {
+     "w": "the",
+     "t": 22.72,
+     "hi": false
+    },
+    {
+     "w": "whole",
+     "t": 22.84,
+     "hi": false
+    },
+    {
+     "w": "team.",
+     "t": 23.04,
+     "hi": false
+    }
+   ]
+  },
+  {
+   "t": 23.97,
+   "words": [
+    {
+     "w": "You",
+     "t": 23.93,
+     "hi": false
+    },
+    {
+     "w": "might",
+     "t": 24.0,
+     "hi": false
+    },
+    {
+     "w": "even",
+     "t": 24.12,
+     "hi": false
+    },
+    {
+     "w": "switch",
+     "t": 24.28,
+     "hi": false
+    },
+    {
+     "w": "your",
+     "t": 24.5,
+     "hi": false
+    },
+    {
+     "w": "phone",
+     "t": 24.7,
+     "hi": false
+    },
+    {
+     "w": "off",
+     "t": 24.98,
+     "hi": true
+    },
+    {
+     "w": "at",
+     "t": 25.16,
+     "hi": false
+    },
+    {
+     "w": "dinner.",
+     "t": 25.3,
+     "hi": false
+    }
+   ]
+  },
+  {
+   "t": 26.12,
+   "words": [
+    {
+     "w": "Your",
+     "t": 26.08,
+     "hi": false
+    },
+    {
+     "w": "team",
+     "t": 26.14,
+     "hi": false
+    },
+    {
+     "w": "isn't",
+     "t": 26.44,
+     "hi": false
+    },
+    {
+     "w": "waiting",
+     "t": 26.9,
+     "hi": true
+    },
+    {
+     "w": "on",
+     "t": 27.08,
+     "hi": false
+    },
+    {
+     "w": "you",
+     "t": 27.32,
+     "hi": false
+    },
+    {
+     "w": "anymore.",
+     "t": 27.46,
+     "hi": false
+    }
+   ]
+  }
+ ],
+ "copy": {
+  "en": {
+   "hook": [
+    "Still the one",
+    "answering",
+    "every question?"
+   ],
+   "notes": [
+    [
+     "Nina Park",
+     "Where's that file?"
+    ],
+    [
+     "Sarah",
+     "Who has access?"
+    ],
+    [
+     "Nina Park",
+     "Where's that file?"
+    ],
+    [
+     "Sarah",
+     "Who has access?"
+    ]
+   ],
+   "phoneTime": "9:47",
+   "phoneNote": "No notifications",
+   "createTitle": "Create a workspace",
+   "createBtn": "Create",
+   "space": "Harbor Coffee",
+   "files": "Files",
+   "chat": "Team Chat",
+   "tasks": "Tasks",
+   "fileList": [
+    [
+     "Launch_deck.pptx",
+     "pptx"
+    ],
+    [
+     "Brand_brief_v3.pdf",
+     "pdf"
+    ],
+    [
+     "spec_v2.docx",
+     "docx"
+    ],
+    [
+     "Spreadsheet",
+     "xlsx"
+    ],
+    [
+     "note",
+     "note"
+    ],
+    [
+     "bg_concept.png",
+     "png"
+    ]
+   ],
+   "deck": "Launch_deck.pptx",
+   "deckMeta": "Presentation \u00b7 4.2MB",
+   "nina": "Nina Park",
+   "ninaMsg": "Slide 4 needs the new pricing",
+   "sarah": "Sarah",
+   "sarahMsg": "Sarah finalizes pricing slide by Fri",
+   "time1": "9:48 AM",
+   "time2": "10:08 AM",
+   "createTask": "Create task",
+   "todo": "To do",
+   "task1": "finalizes pricing slide by Fri",
+   "task2": "Summarize the three workshop notes",
+   "medium": "Medium",
+   "due": "Nov 20",
+   "newTask": "+ New task",
+   "openFile": "Open file \u2192",
+   "typeMsg": "Type a message...",
+   "linkExpires": "Link expires",
+   "expiry": "Fri, 6 pm",
+   "joined": "Nina Park joined Harbor Coffee",
+   "tools": [
+    [
+     "files",
+     "Files"
+    ],
+    [
+     "chat",
+     "Chat"
+    ],
+    [
+     "tasks",
+     "Tasks"
+    ],
+    [
+     "meetings",
+     "Meetings"
+    ],
+    [
+     "docs",
+     "Docs"
+    ]
+   ],
+   "team": "Team",
+   "teamPrice": "US$29/month",
+   "teamWho": "for up to 10 people",
+   "cta": "Start for US$1",
+   "price": "Then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "headlines": "Elijah VO (7 Dec), word for word, each word on its spoken time",
+  "hook": "Iris: 'Still the one answering every question?'",
+  "notifications": "approved script lines only (C11 v3: 'Where's that file?', 'Who has access?'); Nina Park / Sarah (Iris / hero film)",
+  "lock screen": "approved C09/C10: 9:47, No notifications",
+  "Create a workspace, Create": "product create-workspace dialog (C10 v1 build)",
+  "workspace text": "same sources as C12 v5: hero film + landing-page screens",
+  "Link expires / Fri, 6 pm": "landing-page share card (expiry only; no password, Iris)",
+  "joined": "script v3: 'Nina Park joined Harbor Coffee'",
+  "tool tiles": "docs/hero-style.md (Files, Chat, Tasks, Meetings, Docs tiles; 'tools -> 1 workspace -> one bill')",
+  "team card": "script v3: US$29/month for up to 10 people",
+  "cta/price": "script v3 / Iris price rule",
+  "music": "ElevenLabs 'Bright Brief' (user), audio_edit.py",
+  "vo": "ElevenLabs Elijah 7 Dec"
+ }
+}
