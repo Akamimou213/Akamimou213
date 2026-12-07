@@ -1,124 +1,37 @@
-<!doctype html>
-<html><head><meta charset="utf-8">
-<style>
-@font-face { font-family: Geist; src: url(geist.woff2) format('woff2'); font-weight: 100 900; }
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face { font-family: Geist; src: url(geist.woff2) format('woff2'); font-weight: 100 900; }
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: Geist, sans-serif; color: #14123A; font-size: 14pt; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.page { width: 210mm; height: 297mm; padding: 24mm 22mm; position: relative; page-break-after: always; }
+body { font-family: Geist, sans-serif; color: #14123A; font-size: 12.5pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; padding: 20mm 22mm; position: relative; page-break-after: always; }
 .page:last-child { page-break-after: auto; }
 .logo { height: 26px; margin-bottom: 14mm; }
 h1 { font-size: 30pt; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 10mm; }
-h2 { font-size: 26pt; letter-spacing: -.02em; line-height: 1.1; }
-.len { color: #5951FF; font-weight: 600; font-size: 14pt; margin: 2mm 0 10mm; }
-h3 { font-size: 11pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #9A98B0; margin: 9mm 0 3mm; }
+h2 { font-size: 24pt; letter-spacing: -.02em; line-height: 1.1; }
+.len { color: #5951FF; font-weight: 600; margin: 2mm 0 6mm; }
+.idea { font-size: 13.5pt; color: #3A3754; margin-bottom: 6mm; }
+h3 { font-size: 10pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #9A98B0; margin: 7mm 0 2.5mm; }
 ul { list-style: none; }
-li { padding: 1.8mm 0 1.8mm 7mm; position: relative; }
-li::before { content: ''; position: absolute; left: 0; top: 4.6mm; width: 7px; height: 7px; border-radius: 50%; background: #5951FF; }
-.hook { font-size: 22pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: #5951FF; }
-.foot { position: absolute; left: 22mm; bottom: 12mm; font-size: 9pt; color: #9A98B0; }
-</style></head><body>
-
-<section class="page">
-  <img class="logo" src="wordmark.svg">
-  <h1>Ad scripts for review</h1>
-  <h3>What's new</h3>
-  <ul>
-    <li>Headline on the first frame</li>
-    <li>10–15 seconds (C10 stays long as a test)</li>
-    <li>Same price wording everywhere</li>
-  </ul>
-  <h3>Price wording</h3>
-  <ul>
-    <li>Button: <b>Start for US$1</b></li>
-    <li>Price: <b>US$29/month for up to 10 people</b></li>
-    <li>Offer: <b>US$1 first month</b></li>
-    <li>"Not per seat" is removed</li>
-  </ul>
-  <h3>To fix</h3>
-  <ul>
-    <li>The landing page still says "Not per seat"</li>
-  </ul>
-  <div class="foot">Drumee · Scripts v2</div>
-</section>
-
-<section class="page">
-  <h2>C03 · Every hire, another bill</h2><div class="len">15 seconds · music only</div>
-  <h3>First frame</h3><p class="hook">Every hire, another bill.</p>
-  <h3>Script</h3>
-  <ul>
-    <li>Each one charges per person.</li>
-    <li>One team, one price.</li>
-    <li>Add a teammate without adding to the bill.</li>
-    <li>US$1 first month, then US$29/month for up to 10 people</li>
-    <li>Start for US$1</li>
-  </ul>
-  <h3>Changed</h3>
-  <ul><li>Price shown only once</li><li>"Pay per plan, not per seat" removed</li></ul>
-  <div class="foot">Drumee · Scripts v2</div>
-</section>
-
-<section class="page">
-  <h2>C08 · Which one is final?</h2><div class="len">8 seconds · music only</div>
-  <h3>First frame</h3><p class="hook">Which one is final?</p>
-  <h3>Script</h3>
-  <ul>
-    <li>Co-edit Word, Excel and PowerPoint files in the browser.</li>
-    <li>Start for US$1</li>
-  </ul>
-  <h3>Changed</h3>
-  <ul><li>Button only: "Start for US$1"</li></ul>
-  <div class="foot">Drumee · Scripts v2</div>
-</section>
-
-<section class="page">
-  <h2>C10 · Let's say you do</h2><div class="len">About 36 seconds · voice-over · long test</div>
-  <h3>First frame</h3><p class="hook">Still the one answering every question?</p>
-  <h3>Script</h3>
-  <ul>
-    <li>You're deciding whether to try Drumee for $1, or go back to answering everyone's questions.</li>
-    <li>Let's say you do.</li>
-    <li>You make one workspace for the team. The files go in. The chat sits right next to them. A message becomes a task,</li>
-    <li>and your client gets one link with a password and an expiry date.</li>
-    <li>Pretty soon, nobody's asking you where the final file is. New hires find everything on day one.</li>
-    <li>And the tool bills: one plan for the whole team.</li>
-    <li>You might even switch your phone off at dinner.</li>
-    <li>Drumee. Start for $1.</li>
-  </ul>
-  <h3>Changed</h3>
-  <ul><li>Faster start</li><li>New headline</li><li>Better branding</li></ul>
-  <div class="foot">Drumee · Scripts v2</div>
-</section>
-
-<section class="page">
-  <h2>C11 · Three words</h2><div class="len">About 13 seconds · voice-over</div>
-  <h3>First frame</h3><p class="hook">Describe your workday in three words.</p>
-  <h3>Script</h3>
-  <ul>
-    <li>Where's that file?</li>
-    <li>Files, chat, tasks.</li>
-    <li>Share, lock, expire.</li>
-    <li>One team price.</li>
-    <li>Drumee in three words. Start for $1.</li>
-  </ul>
-  <h3>Changed</h3>
-  <ul><li>No dark screen; the headline shows at once</li><li>Shorter</li></ul>
-  <div class="foot">Drumee · Scripts v2</div>
-</section>
-
-<section class="page">
-  <h2>C12 · Not a help desk</h2><div class="len">About 15 seconds · voice-over</div>
-  <h3>First frame</h3><p class="hook">You started a business. Not a help desk.</p>
-  <h3>Script</h3>
-  <ul>
-    <li>Run clients, not file hunts.</li>
-    <li>Projects, not reply chains.</li>
-    <li>Share work, not your inbox.</li>
-    <li>Drumee. Run your team's client work in one workspace.</li>
-    <li>Start for $1.</li>
-  </ul>
-  <h3>Changed</h3>
-  <ul><li>Shorter</li><li>"Not per seat" removed</li></ul>
-  <div class="foot">Drumee · Scripts v2</div>
-</section>
-</body></html>
+li { padding: 1.4mm 0 1.4mm 7mm; position: relative; }
+li::before { content: ''; position: absolute; left: 0; top: 4mm; width: 7px; height: 7px; border-radius: 50%; background: #5951FF; }
+.hook { font-size: 20pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: #5951FF; }
+.sc { display: flex; gap: 5mm; padding: 2.6mm 0; border-bottom: 1px solid #EEEDF5; }
+.sc .t { width: 17mm; flex: none; font-weight: 600; color: #5951FF; font-size: 11pt; padding-top: .5mm; }
+.sc p { margin: .4mm 0; }
+.sc b { display: inline-block; width: 14mm; font-size: 9.5pt; font-weight: 600; color: #9A98B0; text-transform: uppercase; letter-spacing: .06em; }
+.dense { font-size: 11pt; padding-top: 16mm; } .dense .sc { padding: 1.7mm 0; } .dense h3 { margin: 5mm 0 2mm; } .dense .idea { margin-bottom: 4mm; } .dense li { padding: .8mm 0 .8mm 7mm; } .dense li::before { top: 3mm; }
+.foot { position: absolute; left: 22mm; bottom: 11mm; font-size: 9pt; color: #9A98B0; }
+</style></head><body><section class="page"><img class="logo" src="wordmark.svg"><h1>Ad scripts for review</h1>
+<p class="idea">Five Meta ads for the Team US$1 offer, aimed at owners of 5–25-person teams in the Philippines and Malaysia. Each page shows the idea, the first frame, and what you see and hear, scene by scene.</p>
+<h3>What's new</h3><ul><li>The headline shows on the first frame</li><li>10–15 seconds (C10 stays long as a test)</li><li>Same price wording everywhere</li></ul>
+<h3>Price wording</h3><ul><li>Button: <b>Start for US$1</b></li><li>Price: <b>US$29/month for up to 10 people</b></li><li>Offer: <b>US$1 first month</b></li><li>"Not per seat" is removed</li></ul>
+<h3>To fix</h3><ul><li>The landing page still says "Not per seat"</li></ul><div class="foot">Drumee · Scripts v2</div></section><section class="page"><h2>C03 · Every hire, another bill</h2><div class="len">15 seconds · music only, no voice</div><p class="idea">Other tools charge for every new person. Drumee is one price for the team.</p>
+<h3>First frame</h3><p class="hook">Every hire, another bill.</p><h3>Scene by scene</h3><div class="sc"><div class="t">0–5 s</div><div><p><b>See</b>A "Designer +1 seat" tile appears, then more seat tiles stack up</p><p><b>Text</b>Every hire, another bill. / Each one charges per person.</p></div></div><div class="sc"><div class="t">5–8 s</div><div><p><b>See</b>More tiles pile up; each one adds a bill</p></div></div><div class="sc"><div class="t">8–11 s</div><div><p><b>See</b>All the tiles fold into one violet Drumee tile</p><p><b>Text</b>One team, one price. / Add a teammate without adding to the bill.</p></div></div><div class="sc"><div class="t">11–13 s</div><div><p><b>See</b>The offer, big</p><p><b>Text</b>US$1 first month, then US$29/month for up to 10 people</p></div></div><div class="sc"><div class="t">13–15 s</div><div><p><b>See</b>End card: Drumee logo and button on one line</p><p><b>Text</b>Start for US$1</p></div></div>
+<h3>What changed</h3><ul><li>Price shown only once</li><li>"Pay per plan, not per seat" removed</li></ul><div class="foot">Drumee · Scripts v2</div></section><section class="page"><h2>C08 · Which one is final?</h2><div class="len">8 seconds · music only · loops</div><p class="idea">Every team has five "final" versions of the same file. With Drumee, everyone edits the same one.</p>
+<h3>First frame</h3><p class="hook">Which one is final?</p><h3>Scene by scene</h3><div class="sc"><div class="t">0–8 s</div><div><p><b>See</b>A file list keeps scrolling: "Proposal_v2_final", "Budget_FINAL(1)", "Pitch_USE-THIS"… A "final?" tag jumps from file to file on the beat</p><p><b>Text</b>Which one is final?</p></div></div><div class="sc"><div class="t">0–8 s</div><div><p><b>See</b>Under the list, always on screen</p><p><b>Text</b>Co-edit Word, Excel and PowerPoint files in the browser.</p></div></div><div class="sc"><div class="t">0–8 s</div><div><p><b>See</b>Drumee logo and button on one line</p><p><b>Text</b>Start for US$1</p></div></div>
+<h3>What changed</h3><ul><li>Button only: "Start for US$1"</li></ul><div class="foot">Drumee · Scripts v2</div></section><section class="page dense"><h2>C10 · Let's say you do</h2><div class="len">About 36 seconds · voice-over · the long test</div><p class="idea">The owner is the team's help desk. We show one workday after they try Drumee for US$1.</p>
+<h3>First frame</h3><p class="hook">Still the one answering every question?</p><h3>Scene by scene</h3><div class="sc"><div class="t">0–5 s</div><div><p><b>See</b>Notifications pile up on screen, one per beat</p><p><b>Hear</b>“You're deciding whether to try Drumee for $1, or go back to answering everyone's questions.”</p></div></div><div class="sc"><div class="t">5–6 s</div><div><p><b>See</b>One click sweeps the notifications away</p><p><b>Hear</b>“Let's say you do.”</p></div></div><div class="sc"><div class="t">6–13 s</div><div><p><b>See</b>Drumee: create the workspace, files drop in, chat beside them, a message becomes a task</p><p><b>Hear</b>“You make one workspace for the team. The files go in. The chat sits right next to them. A message becomes a task,”</p></div></div><div class="sc"><div class="t">13–17 s</div><div><p><b>See</b>Share card: Password and Expiry light up</p><p><b>Hear</b>“and your client gets one link with a password and an expiry date.”</p></div></div><div class="sc"><div class="t">17–22 s</div><div><p><b>See</b>Team chat, then "Mia joined Lumen Studio"</p><p><b>Hear</b>“Pretty soon, nobody's asking you where the final file is. New hires find everything on day one.”</p></div></div><div class="sc"><div class="t">22–25 s</div><div><p><b>See</b>Tool bills fold into one Team card: US$29/month for up to 10 people</p><p><b>Hear</b>“And the tool bills: one plan for the whole team.”</p></div></div><div class="sc"><div class="t">25–32 s</div><div><p><b>See</b>Phone lock screen, "No notifications", phone off. Tasks move to Done on their own</p><p><b>Hear</b>“You might even switch your phone off at dinner. Your team isn't waiting on you anymore.”</p></div></div><div class="sc"><div class="t">32–36 s</div><div><p><b>See</b>End card: logo and "Start for US$1" on one line</p><p><b>Hear</b>“Drumee. Start for $1.”</p></div></div>
+<h3>What changed</h3><ul><li>Faster start</li><li>New headline</li><li>Better branding</li></ul><div class="foot">Drumee · Scripts v2</div></section><section class="page"><h2>C11 · Three words</h2><div class="len">About 13 seconds · voice-over</div><p class="idea">A quick game: describe your workday in three words. Drumee answers with its own three.</p>
+<h3>First frame</h3><p class="hook">Describe your workday in three words.</p><h3>Scene by scene</h3><div class="sc"><div class="t">0–3 s</div><div><p><b>See</b>Big headline on a light background, readable at once</p><p><b>Hear</b>“Describe your workday in three words.”</p></div></div><div class="sc"><div class="t">3–4 s</div><div><p><b>See</b>The question shakes, scattered on screen</p><p><b>Hear</b>“Where's that file?”</p></div></div><div class="sc"><div class="t">4–6 s</div><div><p><b>See</b>Three words hit on the beat</p><p><b>Text</b>Files · Chat · Tasks</p><p><b>Hear</b>“Files, chat, tasks.”</p></div></div><div class="sc"><div class="t">6–8 s</div><div><p><b>See</b>Three words + the share card</p><p><b>Text</b>Share · Lock · Expire</p><p><b>Hear</b>“Share, lock, expire.”</p></div></div><div class="sc"><div class="t">8–9 s</div><div><p><b>See</b>Price card</p><p><b>Text</b>US$29/month for up to 10 people</p><p><b>Hear</b>“One team price.”</p></div></div><div class="sc"><div class="t">9–13 s</div><div><p><b>See</b>End card: logo and button on one line</p><p><b>Text</b>Start for US$1</p><p><b>Hear</b>“Drumee in three words. Start for $1.”</p></div></div>
+<h3>What changed</h3><ul><li>No dark screen; the headline shows at once</li><li>Shorter</li></ul><div class="foot">Drumee · Scripts v2</div></section><section class="page"><h2>C12 · Not a help desk</h2><div class="len">About 15 seconds · voice-over</div><p class="idea">The owner wanted a business, not to be everyone's helper. Each line: the real job, with the chore struck through.</p>
+<h3>First frame</h3><p class="hook">You started a business. Not a help desk.</p><h3>Scene by scene</h3><div class="sc"><div class="t">0–3 s</div><div><p><b>See</b>Headline; "help desk" is struck through in violet</p><p><b>Hear</b>“You started a business, not a help desk.”</p></div></div><div class="sc"><div class="t">3–5 s</div><div><p><b>See</b>Big "clients", strike on "file hunts", over the files screen</p><p><b>Hear</b>“Run clients, not file hunts.”</p></div></div><div class="sc"><div class="t">5–7 s</div><div><p><b>See</b>Big "projects", strike on "reply chains", over a task card</p><p><b>Hear</b>“Projects, not reply chains.”</p></div></div><div class="sc"><div class="t">7–9 s</div><div><p><b>See</b>Big "Share work", strike on "inbox", over the share card</p><p><b>Hear</b>“Share work, not your inbox.”</p></div></div><div class="sc"><div class="t">9–13 s</div><div><p><b>See</b>Drumee logo + headline</p><p><b>Text</b>Run your team's client work in one workspace.</p><p><b>Hear</b>“Drumee. Run your team's client work in one workspace.”</p></div></div><div class="sc"><div class="t">13–15 s</div><div><p><b>See</b>Button + offer</p><p><b>Text</b>Start for US$1 · US$1 first month</p><p><b>Hear</b>“Start for $1.”</p></div></div>
+<h3>What changed</h3><ul><li>Shorter</li><li>"Not per seat" removed</li></ul><div class="foot">Drumee · Scripts v2</div></section></body></html>
