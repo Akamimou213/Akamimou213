@@ -1,0 +1,261 @@
+{
+ "_doc": "Drumee C12 v3 'Not a help desk' 9:16, 15.6 s, voice-over (Jon, 7 Dec take). Hero-film look (drumee.com Drumee 2.0 video): white ground, soft violet glows + dot grid, ink lines with one bold violet word, native Drumee UI cards rebuilt in code, a full-violet word wall, the app icon + wordmark lockup. One card carries scenes 2-4 (continuity). Film time = VO + 0.10 s. Share card shows expiry only (password unconfirmed).",
+ "name": "C12-helpdesk15-916",
+ "bpm": 90.7,
+ "duration": 15.6,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "mark": "assets/brand/mark-white.svg",
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "palette": {
+  "ground": "#FFFFFF",
+  "ink": "#14123A",
+  "ink2": "#3A3754",
+  "grey": "#6E6B86",
+  "grey2": "#A3A1B5",
+  "line": "#ECEBF3",
+  "violet": "#5951FF",
+  "indigo": "#433CC6",
+  "deep": "#2F2B99",
+  "lilac": "#E3E3FF",
+  "lilac2": "#B2ADFF",
+  "glow": "#D9D6FF",
+  "aqua": "#89E4F6",
+  "white": "#FFFFFF",
+  "teal": "#16716C",
+  "purple": "#7C27C3",
+  "orange": "#B84312",
+  "green": "#19783D",
+  "blue": "#2A60D9"
+ },
+ "voOffset": 0.1,
+ "hook": {
+  "strike": [
+   2.04,
+   2.4
+  ],
+  "pings": [
+   -1,
+   -1,
+   0.95,
+   1.58
+  ]
+ },
+ "pairs": [
+  {
+   "t": 2.86,
+   "big": "Run clients,",
+   "bigT": 3.1,
+   "hi": "clients",
+   "small": "not file hunts.",
+   "smallT": 4.07,
+   "strike": [
+    4.3,
+    4.8
+   ]
+  },
+  {
+   "t": 5.51,
+   "big": "Projects,",
+   "bigT": 5.51,
+   "hi": "Projects",
+   "small": "not reply chains.",
+   "smallT": 6.01,
+   "strike": [
+    6.3,
+    6.95
+   ]
+  },
+  {
+   "t": 7.74,
+   "big": "Send links,",
+   "bigT": 7.74,
+   "hi": "links",
+   "small": "not attachments.",
+   "smallT": 8.38,
+   "strike": [
+    8.71,
+    9.35
+   ]
+  }
+ ],
+ "card": {
+  "drag": [
+   3.15,
+   4.05
+  ],
+  "drop": 4.1,
+  "msg": 4.35,
+  "ask": 5.55,
+  "hover": 5.95,
+  "create": 6.4,
+  "todo": 6.55,
+  "share": 7.8,
+  "panel": 8.0,
+  "copy": 8.95
+ },
+ "wall": [
+  9.55,
+  10.13
+ ],
+ "end": {
+  "icon": 10.13,
+  "lockup": 10.55,
+  "h1": [
+   [
+    "Run your team's",
+    11.02
+   ],
+   [
+    "client work",
+    11.73
+   ],
+   [
+    "in one workspace.",
+    12.42
+   ]
+  ],
+  "cta": 13.84,
+  "click": 14.95
+ },
+ "copy": {
+  "en": {
+   "hook1": "You started a business.",
+   "hook2": "Not a help desk.",
+   "hookStrike": "help desk",
+   "pings": [
+    [
+     "NP",
+     "Nina Park",
+     "Where's the final file?",
+     "#B84312"
+    ],
+    [
+     "PR",
+     "Paolo Reyes",
+     "Can you resend the brief?",
+     "#16716C"
+    ],
+    [
+     "AL",
+     "Aisha Lim",
+     "Who has access to this?",
+     "#7C27C3"
+    ],
+    [
+     "JC",
+     "Jem Cruz",
+     "Which version do I edit?",
+     "#2A60D9"
+    ]
+   ],
+   "space": "Harbor Coffee",
+   "channel": "#client-work",
+   "drop": "Drop files to upload here",
+   "file": "Brand_guide.pdf",
+   "fileMeta": "2.4 MB \u00b7 Show in folder",
+   "fileKind": "PDF",
+   "msg1Who": "Nina Park",
+   "msg1": "Final brand guide is in.",
+   "ask": "Can we move the launch post to Friday?",
+   "askWho": "Paolo Reyes",
+   "createTask": "Create task",
+   "todo": "To do",
+   "taskName": "Move launch post to Friday",
+   "taskTag": "Medium",
+   "taskDate": "Fri",
+   "shareTitle": "Share Brand_guide.pdf",
+   "linkShare": "Link share",
+   "rows": [
+    [
+     "Link expires",
+     "Fri, 6 pm"
+    ],
+    [
+     "Download",
+     "View only"
+    ],
+    [
+     "Access",
+     "Revoke anytime"
+    ]
+   ],
+   "copy": "Copy link",
+   "copied": "Link copied",
+   "wall": [
+    "share every file",
+    "chat in context",
+    "task",
+    "send one link",
+    "client work",
+    "one workspace",
+    "files",
+    "no more file hunts",
+    "meet in one click"
+   ],
+   "cta": "Start for US$1",
+   "price": "Then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "hook+pairs": "C12 script v3 approved by Iris 7 Dec (Send links, not attachments)",
+  "h1": "Team US$1 landing page H1",
+  "price": "Iris 7 Dec: 'Start for US$1 \u00b7 Then US$29/month for up to 10 people'",
+  "share rows": "landing page share card (Link expires / Download View only / Access Revoke anytime); Password row left out until confirmed",
+  "names": "Harbor Coffee / Nina Park to match the statics (Iris); other names fictional",
+  "look": "drumee.com hero film 'Meet Drumee 2.0'",
+  "vo": "ElevenLabs Jon 7 Dec",
+  "music": "ElevenLabs 'Late Afternoon Loop' (user), from src 2.69"
+ },
+ "scenes": [
+  {
+   "t": 0,
+   "id": "hook"
+  },
+  {
+   "t": 2.86,
+   "id": "clients"
+  },
+  {
+   "t": 5.51,
+   "id": "projects"
+  },
+  {
+   "t": 7.74,
+   "id": "links"
+  },
+  {
+   "t": 9.55,
+   "id": "wall"
+  },
+  {
+   "t": 10.13,
+   "id": "lockup"
+  },
+  {
+   "t": 13.84,
+   "id": "cta"
+  }
+ ]
+}
