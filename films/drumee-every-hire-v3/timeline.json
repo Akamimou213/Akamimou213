@@ -1,6 +1,6 @@
 {
- "_doc": "Drumee C03 v3 'Every hire, another bill.' 9:16, 15.5 s, music only (test ad). Hero-film look (drumee.com Drumee 2.0 video): white ground, lilac glows + dot grid, ink headline with one violet word, native Drumee UI cards in code, the seat card folds into the app icon, the icon opens into the workspace, a violet word wall folds into the icon, icon + wordmark lockup. 108 BPM grid (beat 0.5556 s) from the fitted music.",
- "name": "C03-everyhire-v3-916",
+ "_doc": "Drumee C03 v4 'Every hire, another bill.' 9:16, 15.5 s, music only (test ad), strictly the v3 script. 108 BPM (beat 0.5556 s). 0-4.4 s: five seat tiles, one per 2 beats; 5-6.7 s: four more, one per beat (the pile); 7.0-7.5 stillness; 7.5-7.78 the tiles converge, the Drumee tile lands on the drop; 7.78-10.0 'Up to 10 people, one price.' (slow push); 10.0 the end card forms (settled by ~10.9, click 11.67, held to 15.5).",
+ "name": "C03-everyhire-v4-916",
  "bpm": 108,
  "duration": 15.5,
  "fps": 30,
@@ -79,40 +79,36 @@
    "label": "Freelancer",
    "icon": "userplus",
    "col": "#B03C0D"
+  },
+  {
+   "t": 5.0,
+   "label": "Designer",
+   "icon": "pen",
+   "col": "#675BE6"
+  },
+  {
+   "t": 5.556,
+   "label": "Copywriter",
+   "icon": "penline",
+   "col": "#8C3CD2"
+  },
+  {
+   "t": 6.111,
+   "label": "Account manager",
+   "icon": "briefcase",
+   "col": "#2359D5"
+  },
+  {
+   "t": 6.667,
+   "label": "Developer",
+   "icon": "code",
+   "col": "#1E7A3C"
   }
  ],
- "merge": [
-  6.111,
-  6.6
- ],
- "proof": [
-  7.222,
-  7.6
- ],
- "joins": [
-  7.778,
-  8.333,
-  8.889,
-  9.444
- ],
- "wall": [
-  10.0,
-  10.556
- ],
  "end": {
-  "lockup": 11.0,
-  "h1": [
-   [
-    "One team,",
-    11.111
-   ],
-   [
-    "one price.",
-    11.667
-   ]
-  ],
-  "cta": 12.222,
-  "click": 13.333
+  "move": 10.0,
+  "cta": 10.333,
+  "click": 11.667
  },
  "icons": {
   "pen": [
@@ -172,87 +168,28 @@
    "pain": "Each one charges per person.",
    "proof1": "Up to 10 people,",
    "proof2": "one price.",
-   "plan": "Files, chat, tasks and meetings.",
-   "billTitle": "Monthly bill",
-   "billSub": "Charged per person",
    "seat": "+1 seat",
-   "seats": "seats",
-   "oneSeat": "seat",
-   "space": "Harbor Coffee",
-   "spaceSub": "Team plan",
-   "onePrice": "1 price",
-   "members": "Members",
-   "people": "people",
-   "upTo": "up to 10",
-   "members0": [
-    [
-     "NP",
-     "#B84312"
-    ],
-    [
-     "PR",
-     "#16716C"
-    ],
-    [
-     "AL",
-     "#7C27C3"
-    ],
-    [
-     "JC",
-     "#2A60D9"
-    ],
-    [
-     "MS",
-     "#19783D"
-    ]
-   ],
-   "joiners": [
-    [
-     "KT",
-     "#5951FF"
-    ],
-    [
-     "RD",
-     "#B84312"
-    ],
-    [
-     "BV",
-     "#16716C"
-    ],
-    [
-     "LO",
-     "#7C27C3"
-    ]
-   ],
-   "features": [
-    "Files",
-    "Chat",
-    "Tasks",
-    "Meetings"
-   ],
-   "wall": [
-    "files",
-    "chat",
-    "tasks",
-    "meetings",
-    "up to 10 people",
-    "one price",
-    "one workspace",
-    "every hire"
-   ],
-   "wallHi": "one price",
    "cta": "Start for US$1",
    "price": "Then US$29/month for up to 10 people"
   }
  },
  "sources": {
-  "head1+head2": "December plan v6, approved hook C03",
-  "pain": "December plan v6 pain line",
-  "proof1+proof2": "Iris review 7 Dec: 'Up to 10 people, one price.'",
-  "plan": "Team plan features, drumee.com/pricing",
-  "end h1": "Landing page 'One team, one price.' (first sentence; 'Not per seat' removed per Iris)",
-  "cta+price": "Iris 7 Dec price wording: 'Start for US$1 \u00b7 Then US$29/month for up to 10 people'",
-  "roles, names": "ours, generic and fictional; max 9 people shown (Team covers up to 10)",
+  "head1+head2 / pain": "v3 script C03 first frame + 0-5 s text: 'Every hire, another bill.' / 'Each one charges per person.'",
+  "role tiles": "v3 script: seat tiles 'Designer +1 seat'... (Designer, Copywriter, Account manager, Developer, Freelancer)",
+  "proof1+proof2": "Iris: 'Up to 10 people, one price.'",
+  "cta + price": "v3 script C03 end: 'Start for US$1 · Then US$29/month for up to 10 people'",
+  "music": "ElevenLabs 'Warm Reset' (user-supplied), re-fitted by edit_music.py",
   "icons": "lucide-static (ISC)"
- }
+ },
+ "fold": [
+  7.5,
+  7.778
+ ],
+ "holds": [
+  [
+   12.07,
+   15.5,
+   "end card: settled and held (rule: end card settled >= 2.5 s before the end)"
+  ]
+ ]
 }

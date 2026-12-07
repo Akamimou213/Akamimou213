@@ -1,4 +1,4 @@
-"""Sound effects for C03 v3 (15.5 s), on the picture's events in timeline.json. Deterministic.
+"""Sound effects for C03 v4 (15.5 s), on the picture's events in timeline.json. Deterministic.
 Usage: python3 -I sfx.py timeline.json out/sfx.wav"""
 import json, sys
 import numpy as np, soundfile as sf
@@ -26,14 +26,12 @@ def thud():
 def bloom():
     n = int(.9 * SR); t = np.arange(n) / SR; f = 70 + 50 * np.exp(-t / .06)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .25) * .8 + bp(rng.uniform(-1, 1, n), 2000, 9000) * env(n, .01, .12) * .35
-for k, h in enumerate(TL['hires']):   # each hire: a pop and a low "bill" thump
-    t = max(0.03, h['t']); put(t, pop(700 + 60 * k, .05), .22, -.2 + .1 * k); put(t + .02, thud(), .16 + .03 * k)
-m0, m1 = TL['merge']; put(m0 - .1, swish(.45), .22); put(m1 - .05, bloom(), .35)
-p0, _ = TL['proof']; put(p0 - .05, swish(.35), .16)
-for i in range(5): put(p0 + .3 + i * .07, pop(980 + 40 * i, .03), .09)
-for i, j in enumerate(TL['joins']): put(j, pop(1040 + 70 * i, .04), .2, .25 - .15 * i)
-put(TL['wall'][0] - .05, swish(.5), .22); put(TL['wall'][1], bloom(), .45)
-put(EN['lockup'], pop(600, .06), .16); put(EN['cta'] - .05, swish(.4), .12); put(EN['click'], click(), .7)
+for k, h in enumerate(TL['hires']):   # each tile: a pop and a low "bill" thump; the pile tiles get heavier
+    t = max(0.03, h['t']); put(t, pop(700 + 60 * (k % 5), .05), .22, -.2 + .1 * (k % 5)); put(t + .02, thud(), .14 + .025 * k)
+f0, f1 = TL['fold']; put(f0 - .02, swish(f1 - f0 + .08), .26)        # the converge rides the music's rest
+put(f1, bloom(), .45); put(f1, thud(), .3)                            # the Drumee tile lands on the drop
+put(EN['move'], swish(.6), .12); put(EN['move'] + .55, pop(600, .06), .14)
+put(EN['cta'], pop(820, .05), .14); put(EN['click'], click(), .3)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
     i = int(d * SR); out[i:, ch] += out[:-i, 1 - ch] * g_
 sf.write(OUT, out / np.abs(out).max() * .8, SR, subtype='PCM_24'); print('wrote', OUT)

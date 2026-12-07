@@ -63,7 +63,9 @@ function ground(t) {
 }
 
 // ---------------------------------------------------------------- the Files card: header + a treadmill of copies, one step per beat
-const off = t => { let s = -4; for (let k = -4; k < STEPS; k++) s += spring(t - k * BEAT, 150, 20); return s; };   // off(DUR) = off(0) + STEPS
+const HOLD = k => ((k % 4) + 4) % 4 === 3;   // beat 4 of each bar is a hold: three steps, then stillness
+const NSTEP = (() => { let n = 0; for (let k = 0; k < STEPS; k++) if (!HOLD(k)) n++; return n; })();   // 12: a multiple of the 3 names
+const off = t => { let s = -3; for (let k = -4; k < STEPS; k++) if (!HOLD(k)) s += spring(t - k * BEAT, 150, 20); return s; };   // off(DUR) = off(0) + NSTEP
 function docIcon(x, y, s, on) {   // a Word-type doc tile (generic, no third-party logo)
   g.fillStyle = on ? P.violet : P.doc; rrect(x, y - s / 2, s, s, 14 * u); g.fill();
   stroke('rgba(255,255,255,.9)', 3 * u); const a = x + s * .3, b = x + s * .7;
@@ -79,8 +81,7 @@ function drawCard(t) {
   shadowCard(x, y, w, h, r, 60, .12);
   g.save(); rrect(x, y, w, h, r); g.clip();
   folderGlyph(x + 30 * u, y + 26 * u, 60 * u);
-  text(C.folder, x + 110 * u, y + 44 * u, 30 * u, 700, P.ink, 'left', -.01);
-  text(`${C.space} · ${C.folderMeta}`, x + 110 * u, y + 76 * u, 22 * u, 500, P.grey, 'left', 0);
+  text(C.space, x + 110 * u, y + 57 * u, 32 * u, 700, P.ink, 'left', -.01);
   g.fillStyle = P.grey; [0, 1, 2].forEach(i => { g.beginPath(); g.arc(x + w - 46 * u, y + (46 + i * 10) * u, 2.6 * u, 0, 7); g.fill(); });
   g.fillStyle = P.line; g.fillRect(x, y + head, w, 2 * u);
   // list body
@@ -90,7 +91,7 @@ function drawCard(t) {
   for (let i = first; i <= first + 7; i++) {
     const d = i - o, ry = cy + d * LIST.pitch, ad = Math.abs(d);
     if (ry < by - LIST.h || ry > by + bh + LIST.h) continue;
-    const [, name, time] = ROWS[((i % ROWS.length) + ROWS.length) % ROWS.length];
+    const [, name] = ROWS[((i % ROWS.length) + ROWS.length) % ROWS.length];
     const f = clamp(1 - ad * 1.4), on = f > .5, a = clamp(1 - Math.pow(ad / 2.4, 3));
     const inside = ry - 30 * u > by && ry + 30 * u < by + bh;   // fully visible rows are probed; the clipped edge rows are scenery
     const row = () => {
@@ -100,8 +101,7 @@ function drawCard(t) {
       docIcon(lx + 22 * u, ry, 50 * u, on);
       text(name, lx + 94 * u, ry + 1 * u, 30 * u, on ? 650 : 500, P.ink, 'left', -.01);
       const tg = clamp(f * 1.6 - .4), rx = lx + lw - 20 * u;
-      if (tg < 1) { g.save(); g.globalAlpha *= 1 - tg; text(time, rx, ry + 1 * u, 22 * u, 500, P.grey, 'right', 0, MONO); g.restore(); }
-      if (tg > 0) {
+            if (tg > 0) {
         const cw = tw(C.tag, 26 * u, 650, -.01) + 34 * u, sc = lerp(.6, 1, spring(tg, 1, 1) * 0 + tg);
         g.save(); g.translate(rx - cw / 2, ry); g.scale(sc, sc); g.globalAlpha *= tg;
         g.shadowColor = 'rgba(89,81,255,.4)'; g.shadowBlur = 16 * u; g.shadowOffsetY = 5 * u;

@@ -82,8 +82,9 @@ for b, (arp, root, motif) in enumerate(BARS):
 
 # ---------------------------------------------------------------- sfx: one paper tick per row step, a pop on each "final?" tag
 for k in range(TL['steps_per_loop']):
+    if k % 4 == 3: continue   # beat 4 is the hold: no step, no tick
     put(sfx, k * BEAT - .01, tick(), .5, [-.25, .25][k % 2])
-    put(sfx, k * BEAT + .14, pop(96 if k % 4 != 3 else 98), .12, .35)
+    put(sfx, k * BEAT + .14, pop(96 if k % 4 != 2 else 98), .12, .35)
 
 # light room, then fold the overhang onto the start so the loop is sample-continuous
 for buf, wet in ((mus, .16), (sfx, .08)):

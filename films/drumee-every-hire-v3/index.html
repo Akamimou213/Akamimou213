@@ -3,7 +3,7 @@
 <style>html,body{margin:0;overflow:hidden;background:#fff}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-// Drumee C03 v3 "Every hire, another bill." 9:16, 15.5 s, music only. One canvas, one pure draw(t).
+// Drumee C03 v4 "Every hire, another bill." 9:16, 15.5 s, music only, strictly the v3 script. One canvas, one pure draw(t).
 // Look = the drumee.com "Meet Drumee 2.0" hero film (same system as C12 v3): white ground, lilac glows + dot grid, ink headline with one violet word,
 // native UI cards in code. The seat card folds into the app icon, the icon opens into the workspace, a violet word wall folds into the icon, lockup.
 const { clamp, lerp, inv, spring } = window.Motion;
@@ -78,174 +78,111 @@ function chip(s, xr, cy, px, fg, bg, align = 'right') {   // pill; xr = right ed
   g.fillStyle = bg; rrect(x, cy - h / 2, w, h, h / 2); g.fill(); text(s, x + w / 2, cy + 1 * u, px, 650, fg, 'center', 0); return w;
 }
 
-// ---------------------------------------------------------------- headline (top): two ink lines with one violet word + a grey line
-const HY = 350 * u;
+// ---------------------------------------------------------------- eases (cut-the-curve: mirrored power4; nudge curve for group moves)
+const P4in = x => x * x * x * x, P4out = x => 1 - Math.pow(1 - x, 4);
+function nudge(p) {   // slow-fast-slow: 10% ramp-in (20% time), 65% linear burst (18%), 25% decaying tail (62%)
+  p = clamp(p); if (p < .2) return .1 * Math.pow(p / .2, 3); if (p < .38) return .1 + .65 * (p - .2) / .18;
+  return .75 + .25 * (1 - Math.pow(1 - (p - .38) / .62, 4));
+}
+const F0 = TL.fold[0], F1 = TL.fold[1], MV = EN.move;
+
+// ---------------------------------------------------------------- headline: ink lines with one violet word
+const HY0 = 350 * u, HY1 = 560 * u;   // proof headline: top, then nudged down into the end card
 function lineWithHi(s, hi, x, y, px, wt, col, hiCol) {
   const i = s.indexOf(hi); if (i < 0) { text(s, x, y, px, wt, col, 'left', -.045); return; }
   const a = s.slice(0, i), b = s.slice(i + hi.length);
   text(a, x, y, px, wt, col, 'left', -.045); const ax = x + tw(a, px, wt, -.045);
   text(hi, ax, y, px, wt, hiCol, 'left', -.045); text(b, ax + tw(hi, px, wt, -.045), y, px, wt, col, 'left', -.045);
 }
-function rise(t, t0, d = 36) { const sp = spring(t - t0, 300, 22); return { a: clamp((t - t0) / .12), dy: (1 - sp) * d * u }; }
-function block(t, l1, l2, hi, small, tIn, tSmall, tOut) {
-  if (t < tIn - .02 || t > tOut + .3) return;
-  const out = ease(t, tOut - .05, tOut + .22, E.inCubic);
-  g.save(); g.globalAlpha = 1 - out; g.translate(0, -out * 60 * u);
-  const px = Math.min(fit(l1, 124 * u, 700, X1 - X0, -.045), fit(l2, 124 * u, 700, X1 - X0, -.045)), lh = px * 1.0;
-  [l1, l2].forEach((s, i) => { const r = tIn < 0 ? { a: 1, dy: 0 } : rise(t, tIn + i * .08, 40);
-    g.save(); g.globalAlpha *= r.a; lineWithHi(s, i ? hi : '\u0000', X0 - 4 * u, HY + i * lh + r.dy, px, 700, P.ink, P.violet); g.restore(); });
-  if (t >= tSmall - .02) { const r = tSmall < 0 ? { a: 1, dy: 0 } : rise(t, tSmall, 24); g.save(); g.globalAlpha *= r.a; text(small, X0, HY + lh + 104 * u + r.dy, 52 * u, 500, P.grey, 'left', -.02); g.restore(); }
-  g.restore();
-}
+const HPX = Math.min(...[C.head1, C.head2, C.proof1, C.proof2].map(s => fit(s, 124 * u, 700, X1 - X0 - 24 * u, -.045)));
 function drawHeadline(t) {
-  block(t, C.head1, C.head2, C.headHi, C.pain, -1, -1, TL.merge[0]);
-  block(t, C.proof1, C.proof2, C.proof2, C.plan, TL.merge[0] + .26, TL.proof[0] + .15, TL.wall[0]);
+  const lh = HPX;
+  // hook: on screen from frame 0; exits UP (cut-the-curve, power4.in, linear fade gone by ~70% of travel), staggered per line
+  if (t < F1) [[C.head1, '\u0000', 0], [C.head2, C.headHi, 1], [C.pain, null, 2]].forEach(([s, hi, i]) => {
+    const p = inv(F0 + i * .03, F0 + .26 + i * .03, t), dy = -P4in(p) * 90 * u, a = 1 - clamp(p / .7);
+    if (a <= 0) return; g.save(); g.globalAlpha = a;
+    if (hi === null) text(s, X0, HY0 + lh + 104 * u + dy, 52 * u, 500, P.grey, 'left', -.02);
+    else lineWithHi(s, hi, X0 - 4 * u, HY0 + i * lh + dy, HPX, 700, P.ink, P.violet);
+    g.restore(); });
+  // proof: enters mid-flight from below on the drop (power4.out, ignites at .35), then nudges down for the end card
+  if (t >= F1) { const nd = nudge(inv(MV, MV + .8, t)), y0 = lerp(HY0, HY1, nd);
+    [[C.proof1, '\u0000'], [C.proof2, C.proof2]].forEach(([s, hi], i) => {
+      const p = inv(F1 + i * .07, F1 + .5 + i * .07, t); if (p <= 0) return;
+      g.save(); g.globalAlpha = lerp(.35, 1, clamp(p * 3)); lineWithHi(s, hi, X0 - 4 * u, y0 + i * lh + (1 - P4out(p)) * 90 * u, HPX, 700, P.ink, P.violet); g.restore(); }); }
 }
 
-// ---------------------------------------------------------------- the shell: seat card -> app icon -> workspace card -> full-violet wall
-const CARD = { x: 96 * u, y: 680 * u, w: 888 * u, h: 560 * u, r: 34 * u };
-const MID = { y: 960 * u, s: 220 * u };
-function shell(t) {
-  const [m0] = TL.merge, [p0] = TL.proof, w0 = TL.wall[0];
-  const toIcon = ease(t, m0, m0 + .42, E.inOutCubic), fromIcon = ease(t, p0, p0 + .4, E.inOutCubic), grow = ease(t, w0, w0 + .32, E.inOutCubic);
-  const k = toIcon * (1 - fromIcon);   // 0 = card, 1 = icon
-  const ix = CX - MID.s / 2, iy = MID.y - MID.s / 2;
-  let R = { x: lerp(CARD.x, ix, k), y: lerp(CARD.y, iy, k), w: lerp(CARD.w, MID.s, k), h: lerp(CARD.h, MID.s, k), r: lerp(CARD.r, MID.s * .24, k), k, grow };
-  if (grow > 0) R = { x: lerp(R.x, 0, grow), y: lerp(R.y, 0, grow), w: lerp(R.w, W, grow), h: lerp(R.h, H, grow), r: lerp(R.r, 0, grow), k, grow };
-  return R;
+// ---------------------------------------------------------------- seat tiles: newest on top; 0-5 s a list, 5-7 s it piles into a deck
+const TILE = { x: 96 * u, w: 888 * u, h: 92 * u, r: 26 * u, top: 690 * u, span: 450 * u };
+const ICON = { x: CX, y: 860 * u, s: 240 * u };
+function tileAt(t, k) {   // layout of tile k at time t: y and scale, from how many tiles have landed after it
+  const Hs = TL.hires, after = Hs.slice(k + 1).reduce((s, j) => s + (t >= j.t ? clamp(spring(t - j.t, 260, 22), 0, 1.05) : 0), 0);
+  const landed = Hs.reduce((s, j) => s + (t >= j.t ? clamp(spring(t - j.t, 260, 22), 0, 1.05) : 0), 0);   // smooth count
+  const pitch = Math.min(112 * u, TILE.span / Math.max(1, landed - 1));
+  return { y: TILE.top + after * pitch, depth: after, pitch, sc: 1 - .018 * Math.max(0, after - 0) * clamp((landed - 5) / 2) };
 }
-function drawShell(t) {
-  const R = shell(t); if (R.grow >= 1) return R;
-  const v = Math.max(R.k, R.grow);   // how violet the fill is
-  shadowCard(R.x, R.y, R.w, R.h, R.r, 60, .12 + .1 * R.k, P.white);
-  if (v > 0) { g.save(); g.globalAlpha = clamp(v * 1.4);
-    const gr = g.createLinearGradient(0, R.y, 0, R.y + R.h); gr.addColorStop(0, R.grow > 0 ? P.violet : '#584FDC'); gr.addColorStop(1, R.grow > 0 ? P.violet : P.deep);
-    g.fillStyle = gr; rrect(R.x, R.y, R.w, R.h, R.r); g.fill(); g.restore(); }
-  // the cloud mark while it is the icon
-  const ma = ease(R.k, .6, 1) * (1 - R.grow); const im = IM.mark;
-  if (ma > 0 && im) { const pulse = 1 + .07 * Math.sin(Math.PI * clamp((t - TL.merge[1]) / .3)), s = R.w * .6 * pulse, h = s * im.naturalHeight / im.naturalWidth;
-    g.save(); g.globalAlpha = ma; g.drawImage(im, R.x + R.w / 2 - s / 2, R.y + R.h / 2 - h / 2 + R.w * .015, s, h); g.restore(); }
-  return R;
+function drawTile(h, x, y, w, hh, r, sc, labelA, violet, lo = 0) {
+  g.save(); g.translate(x + w / 2, y + hh / 2); g.scale(sc, sc); g.translate(-(x + w / 2), -(y + hh / 2));
+  shadowCard(x, y, w, hh, r, 30, .1);
+  if (violet > 0) { g.save(); g.globalAlpha = violet; const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, '#584FDC'); gr.addColorStop(1, P.deep); g.fillStyle = gr; rrect(x, y, w, hh, r); g.fill(); g.restore(); }
+  if (labelA > 0) { g.save(); g.globalAlpha *= labelA * (1 - violet); const mid = y + hh / 2 + lo;
+    g.fillStyle = h.col; rrect(x + 26 * u, mid - 28 * u, 56 * u, 56 * u, 15 * u); g.fill(); icon(h.icon, x + 54 * u, mid, 28 * u, '#fff', 2.2);
+    text(h.label, x + 104 * u, mid, 32 * u, 600, P.ink, 'left', -.01);
+    chip(C.seat, x + w - 26 * u, mid, 25 * u, '#B4380E', '#FFEDE5'); g.restore(); }
+  g.restore();
 }
-
-// header row shared by both cards
-function header(x, y, w, tile, title, sub) {
-  tile(x + 62 * u, y + 58 * u);
-  text(title, x + 112 * u, y + 46 * u, 30 * u, 700, P.ink, 'left', -.01); text(sub, x + 112 * u, y + 78 * u, 22 * u, 500, P.grey, 'left', 0);
-  g.fillStyle = P.line; g.fillRect(x, y + 116 * u, w, 2 * u);
-}
-
-// ---------------------------------------------------------------- scene 1: the monthly bill, one "+1 seat" row per hire
-function drawBill(t, R) {
-  if (t > TL.merge[0] + .3) return;
-  const fade = 1 - ease(t, TL.merge[0], TL.merge[0] + .18); if (fade <= 0) return;
-  const x = CARD.x, y = CARD.y, w = CARD.w, Hs = TL.hires;
-  g.save(); g.globalAlpha = fade; rrect(R.x, R.y, R.w, R.h, R.r); g.clip();
-  const n = Hs.filter(h => t >= h.t).length;
-  header(x, y, w, (cx, cy) => { g.fillStyle = '#FFEDE5'; rrect(cx - 30 * u, cy - 30 * u, 60 * u, 60 * u, 16 * u); g.fill(); icon('receipt', cx, cy, 32 * u, '#B4380E', 2); }, C.billTitle, C.billSub);
-  // seat counter badge: pops on each hire
-  const last = Math.max(...Hs.filter(h => t >= h.t).map(h => h.t)), pop = 1 + .14 * Math.sin(Math.PI * clamp((t - last) / .22));
-  g.save(); const bx = x + w - 40 * u, by = y + 58 * u; g.translate(bx, by); g.scale(pop, pop); g.translate(-bx, -by);
-  chip(`${n} ${n === 1 ? C.oneSeat : C.seats}`, bx, by, 26 * u, '#B4380E', '#FFEDE5'); g.restore();
-  // rows: newest on top, the others slide down one slot
-  g.save(); g.beginPath(); g.rect(x, y + 118 * u, w, CARD.h - 118 * u); g.clip();
-  Hs.forEach((h, k) => {
-    if (t < h.t) return;
-    const slot = Hs.slice(k + 1).reduce((s, j) => s + (t >= j.t ? clamp(spring(t - j.t, 260, 22)) : 0), 0);
-    const ent = h.t < 0 ? 1 : clamp(spring(t - h.t, 300, 20)), ry = y + 128 * u + slot * 86 * u, mid = ry + 43 * u;
-    g.save(); g.globalAlpha *= h.t < 0 ? 1 : clamp((t - h.t) / .1);
-    g.translate(0, (1 - ent) * -40 * u);
-    if (h.t >= 0) { const hl = 1 - ease(t, h.t + .2, h.t + .9); if (hl > 0) { g.fillStyle = `rgba(89,81,255,${.07 * hl})`; g.fillRect(x, ry, w, 86 * u); } }
-    g.fillStyle = h.col; rrect(x + 40 * u, mid - 28 * u, 56 * u, 56 * u, 15 * u); g.fill(); icon(h.icon, x + 68 * u, mid, 28 * u, '#fff', 2.2);
-    text(h.label, x + 118 * u, mid, 30 * u, 600, P.ink, 'left', -.01);
-    chip(C.seat, x + w - 40 * u, mid, 24 * u, '#B4380E', '#FFEDE5');
-    g.fillStyle = P.line; g.fillRect(x + 40 * u, ry + 85 * u, w - 80 * u, 1.5 * u);
+function drawTiles(t) {
+  if (t >= F1) return;
+  const Hs = TL.hires, n = Hs.filter(h => t >= h.t).length;
+  for (let k = 0; k < Hs.length; k++) {   // oldest first (behind), newest last (in front)
+    const h = Hs[k]; if (t < h.t) continue;
+    const L = tileAt(t, k), ent = h.t < 0 ? 1 : clamp(spring(t - h.t, 300, 20), 0, 1.1);
+    let x = TILE.x, y = L.y - (1 - ent) * 70 * u, w = TILE.w, hh = TILE.h, r = TILE.r, sc = L.sc;
+    const a0 = h.t < 0 ? 1 : clamp((t - h.t) / .06);   // arrivals are near-binary (waterfall entry), not fades
+    // the converge: every tile accelerates into the Drumee tile and arrives on the drop (power4.in, same arrival time)
+    const st = F0 + (Hs.length - 1 - k) * .018, p = P4in(inv(st, F1, t));
+    x = lerp(x, ICON.x - ICON.s / 2, p); y = lerp(y, ICON.y - ICON.s / 2, p); w = lerp(w, ICON.s, p); hh = lerp(hh, ICON.s, p); r = lerp(r, ICON.s * .24, p); sc = lerp(sc, 1, p);
+    const labelA = (L.depth === 0 ? 1 : clamp((L.pitch - 44 * u) / (20 * u))) * (1 - clamp(p * 4)), lo = L.depth === 0 ? 0 : Math.max(0, hh - L.pitch) / 2;   // behind tiles: label sits in their visible strip
+    g.save(); g.globalAlpha = a0;
+    const fn = () => drawTile(h, x, y, w, hh, r, sc, labelA, clamp(p * 1.6), lo);
+    (L.depth === 0 || (L.pitch >= 100 * u && p === 0)) ? fn() : noProbe(fn);
     g.restore();
-  });
-  g.restore(); g.restore();
-}
-
-// ---------------------------------------------------------------- scene 2: the workspace, everyone in, one price
-const SLOT = (i) => ({ x: CARD.x + 120 * u + (i % 5) * 162 * u, y: CARD.y + 262 * u + Math.floor(i / 5) * 118 * u });
-function drawSpace(t, R) {
-  const [p0] = TL.proof; if (t < p0 + .15) return;
-  const a = ease(t, p0 + .15, p0 + .4) * (1 - ease(t, TL.wall[0] - .14, TL.wall[0] + .01)); if (a <= 0 || R.grow > .02) return;
-  const x = CARD.x, y = CARD.y, w = CARD.w;
-  g.save(); g.globalAlpha = a; rrect(R.x, R.y, R.w, R.h, R.r); g.clip();
-  header(x, y, w, (cx, cy) => { g.fillStyle = P.violet; rrect(cx - 30 * u, cy - 30 * u, 60 * u, 60 * u, 16 * u); g.fill(); noProbe(() => text('H', cx, cy + 1 * u, 30 * u, 700, '#fff', 'center', 0)); }, C.space, C.spaceSub);
-  // "1 price" badge with a check: it never changes while people join
-  const cw = tw(C.onePrice, 26 * u, 650, 0) + 26 * u * 1.4 + 34 * u, cx0 = x + w - 40 * u - cw, cy0 = y + 58 * u;
-  g.fillStyle = '#EEEDFF'; rrect(cx0, cy0 - 23 * u, cw, 46 * u, 23 * u); g.fill(); icon('check', cx0 + 30 * u, cy0, 22 * u, P.violet, 3);
-  text(C.onePrice, cx0 + 48 * u, cy0 + 1 * u, 26 * u, 650, P.indigo, 'left', 0);
-  // members
-  const ins = [...C.members0.map((m, i) => [m, p0 + .3 + i * .07]), ...C.joiners.map((m, i) => [m, TL.joins[i]])];
-  const n = ins.filter(([, t0]) => t >= t0).length;
-  text(C.members, x + 40 * u, y + 166 * u, 26 * u, 650, P.ink, 'left', -.01);
-  if (n) text(`${n} ${C.people} · ${C.upTo}`, x + w - 40 * u, y + 166 * u, 24 * u, 600, P.grey, 'right', 0);
-  for (let i = 0; i < 10; i++) { const s = SLOT(i); g.setLineDash([7 * u, 7 * u]); stroke(P.grey2, 2 * u); g.beginPath(); g.arc(s.x, s.y, 44 * u, 0, 7); g.stroke(); g.setLineDash([]); }
-  ins.forEach(([[ini, col], t0], i) => { if (t < t0) return; const s = SLOT(i), sp = clamp(spring(t - t0, 320, 16), 0, 1.2);
-    g.save(); g.translate(s.x, s.y); g.scale(sp, sp); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 48 * u, 0, 7); g.fill(); avatar(0, 0, 44 * u, ini, col); g.restore(); });
-  // the plan: files, chat, tasks, meetings
-  const fw = (w - 80 * u - 3 * 14 * u) / 4;
-  [['folder', 0], ['chat', 1], ['tasks', 2], ['video', 3]].forEach(([ic, i]) => { const fx = x + 40 * u + i * (fw + 14 * u), fy = y + 466 * u, r = rise(t, TL.proof[0] + .5 + i * .08, 20);
-    g.save(); g.globalAlpha *= r.a; g.translate(0, r.dy); g.fillStyle = '#F3F2F7'; rrect(fx, fy, fw, 64 * u, 20 * u); g.fill();
-    icon(ic, fx + 34 * u, fy + 32 * u, 26 * u, P.violet, 2.2); text(C.features[i], fx + 58 * u, fy + 33 * u, 24 * u, 600, P.ink, 'left', -.01); g.restore(); });
-  g.restore();
-}
-
-// ---------------------------------------------------------------- word wall (full violet), folds into the app icon
-const ICON = { y: 600 * u, s: 210 * u };
-function drawWall(t) {
-  const [a, b] = TL.wall; if (t < a + .31 || t > b + .6) return;
-  const fold = ease(t, b, b + .42, E.inOutCubic);
-  const rx = lerp(0, CX - ICON.s / 2, fold), ry = lerp(0, ICON.y - ICON.s / 2, fold), rw = lerp(W, ICON.s, fold), rh = lerp(H, ICON.s, fold), rr = lerp(0, ICON.s * .24, fold);
-  g.save(); rrect(rx, ry, rw, rh, rr); g.clip();
-  const gr = g.createLinearGradient(0, ry, 0, ry + rh); gr.addColorStop(0, '#584FDC'); gr.addColorStop(1, P.deep);
-  g.fillStyle = P.violet; g.fillRect(rx, ry, rw, rh); if (fold > 0) { g.globalAlpha = fold; g.fillStyle = gr; g.fillRect(rx, ry, rw, rh); g.globalAlpha = 1; }
-  noProbe(() => { g.globalAlpha = ease(t, a + .31, a + .45) * (1 - ease(t, b - .05, b + .2));
-    const px = 104 * u, ty = (t - a);
-    for (let r = 0; r < 13; r++) { const y = 140 * u + r * 132 * u, dir = r % 2 ? 1 : -1;
-      const s = C.wall.slice(r % C.wall.length).concat(C.wall).join('   ·   ');
-      if (r === 6) { const h = C.wallHi, hw = tw(h, px, 750, -.04); text(h, CX - hw / 2 + dir * ty * 60 * u, y, px, 750, '#fff', 'left', -.04);
-        g.globalAlpha *= .3; text(s, CX + hw / 2 + 60 * u + dir * ty * 60 * u, y, px, 600, '#fff', 'left', -.04); text(s, CX - hw / 2 - 60 * u - tw(s, px, 600, -.04) + dir * ty * 60 * u, y, px, 600, '#fff', 'left', -.04); g.globalAlpha /= .3; }
-      else { g.globalAlpha *= .3; text(s, -200 * u + dir * ty * 520 * u - (r * 173 % 400) * u, y, px, 600, '#fff', 'left', -.04); g.globalAlpha /= .3; } }
-  });
-  g.restore();
-}
-
-// ---------------------------------------------------------------- end: icon + wordmark lockup, H1 on its words, then logo + CTA on one line, price under it
-const WM_X0 = 49, WM_W = 153;   // the wordmark SVG minus its own small mark
-function drawEnd(t) {
-  if (t < TL.wall[1] + .3) return;
-  const lk = ease(t, EN.lockup, EN.lockup + .45, E.inOutCubic), mv = ease(t, EN.cta - .05, EN.cta + .5, E.inOutCubic), pulse = spring(t - TL.wall[1] - .35, 260, 12);
-  const T = lerp(lerp(ICON.s, 132 * u, lk), 76 * u, mv), im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, total = T + T * .18 + ww * lk;
-  const left = lerp(lerp(CX - T / 2, CX - total / 2, lk), X0, mv), cy = lerp(lerp(ICON.y, 480 * u, lk), 1112 * u, mv);
-  if (t < TL.wall[1] + .42) return;   // the wall's own fold is still on screen
-  appIcon(left + T / 2, cy, T * (t < EN.lockup ? lerp(1.06, 1, clamp(pulse)) : 1));
-  if (im && lk > 0) { g.save(); g.beginPath(); g.rect(left + T * 1.18, cy - T, ww * lk + 4 * u, T * 2); g.clip(); const k = im.naturalWidth / 202;
-    g.globalAlpha = lk; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, left + T * 1.18 - (1 - lk) * 30 * u, cy - wh * .55, ww, wh); g.restore(); }
-  const px = Math.min(...EN.h1.map(([s]) => fit(s, 120 * u, 700, X1 - X0)));
-  EN.h1.forEach(([s, t0], i) => { if (t < t0 - .03) return; const r = rise(t, t0 - .03, 40), y = lerp(660 * u, 470 * u, mv) + i * px * 1.12;
-    g.save(); g.globalAlpha = r.a; text(s, X0 - 4 * u, y + r.dy, px, 700, i === EN.h1.length - 1 ? P.violet : P.ink, 'left', -.045); g.restore(); });
-  if (t > EN.cta + .5) { const r = rise(t, EN.cta + .5, 20), y = lerp(660 * u, 470 * u, mv) + EN.h1.length * px * 1.12 + 10 * u;
-    g.save(); g.globalAlpha = r.a; text(C.plan, X0, y + r.dy, 48 * u, 500, P.grey, 'left', -.02); g.restore(); }
-  if (t > EN.cta + .25) {
-    const ly = 1112 * u, sp = spring(t - EN.cta - .25, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 92 * u, cx = X1 - cw;
-    g.save(); g.globalAlpha = clamp((t - EN.cta - .25) / .04); g.translate(cx + cw / 2, ly); const z = lerp(.7, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-(cx + cw / 2), -ly);
-    g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
-    text(C.cta, cx + 36 * u, ly + 1, cpx, 650, '#fff', 'left', -.02);
-    const nx = X1 - 62 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
-    const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, X0, 1214 * u + r.dy, 31 * u, 600, P.ink2, 'left', -.01); g.restore();
-    const ck = ease(t, EN.cta + .5, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .95, cx + cw * .55, ck), lerp(1500 * u, ly + 10 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.cta - .5) / .15)));
   }
+}
+
+// ---------------------------------------------------------------- the Drumee tile: lands on the drop, slow push, then flies to the lockup row
+const ROW = { y: 900 * u, T: 76 * u }, WM_X0 = 49, WM_W = 153;
+function drawIcon(t) {
+  if (t < F1) return;
+  const imp = spring(t - F1, 220, 14), mv = nudge(inv(MV, MV + .8, t));
+  const push = 1 + .09 * P4out(inv(F1 + .3, MV, t));   // camera with intent: a slow push while the line reads
+  const s0 = ICON.s * lerp(1.1, 1, clamp(imp)) * push, T = lerp(s0, ROW.T, mv);
+  // halo ring: one expanding ring on impact (caused by the landing, same frame)
+  const hp = inv(F1, F1 + .7, t); if (hp > 0 && hp < 1) { g.save(); g.globalAlpha = (1 - hp) * .5; stroke(P.lilac2, 6 * u * (1 - hp) + 1); g.beginPath(); g.roundRect(ICON.x - (ICON.s / 2) * (1 + hp * .7), ICON.y - (ICON.s / 2) * (1 + hp * .7), ICON.s * (1 + hp * .7), ICON.s * (1 + hp * .7), ICON.s * .3 * (1 + hp * .7)); g.stroke(); g.restore(); }
+  const cx = lerp(ICON.x, X0 + ROW.T / 2, mv), cy = lerp(ICON.y, ROW.y, mv);
+  appIcon(cx, cy, T);
+  // wordmark wipes in as the tile arrives in the row
+  const wk = P4out(inv(MV + .55, MV + 1.0, t)), im = IM.wordmark;
+  if (im && wk > 0) { const wh = ROW.T * .52, ww = wh * WM_W / 40, k = im.naturalWidth / 202, lx = X0 + ROW.T * 1.18;
+    g.save(); g.beginPath(); g.rect(lx, ROW.y - ROW.T, ww * wk + 4 * u, ROW.T * 2); g.clip();
+    g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, lx - (1 - wk) * 40 * u, ROW.y - wh * .55, ww, wh); g.restore(); }
+}
+
+// ---------------------------------------------------------------- CTA + price + click
+function drawCta(t) {
+  if (t < EN.cta) return;
+  const ly = ROW.y, sp = spring(t - EN.cta, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 92 * u, cx = X1 - cw;
+  g.save(); g.globalAlpha = clamp((t - EN.cta) / .05); g.translate(cx + cw / 2, ly); const z = lerp(.7, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-(cx + cw / 2), -ly);
+  g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
+  text(C.cta, cx + 36 * u, ly + 1, cpx, 650, '#fff', 'left', -.02);
+  const nx = X1 - 62 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
+  const pp = inv(EN.cta + .15, EN.cta + .6, t); if (pp > 0) { g.save(); g.globalAlpha = lerp(.35, 1, clamp(pp * 3)); text(C.price, X0, ly + 104 * u + (1 - P4out(pp)) * 40 * u, 32 * u, 600, P.ink2, 'left', -.01); g.restore(); }
+  const ck = E.inOutCubic(inv(EN.click - .7, EN.click - .04, t)); noProbe(() => cursor(lerp(W * .95, cx + cw * .55, ck), lerp(1500 * u, ly + 12 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15)));
 }
 
 function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  ground(t);
-  if (t < TL.wall[1] + .5) { const R = drawShell(t); drawBill(t, R); drawSpace(t, R); drawHeadline(t); }
-  drawWall(t); drawEnd(t);
+  ground(t); drawTiles(t); drawIcon(t); drawHeadline(t); drawCta(t);
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
