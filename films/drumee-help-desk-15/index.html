@@ -283,8 +283,8 @@ function drawCursor(t) {
 
 // ---------------------------------------------------------------- end: the stack becomes the Drumee icon, the wordmark writes on; H1 on its words; then logo + CTA on one line, price under it
 const WM_X0 = 49, WM_W = 153;   // the wordmark SVG minus its own small mark
-// Iris round 2: sticky CTA from 1.5 s fills the lower area; at the end it rises into one centred stack (lockup, H1, CTA, price)
-const STICKY = { y: 1330 * u, w: 800 * u, h: 120 * u, label: 'Start for US$1 · up to 10 people' }, END = { lock: 560 * u, h1: 700 * u, cta: 1085 * u, price: 1190 * u };
+// Iris round 2: CTA enters only with the end stack (no early sticky); one centred stack (lockup, H1, CTA, price)
+const STICKY = { y: 1330 * u, w: 800 * u, h: 120 * u, label: 'Start for US$1' }, END = { lock: 560 * u, h1: 700 * u, cta: 1085 * u, price: 1190 * u };
 function ctaPill(t, mv, press) {
   const y = lerp(STICKY.y, END.cta, mv), w = STICKY.w, h = STICKY.h, x = CX - w / 2;
   g.save(); g.translate(CX, y); g.scale(press, press); g.translate(-CX, -y);
@@ -296,8 +296,8 @@ function ctaPill(t, mv, press) {
 }
 function drawEnd(t) {
   // sticky CTA (whole video), then rises into the end stack on EN.cta
-  const st = 1.5, sp0 = spring(t - st, 260, 20), mv = ease(t, EN.cta - .05, EN.cta + .5, E.inOutCubic), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
-  if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 50 * u); const cy = ctaPill(t, mv, press); g.restore();
+  const st = EN.cta - .05, sp0 = spring(t - st, 260, 20), mv = 1, press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
+  if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 40 * u); const cy = ctaPill(t, mv, press); g.restore();
     if (t > EN.cta + .45) { const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, CX, END.price + r.dy, 34 * u, 600, P.ink, 'center', -.01); g.restore(); }
     if (t > EN.cta + .5) { const ck = ease(t, EN.cta + .5, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .9, CX + 140 * u, ck), lerp(1500 * u, cy + 16 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.cta - .5) / .15))); } }
   const [m0, m1] = TL.merge; if (t < m1 - .12) return;

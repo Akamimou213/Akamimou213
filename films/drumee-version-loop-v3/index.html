@@ -118,12 +118,17 @@ function drawCard(t) {
 
 // ---------------------------------------------------------------- static block
 const WM_X0 = 49, WM_W = 153;
-function drawStatic() {
-  const px = 128 * u;
+const cl01 = x => Math.max(0, Math.min(1, x)), o3 = x => 1 - Math.pow(1 - cl01(x), 3);
+function drawStatic(t) {
+  const px = 128 * u, out = 1 - o3((t - 7.6) / .4);   // hook 0-4 s; answers ~4 s; CTA block ~5 s; fade back to frame 0 at 7.6 s
+  const aIn = o3((t - 4.0) / .45) * out, cIn = o3((t - 5.0) / .5) * out;
   text(C.head1, X0 - 6 * u, 332 * u, px, 700, P.ink, 'left', -.045);
   lineWithHi(C.head2, C.hi, X0 - 6 * u, 332 * u + px * .96, px, 700, P.ink, P.violet);
+  g.save(); g.globalAlpha = aIn; g.translate(0, (1 - aIn) * 24 * u);
   text(C.ans1, X0, 1030 * u, 36 * u, 500, P.ink2, 'left', -.02);
-  lineWithHi(C.ans2, 'One version', X0, 1088 * u, 50 * u, 700, P.ink, P.violet, -.03);
+  lineWithHi(C.ans2, 'One version', X0, 1088 * u, 50 * u, 700, P.ink, P.violet, -.03); g.restore();
+  if (cIn <= 0) return;
+  g.save(); g.globalAlpha = cIn; g.translate(0, (1 - cIn) * 40 * u);
 
   // CTA block, centred: lockup, sticky CTA, price (even 40-56 px rhythm)
   const T = 72 * u, im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, lw = T * 1.18 + ww, lx = W / 2 - lw / 2, ly = 1210 * u;
@@ -135,12 +140,13 @@ function drawStatic() {
   text(lab, ax, cy + 1, cpx, 650, P.white, 'left', -.02);
   const nx = ax + lwid + 20 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, cy); g.lineTo(nx + 28 * u, cy); g.moveTo(nx + 16 * u, cy - 12 * u); g.lineTo(nx + 28 * u, cy); g.lineTo(nx + 16 * u, cy + 12 * u); g.stroke();
   text(C.price, W / 2, 1448 * u, 30 * u, 600, P.ink2, 'center', -.01);
+  g.restore();
 }
 
 function draw(T) {
   const t = loopT(T, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  ground(t); drawCard(t); drawStatic();
+  ground(t); drawCard(t); drawStatic(t);
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');

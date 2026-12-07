@@ -170,17 +170,17 @@ function drawIcon(t) {
 
 // ---------------------------------------------------------------- CTA + price + click
 function drawCta(t) {
-  // one CTA for the whole film: sticky near the bottom from 1.5 s, then it rises into the end stack (never two at once)
-  const t0 = 1.5; if (t < t0) return;
-  const rk = nudge(inv(MV + .2, MV + 1.0, t)), cy = lerp(1336 * u, 1022 * u, rk), cw = 800 * u, ch = 120 * u, cx = CX - cw / 2, cpx = 38 * u;
+  // one CTA for the whole film: appears only with the end stack, rising in (never two at once)
+  const t0 = MV + .2; if (t < t0) return;
+  const rk = 1, cy = 1022 * u + (1 - clamp(spring(t - t0, 240, 18))) * 40 * u, cw = 800 * u, ch = 120 * u, cx = CX - cw / 2, cpx = 38 * u;
   const ink = clamp((t - t0) / .35), sp = spring(t - t0, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
   g.save(); g.globalAlpha = ink; g.translate(CX, cy); const z = lerp(.9, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-CX, -cy);
   g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.violet; rrect(cx, cy - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
   const lab = C.ctaSticky, lw = tw(lab, cpx, 650), ax = CX - (lw + 50 * u) / 2;
   (ink > .6 ? f => f() : noProbe)(() => text(lab, ax, cy + 1, cpx, 650, '#fff', 'left', -.02));
   const nx = ax + lw + 20 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, cy); g.lineTo(nx + 28 * u, cy); g.moveTo(nx + 16 * u, cy - 12 * u); g.lineTo(nx + 28 * u, cy); g.lineTo(nx + 16 * u, cy + 12 * u); g.stroke(); g.restore();
-  const pp = inv(MV + .8, MV + 1.25, t); if (pp > 0) { g.save(); g.globalAlpha = lerp(.35, 1, clamp(pp * 3)); text(C.price, CX, cy + 112 * u + (1 - P4out(pp)) * 30 * u, 32 * u, 600, P.ink2, 'center', -.01); g.restore(); }
-  const ck = E.inOutCubic(inv(EN.click - .7, EN.click - .04, t)); noProbe(() => cursor(lerp(W * .95, CX + cw * .25, ck), lerp(1500 * u, cy + 14 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15)));
+  const pp = inv(MV + .8, MV + 1.25, t); if (pp > 0) { g.save(); g.globalAlpha = lerp(.35, 1, clamp(pp * 3)); text(C.price, CX, 1022 * u + 112 * u + (1 - P4out(pp)) * 30 * u, 32 * u, 600, P.ink2, 'center', -.01); g.restore(); }
+  const ck = E.inOutCubic(inv(EN.click - .7, EN.click - .04, t)); noProbe(() => cursor(lerp(W * .95, CX + cw * .25, ck), lerp(1500 * u, 1022 * u + 14 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15)));
 }
 
 function draw(t) {
