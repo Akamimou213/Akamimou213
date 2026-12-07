@@ -1,7 +1,7 @@
 {
- "_doc": "Drumee C11 v4 'Three words' 9:16, 20.2 s, VO (Jon C11 take, film = VO + 0.20 s; the share line is its own segment, see audio_edit.py). Hero-film look. Copy: Iris + v3 script + VO verbatim only (docs/ads-v4-rules.md); every other UI detail is a skeleton bar.",
+ "_doc": "Drumee C11 r5 'Three words' 9:16, 21.2 s, VO (Jon C11 full take 5, placed whole at film 0.20; film = VO + 0.20 s, onsets measured on the audio). Hero-film look.",
  "name": "C11-threewords-iris-916",
- "duration": 20.2,
+ "duration": 21.2,
  "fonts": [
   {
    "family": "Geist",
@@ -53,84 +53,84 @@
   [
    [
     "Where's",
-    3.18
+    2.99
    ],
    [
     "that",
-    3.51
+    3.17
    ],
    [
     "file?",
-    3.7
+    3.36
    ]
   ],
   [
    [
     "Who",
-    4.42
+    4.27
    ],
    [
     "has",
-    4.65
+    4.45
    ],
    [
     "access?",
-    4.96
+    4.62
    ]
   ],
   [
    [
     "Just",
-    5.67
+    5.57
    ],
    [
     "ask",
-    5.92
+    5.74
    ],
    [
     "me.",
-    6.16
+    5.88
    ]
   ]
  ],
  "hook": {
   "strike": [
-   6.4,
-   6.66
+   6.14,
+   6.38
   ],
-  "exit": 6.7
+  "exit": 6.56
  },
  "okay": {
   "words": [
    [
     "Okay,",
-    6.88
+    6.74
    ],
    [
     "try",
-    7.49
+    7.12
    ],
    [
     "these.",
-    7.65
+    7.3
    ]
   ],
-  "exit": 8.08
+  "exit": 8.1
  },
  "lines": [
   {
    "words": [
     [
      "Files",
-     8.42
+     8.66
     ],
     [
      "Chat",
-     9.17
+     9.16
     ],
     [
      "Tasks",
-     9.76
+     9.9
     ]
    ],
    "sep": " · "
@@ -139,15 +139,15 @@
    "words": [
     [
      "Share",
-     10.63
+     10.77
     ],
     [
      "Expire",
-     11.28
+     11.62
     ],
     [
      "Track",
-     11.95
+     13.04
     ]
    ],
    "sep": " · "
@@ -156,78 +156,78 @@
    "words": [
     [
      "One",
-     12.78
+     13.46
     ],
     [
      "team",
-     12.95
+     13.84
     ],
     [
      "price.",
-     13.2
+     14.13
     ]
    ],
    "sep": " "
   }
  ],
- "stackExit": 14.12,
+ "stackExit": 14.78,
  "intro": {
   "words": [
    [
     "Drumee,",
-    14.33
+    14.98
    ],
    [
     "in",
-    14.93
+    15.83
    ],
    [
     "three",
-    15.17
+    15.93
    ],
    [
     "words:",
-    15.45
+    16.15
    ]
   ]
  },
  "card": {
-  "in": 8.26,
-  "tiles": 8.42,
-  "msg": 9.17,
-  "hover": 9.48,
-  "taskClick": 9.68,
-  "todo": 9.76,
-  "shareClick": 10.5,
-  "panel": 10.56,
-  "toggleClick": 11.2,
-  "expire": 11.28,
-  "getClick": 11.86,
-  "link": 11.95,
-  "swap": 12.66,
+  "in": 8.5,
+  "tiles": 8.66,
+  "msg": 9.16,
+  "hover": 9.55,
+  "taskClick": 9.82,
+  "todo": 9.9,
+  "shareClick": 10.64,
+  "panel": 10.7,
+  "toggleClick": 11.54,
+  "expire": 11.62,
+  "getClick": 12.92,
+  "link": 13.04,
+  "swap": 13.34,
   "fold": [
-   15.4,
-   15.85
+   16.0,
+   16.45
   ]
  },
  "end": {
-  "ctaIn": 15.7,
+  "ctaIn": 15.3,
   "words": [
    [
     "Start",
-    16.08
+    16.83
    ],
    [
     "for",
-    16.62
+    17.1
    ],
    [
     "US$1.",
-    16.92
+    17.5
    ]
   ],
-  "row": 17.2,
-  "click": 18.08
+  "row": 17.84,
+  "click": 18.8
  },
  "copy": {
   "en": {
@@ -270,7 +270,7 @@
   "Harbor Coffee, Nina Park": "Iris",
   "Share, Link share, Link expires, Get link, To do": "real product UI (assets/lp share card + Drumee share panel)",
   "music": "ElevenLabs 'Three-Hit Groove' (user)",
-  "vo": "ElevenLabs Jon (user), 'lock' cut, 'track' slot open"
+  "vo": "ElevenLabs Jon (user), full take 5, placed whole"
  },
  "scenes": [
   {
@@ -278,31 +278,31 @@
    "id": "hook"
   },
   {
-   "t": 3.18,
+   "t": 2.99,
    "id": "pains"
   },
   {
-   "t": 6.88,
+   "t": 6.74,
    "id": "okay"
   },
   {
-   "t": 8.42,
+   "t": 8.66,
    "id": "files-chat-tasks"
   },
   {
-   "t": 10.63,
+   "t": 10.77,
    "id": "share-expire-track"
   },
   {
-   "t": 12.78,
+   "t": 13.46,
    "id": "price"
   },
   {
-   "t": 14.33,
+   "t": 14.98,
    "id": "intro"
   },
   {
-   "t": 16.08,
+   "t": 16.83,
    "id": "end"
   }
  ]

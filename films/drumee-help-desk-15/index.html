@@ -224,9 +224,9 @@ function drawCard(t) {
     pill(S.x - 30 * u * (1 - S.m), S.y + 10 * u, C.lblFiles, TILEC.files[0], 1 - ease(t, TL.files.morph[0], TL.files.morph[0] + .2));
     g.restore();
   }
-  if (S.m <= 0) return;
+  if (S.m < 1) return;   // the full card takes over only when the morph has landed (no pop)
   // the card (one Harbor Coffee workspace): Files -> Chat in the same frame
-  const sw = ease(t, TL.swap[0], TL.swap[1], E.inOutCubic), ca = ease(t, TL.files.morph[1] - .22, TL.files.morph[1]);
+  const sw = ease(t, TL.swap[0], TL.swap[1], E.inOutCubic), ca = ease(t, TL.files.morph[1] - .04, TL.files.morph[1] + .2);
   // pull back: the chat card shrinks into the right pane of one window; the files pane returns on the left
   const win = { x: 110 * u, y: 660 * u, w: 860 * u, h: 470 * u }, pane = .48;
   const cx = lerp(CARD.x, win.x + win.w - 840 * u * pane - 16 * u, pk), cy = lerp(CARD.y, win.y + 70 * u, pk), ck = lerp(1, pane, pk);

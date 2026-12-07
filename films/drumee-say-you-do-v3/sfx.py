@@ -48,7 +48,7 @@ put(ST['fold'][0], swish(.4), .2); put(ST['fold'][1], bloom(), .35)
 put(ST['teamOut'][0], swish(.35), .12); put(ST['phoneIn'][0], swish(.35), .12); put(ST['off'], off(), .45); put(ST['phoneOut2'][0], swish(.35), .12)
 for i, t in enumerate(ST['ticks']): put(t, click(), .45, -.2 + .2 * i); put(t + .05, pop(1100 + 120 * i, .04), .2)
 put(ST['toIcon'][0], swish(.45), .2); put(ST['toIcon'][1], pop(520, .08), .3)
-put(EN['lockup'][0], pop(600, .06), .16); put(EN['cta'], swish(.4), .12); put(EN['click'], click(), .7)
+put(EN['lockup'][0], pop(600, .06), .16); put(EN['ctaIn'], swish(.4), .12); put(EN['click'], click(), .7)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
     i = int(d * SR); out[i:, ch] += out[:-i, 1 - ch] * g_
 sf.write(OUT, out / np.abs(out).max() * .8, SR, subtype='PCM_24'); print('wrote', OUT)

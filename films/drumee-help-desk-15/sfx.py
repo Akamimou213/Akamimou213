@@ -38,7 +38,7 @@ n = int(.9 * SR); tt = np.arange(n) / SR; swell = bp(rng.uniform(-1, 1, n), 300,
 put(TL['pull'][0], swell, .3)
 for i in range(3): put(TL['fold'][1] - .05 + i * .07, pop(700 + i * 120, .05), .16, (i - 1) * .4)
 put(TL['merge'][1] - .05, thud(), .45); put(EN['lockup'], pop(600, .06), .16)
-put(EN['cta'] - .05, swish(.4), .12); put(EN['click'], click(), .7)
+put(EN['ctaIn'] - .05, swish(.4), .12); put(EN['click'], click(), .7)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
     i = int(d * SR); out[i:, ch] += out[:-i, 1 - ch] * g_
 sf.write(OUT, out / np.abs(out).max() * .8, SR, subtype='PCM_24'); print('wrote', OUT)

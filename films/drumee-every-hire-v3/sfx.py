@@ -31,7 +31,7 @@ for k, h in enumerate(TL['hires']):   # each tile: a pop and a low "bill" thump;
 f0, f1 = TL['fold']; put(f0 - .02, swish(f1 - f0 + .08), .26)        # the converge rides the music's rest
 put(f1, bloom(), .45); put(f1, thud(), .3)                            # the Drumee tile lands on the drop
 put(EN['move'], swish(.6), .12); put(EN['move'] + .55, pop(600, .06), .14)
-put(EN['cta'], pop(820, .05), .14); put(EN['click'], click(), .3)
+put(EN['ctaIn'], pop(820, .05), .14); put(EN['click'], click(), .3)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
     i = int(d * SR); out[i:, ch] += out[:-i, 1 - ch] * g_
 sf.write(OUT, out / np.abs(out).max() * .8, SR, subtype='PCM_24'); print('wrote', OUT)
