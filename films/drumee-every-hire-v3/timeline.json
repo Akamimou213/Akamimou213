@@ -1,0 +1,258 @@
+{
+ "_doc": "Drumee C03 v3 'Every hire, another bill.' 9:16, 15.5 s, music only (test ad). Hero-film look (drumee.com Drumee 2.0 video): white ground, lilac glows + dot grid, ink headline with one violet word, native Drumee UI cards in code, the seat card folds into the app icon, the icon opens into the workspace, a violet word wall folds into the icon, icon + wordmark lockup. 108 BPM grid (beat 0.5556 s) from the fitted music.",
+ "name": "C03-everyhire-v3-916",
+ "bpm": 108,
+ "duration": 15.5,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "mark": "assets/brand/mark-white.svg",
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "palette": {
+  "ground": "#FFFFFF",
+  "ink": "#14123A",
+  "ink2": "#3A3754",
+  "grey": "#6E6B86",
+  "grey2": "#A3A1B5",
+  "line": "#ECEBF3",
+  "violet": "#5951FF",
+  "indigo": "#433CC6",
+  "deep": "#2F2B99",
+  "lilac": "#E3E3FF",
+  "lilac2": "#B2ADFF",
+  "glow": "#D9D6FF",
+  "aqua": "#89E4F6",
+  "white": "#FFFFFF",
+  "teal": "#16716C",
+  "purple": "#7C27C3",
+  "orange": "#B84312",
+  "green": "#19783D",
+  "blue": "#2A60D9"
+ },
+ "hires": [
+  {
+   "t": -1,
+   "label": "Designer",
+   "icon": "pen",
+   "col": "#675BE6"
+  },
+  {
+   "t": 1.111,
+   "label": "Copywriter",
+   "icon": "penline",
+   "col": "#8C3CD2"
+  },
+  {
+   "t": 2.222,
+   "label": "Account manager",
+   "icon": "briefcase",
+   "col": "#2359D5"
+  },
+  {
+   "t": 3.333,
+   "label": "Developer",
+   "icon": "code",
+   "col": "#1E7A3C"
+  },
+  {
+   "t": 4.444,
+   "label": "Freelancer",
+   "icon": "userplus",
+   "col": "#B03C0D"
+  }
+ ],
+ "merge": [
+  6.111,
+  6.6
+ ],
+ "proof": [
+  7.222,
+  7.6
+ ],
+ "joins": [
+  7.778,
+  8.333,
+  8.889,
+  9.444
+ ],
+ "wall": [
+  10.0,
+  10.556
+ ],
+ "end": {
+  "lockup": 11.0,
+  "h1": [
+   [
+    "One team,",
+    11.111
+   ],
+   [
+    "one price.",
+    11.667
+   ]
+  ],
+  "cta": 12.222,
+  "click": 13.333
+ },
+ "icons": {
+  "pen": [
+   "m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18",
+   "M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z",
+   "m3 3 6.586 6.586",
+   "M9 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+  ],
+  "penline": [
+   "M13 21h8",
+   "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+  ],
+  "briefcase": [
+   "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
+   "M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
+  ],
+  "code": [
+   "m18 16 4-4-4-4",
+   "m6 8-4 4 4 4",
+   "m14.5 4-5 16"
+  ],
+  "userplus": [
+   "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+   "M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
+   "M19 8v6",
+   "M22 11h-6"
+  ],
+  "check": [
+   "M4 12l5 5L20 6"
+  ],
+  "folder": [
+   "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+  ],
+  "chat": [
+   "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+  ],
+  "tasks": [
+   "M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5",
+   "m9 11 3 3L22 4"
+  ],
+  "video": [
+   "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
+   "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
+  ],
+  "receipt": [
+   "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z",
+   "M16 8h-6",
+   "M16 12H8",
+   "M13 16H8"
+  ]
+ },
+ "copy": {
+  "en": {
+   "head1": "Every hire,",
+   "head2": "another bill.",
+   "headHi": "bill.",
+   "pain": "Each one charges per person.",
+   "proof1": "Up to 10 people,",
+   "proof2": "one price.",
+   "plan": "Files, chat, tasks and meetings.",
+   "billTitle": "Monthly bill",
+   "billSub": "Charged per person",
+   "seat": "+1 seat",
+   "seats": "seats",
+   "oneSeat": "seat",
+   "space": "Harbor Coffee",
+   "spaceSub": "Team plan",
+   "onePrice": "1 price",
+   "members": "Members",
+   "people": "people",
+   "upTo": "up to 10",
+   "members0": [
+    [
+     "NP",
+     "#B84312"
+    ],
+    [
+     "PR",
+     "#16716C"
+    ],
+    [
+     "AL",
+     "#7C27C3"
+    ],
+    [
+     "JC",
+     "#2A60D9"
+    ],
+    [
+     "MS",
+     "#19783D"
+    ]
+   ],
+   "joiners": [
+    [
+     "KT",
+     "#5951FF"
+    ],
+    [
+     "RD",
+     "#B84312"
+    ],
+    [
+     "BV",
+     "#16716C"
+    ],
+    [
+     "LO",
+     "#7C27C3"
+    ]
+   ],
+   "features": [
+    "Files",
+    "Chat",
+    "Tasks",
+    "Meetings"
+   ],
+   "wall": [
+    "files",
+    "chat",
+    "tasks",
+    "meetings",
+    "up to 10 people",
+    "one price",
+    "one workspace",
+    "every hire"
+   ],
+   "wallHi": "one price",
+   "cta": "Start for US$1",
+   "price": "Then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "head1+head2": "December plan v6, approved hook C03",
+  "pain": "December plan v6 pain line",
+  "proof1+proof2": "Iris review 7 Dec: 'Up to 10 people, one price.'",
+  "plan": "Team plan features, drumee.com/pricing",
+  "end h1": "Landing page 'One team, one price.' (first sentence; 'Not per seat' removed per Iris)",
+  "cta+price": "Iris 7 Dec price wording: 'Start for US$1 \u00b7 Then US$29/month for up to 10 people'",
+  "roles, names": "ours, generic and fictional; max 9 people shown (Team covers up to 10)",
+  "icons": "lucide-static (ISC)"
+ }
+}
