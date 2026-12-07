@@ -1,5 +1,5 @@
 {
- "_doc": "Drumee C12 v4 'Not a help desk' 9:16, 17.5 s, voice-over (Jon, 7 Dec take). Hero-film look (drumee.com Drumee 2.0 video): white ground, soft violet glows + dot grid, ink lines with one bold violet word, native Drumee UI cards rebuilt in code, a full-violet word wall, the app icon + wordmark lockup. One card carries scenes 2-4 (continuity). Film time = VO + 0.10 s. Share card shows expiry only (password unconfirmed).",
+ "_doc": "Drumee C12 v5 'Not a help desk' 9:16, 17.5 s, VO (Jon, 7 Dec). Hero-film language (docs/hero-style.md): centred big words, colour app tiles with label pills, real UI with real text. Files tile opens the Harbor Coffee card (Launch_deck.pptx found at once) -> same card swaps to Chat ('Slide 4 needs the new pricing' -> Create task -> To do) -> Launch_deck.pptx goes out as a link chip, not a paperclip -> pull back to one Harbor Coffee window -> Files, Chat, Tasks tiles fold into the Drumee icon -> lockup, H1, CTA. Film time = VO + 0.10 s.",
  "name": "C12-helpdesk15-916",
  "bpm": 90.7,
  "duration": 17.5,
@@ -94,28 +94,8 @@
    ]
   }
  ],
- "card": {
-  "drag": [
-   3.15,
-   4.05
-  ],
-  "drop": 4.1,
-  "msg": 4.35,
-  "ask": 5.55,
-  "hover": 5.95,
-  "create": 6.4,
-  "todo": 6.55,
-  "share": 7.8,
-  "panel": 8.0,
-  "copy": 8.95
- },
- "wall": [
-  9.55,
-  10.13
- ],
  "end": {
-  "icon": 10.13,
-  "lockup": 10.55,
+  "lockup": 10.9,
   "h1": [
    [
     "Run your team's",
@@ -139,49 +119,49 @@
    "hook2": "Not a help desk.",
    "hookStrike": "help desk",
    "space": "Harbor Coffee",
-   "fileKind": "PDF",
    "msg1Who": "Nina Park",
    "createTask": "Create task",
    "todo": "To do",
-   "linkShare": "Link share",
-   "rows": [
-    [
-     "Link expires",
-     ""
-    ],
-    [
-     "Download",
-     "View only"
-    ],
-    [
-     "Access",
-     "Revoke anytime"
-    ]
-   ],
-   "wall": [
-    "Run clients",
-    "Projects",
-    "Send links",
-    "not a help desk",
-    "client work",
-    "in one workspace",
-    "Start for US$1"
-   ],
    "cta": "Start for US$1",
    "price": "Then US$29/month for up to 10 people",
-   "getLink": "Get link"
+   "channel": "#launch",
+   "lblFiles": "Files",
+   "lblChat": "Chat",
+   "lblTasks": "Tasks",
+   "files": [
+    [
+     "Brand_brief_v3.pdf",
+     "pdf"
+    ],
+    [
+     "Budget_Q4.xlsx",
+     "sheet"
+    ],
+    [
+     "Campaign_copy.docx",
+     "doc"
+    ],
+    [
+     "Launch_deck.pptx",
+     "pres"
+    ]
+   ],
+   "deck": "Launch_deck.pptx",
+   "deckSub": "Presentation \u00b7 4.2MB",
+   "msgTime": "9:48 AM",
+   "msg": "Slide 4 needs the new pricing"
   }
  },
  "sources": {
-  "hook+pairs": "C12 script v3 approved by Iris 7 Dec (Send links, not attachments)",
-  "h1": "Team US$1 landing page H1",
-  "price": "Iris 7 Dec: 'Start for US$1 \u00b7 Then US$29/month for up to 10 people'",
-  "share rows": "landing-page share card labels (Link expires / Download, View only / Access, Revoke anytime / Link share); the expiry value is a skeleton; Password row left out",
-  "names": "Harbor Coffee / Nina Park (Iris). Other people are initials only. Everything else in the UI is a skeleton line (no invented copy).",
-  "look": "drumee.com hero film 'Meet Drumee 2.0'",
-  "vo": "ElevenLabs Jon 7 Dec",
+  "hook+pairs": "C12 script v3 + VO (Iris 7 Dec: 'Send links, not attachments.')",
+  "h1": "landing-page H1 = C12 script + VO",
+  "price": "Iris 7 Dec end card",
+  "Launch_deck.pptx, Presentation \u00b7 4.2MB, #launch, 9:48 AM, 'Slide 4 needs the new pricing', Create task, To do": "drumee.com hero film (Meet Drumee 2.0) channel card",
+  "Brand_brief_v3.pdf, Budget_Q4.xlsx, Campaign_copy.docx": "landing-page stage image (Files grid)",
+  "Files, Chat, Tasks tiles + pills": "hero film app tiles (docs/hero-style.md)",
+  "names": "Harbor Coffee / Nina Park (Iris)",
   "music": "ElevenLabs 'Late Afternoon Loop' (user), from src 2.69",
-  "wall": "fragments of this ad's approved lines only"
+  "vo": "ElevenLabs Jon 7 Dec"
  },
  "scenes": [
   {
@@ -190,27 +170,64 @@
   },
   {
    "t": 2.86,
-   "id": "clients"
+   "id": "files"
   },
   {
    "t": 5.51,
-   "id": "projects"
+   "id": "chat-task"
   },
   {
    "t": 7.74,
-   "id": "links"
+   "id": "link"
   },
   {
    "t": 9.55,
-   "id": "wall"
+   "id": "pullback"
   },
   {
-   "t": 10.13,
+   "t": 10.05,
+   "id": "tiles-fold"
+  },
+  {
+   "t": 10.9,
    "id": "lockup"
   },
   {
    "t": 13.84,
    "id": "cta"
   }
+ ],
+ "files": {
+  "tile": 2.98,
+  "morph": [
+   3.32,
+   3.78
+  ],
+  "click": 4.3
+ },
+ "swap": [
+  5.2,
+  5.62
+ ],
+ "chat": {
+  "hover": 5.95,
+  "tip": 6.1,
+  "create": 6.4,
+  "todo": 6.55,
+  "chip": 7.74,
+  "morph": 8.38,
+  "send": 8.95
+ },
+ "pull": [
+  9.55,
+  10.05
+ ],
+ "fold": [
+  10.05,
+  10.45
+ ],
+ "merge": [
+  10.5,
+  10.9
  ]
 }

@@ -3,9 +3,9 @@
 <style>html,body{margin:0;overflow:hidden;background:#fff}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-// Drumee C12 v3 "Not a help desk" 9:16, 15.6 s, voice-over. One canvas, one pure draw(t).
-// Look = the drumee.com "Meet Drumee 2.0" hero film: white ground, soft violet glows + dot grid, ink lines with one bold violet word,
-// native Drumee UI rebuilt in code (one card carries scenes 2-4), a full-violet word wall that folds into the app icon, icon + wordmark lockup.
+// Drumee C12 v5 "Not a help desk" 9:16, 17.5 s, voice-over. One canvas, one pure draw(t).
+// Hero-film language (docs/hero-style.md): the Files tile opens the Harbor Coffee card, the card swaps to Chat (message -> task, file -> link),
+// pulls back to one window, the panes fold into Files / Chat / Tasks tiles that stack into the Drumee icon. Then H1, logo + CTA.
 const { clamp, lerp, inv, spring } = window.Motion;
 const E = { ...window.Motion.E, inCubic: x => x * x * x };
 const Q = new URLSearchParams(location.search);
@@ -68,210 +68,240 @@ function ground(t) {
   g.restore();
 }
 
-// ---------------------------------------------------------------- headline block (top, y 360-520): ink line with one bold violet word, small grey line with a violet strike
+// ---------------------------------------------------------------- headline block (hero style: centred, ink with one bold violet word, grey line with a violet strike)
 const HY = 400 * u;
-function lineWithHi(s, hi, x, y, px, wt, col, hiCol) {
-  const i = s.indexOf(hi); if (i < 0) { text(s, x, y, px, wt, col, 'left', -.04); return; }
-  const a = s.slice(0, i), b = s.slice(i + hi.length);
-  text(a, x, y, px, wt, col, 'left', -.04); const ax = x + tw(a, px, wt, -.04);
-  text(hi, ax, y, px, 750, hiCol, 'left', -.04); text(b, ax + tw(hi, px, 750, -.04), y, px, wt, col, 'left', -.04);
+function lineWithHi(s, hi, cx, y, px, wt, col, hiCol) {   // centred on cx
+  const i = s.indexOf(hi), a = i < 0 ? s : s.slice(0, i), b = i < 0 ? '' : s.slice(i + hi.length);
+  const wa = tw(a, px, wt, -.04), wh = i < 0 ? 0 : tw(hi, px, 750, -.04), wb = tw(b, px, wt, -.04), x = cx - (wa + wh + wb) / 2;
+  text(a, x, y, px, wt, col, 'left', -.04); if (i >= 0) { text(hi, x + wa, y, px, 750, hiCol, 'left', -.04); text(b, x + wa + wh, y, px, wt, col, 'left', -.04); }
 }
-function strikeLine(s, sub, x, y, px, wt, k) {
-  if (k <= 0) return; const i = s.indexOf(sub), x0 = x + tw(s.slice(0, i), px, wt, -.03) - 4 * u, x1 = x + tw(s.slice(0, i + sub.length), px, wt, -.03) + 4 * u;
-  stroke(P.violet, Math.max(5, px * .09) * u / u); g.beginPath(); g.moveTo(x0, y + 2 * u); g.lineTo(lerp(x0, x1, k), y + 2 * u); g.stroke();
+function strikeLine(s, sub, cx, y, px, wt, k) {   // s is drawn centred on cx
+  if (k <= 0) return; const x = cx - tw(s, px, wt, -.03) / 2, i = s.indexOf(sub), x0 = x + tw(s.slice(0, i), px, wt, -.03) - 4 * u, x1 = x + tw(s.slice(0, i + sub.length), px, wt, -.03) + 4 * u;
+  stroke(P.violet, Math.max(5, px * .09)); g.beginPath(); g.moveTo(x0, y + 2 * u); g.lineTo(lerp(x0, x1, k), y + 2 * u); g.stroke();
 }
 function rise(t, t0, d = 36) { const sp = spring(t - t0, 300, 22); return { a: t < t0 ? 0 : .35 + .65 * clamp((t - t0) / .1), dy: (1 - sp) * d * u }; }
 function drawHeadline(t) {
-  const P0 = TL.pairs;
-  // hook: both lines on frame 0
-  const hk = P0[0].bigT;   // the hook hands over to the first line in one upward move
-  if (t < hk) {
+  const P0 = TL.pairs, hk = P0[0].bigT;
+  if (t < hk) {   // hook on frame 0, a slow push until it hands over upward
     const out = ease(t, hk - .26, hk, E.inCubic), fade = clamp((t - (hk - .26)) / .22);
     g.save(); g.globalAlpha = 1 - fade; g.translate(0, -out * 70 * u);
-    const pk = clamp(t / hk), push = 1 + .07 * (.5 - .5 * Math.cos(Math.PI * pk));   // camera with intent: a slow push into the hook until it hands over
-    g.translate(X0, HY + 60 * u); g.scale(push, push); g.translate(-X0, -(HY + 60 * u));
-    const px = 128 * u, lh = px * 1.02;
-    text('You started', X0 - 4 * u, HY - 40 * u, px, 700, P.ink, 'left', -.045);
-    lineWithHi('a business.', 'business.', X0 - 4 * u, HY - 40 * u + lh, px, 700, P.ink, P.violet);
-    const px2 = 76 * u, y2 = HY - 40 * u + lh * 2 + 10 * u;
-    text(C.hook2, X0, y2, px2, 600, P.grey, 'left', -.03);
-    strikeLine(C.hook2, C.hookStrike, X0, y2, px2, 600, ease(t, TL.hook.strike[0], TL.hook.strike[1], E.outCubic));
+    const pk = clamp(t / hk), push = 1 + .06 * (.5 - .5 * Math.cos(Math.PI * pk));
+    g.translate(CX, HY + 40 * u); g.scale(push, push); g.translate(-CX, -(HY + 40 * u));
+    const px = 124 * u, lh = px * 1.02;
+    text('You started', CX, HY - 40 * u, px, 700, P.ink, 'center', -.045);
+    lineWithHi('a business.', 'business.', CX, HY - 40 * u + lh, px, 700, P.ink, P.violet);
+    const px2 = 76 * u, y2 = HY - 40 * u + lh * 2 + 14 * u;
+    text(C.hook2, CX, y2, px2, 600, P.grey, 'center', -.03);
+    strikeLine(C.hook2, C.hookStrike, CX, y2, px2, 600, ease(t, TL.hook.strike[0], TL.hook.strike[1], E.outCubic));
     g.restore();
   }
-  // the three pairs: big line rises on its word, small grey line on "not", the strike on the chore
   P0.forEach((p, k) => {
-    const next = P0[k + 1] ? P0[k + 1].t : TL.wall[0] - .02; if (t < p.bigT - .01 || t >= next) return;
+    const next = P0[k + 1] ? P0[k + 1].t : TL.pull[0]; if (t < p.bigT - .01 || t >= next) return;
     const out = ease(t, next - .26, next, E.inCubic), fade = clamp((t - (next - .26)) / .22);
     g.save(); g.globalAlpha = 1 - fade; g.translate(0, -out * 70 * u);
     const px = fit(p.big, 120 * u, 700, X1 - X0), r1 = rise(t, p.bigT, 70);
-    g.save(); g.globalAlpha *= r1.a; lineWithHi(p.big, p.hi, X0, HY + r1.dy, px, 700, P.ink, P.violet); g.restore();
-    const sT = Math.min(p.smallT - .02, p.bigT + .18);   // the whole line reads early; the strike lands on the VO word
-    if (t >= sT) { const r2 = rise(t, sT, 50), px2 = 68 * u, y2 = HY + 112 * u;
-      g.save(); g.globalAlpha *= r2.a; text(p.small, X0, y2 + r2.dy, px2, 500, P.grey, 'left', -.03); g.restore();
-      strikeLine(p.small, p.small.replace(/^not /, '').replace(/\.$/, ''), X0, y2, px2, 500, ease(t, p.strike[0], p.strike[1], E.outCubic)); }
+    g.save(); g.globalAlpha *= r1.a; lineWithHi(p.big, p.hi, CX, HY + r1.dy, px, 700, P.ink, P.violet); g.restore();
+    const sT = Math.min(p.smallT - .02, p.bigT + .18);
+    if (t >= sT) { const r2 = rise(t, sT, 50), px2 = 66 * u, y2 = HY + 112 * u;
+      g.save(); g.globalAlpha *= r2.a; text(p.small, CX, y2 + r2.dy, px2, 500, P.grey, 'center', -.03); g.restore();
+      strikeLine(p.small, p.small.replace(/^not /, '').replace(/\.$/, ''), CX, y2, px2, 500, ease(t, p.strike[0], p.strike[1], E.outCubic)); }
     g.restore();
   });
 }
 
-// ---------------------------------------------------------------- the one card (scenes 2-4): Harbor Coffee channel -> file drop -> task -> share link
-const ASKW = 500 * u;   // Paolo's bubble width (skeleton)
-const CARD = { x: 96 * u, y: 600 * u, w: 888 * u, h: 600 * u, r: 34 * u };
-function cardRect(t) {   // rises in at scene 2; at the wall it grows to full frame
-  const C0 = TL.pairs[0].bigT - .06, inK = spring(t - C0, 240, 22), grow = ease(t, TL.wall[0], TL.wall[0] + .32, E.inOutCubic);
-  return { x: lerp(CARD.x, 0, grow), y: lerp(CARD.y + (1 - inK) * 160 * u, 0, grow), w: lerp(CARD.w, W, grow), h: lerp(CARD.h, H, grow), r: lerp(CARD.r, 0, grow), a: t < C0 ? 0 : .35 + .65 * clamp((t - C0) / .1), grow };
+// ---------------------------------------------------------------- hero app tiles + pills
+const TILEC = { files: ['#5951FF', '#433CC6'], chat: ['#8B3FE0', '#6A2BC4'], tasks: ['#22A05A', '#17804A'] };
+function tileGlyph(kind, x, y, s) {
+  stroke('#fff', s * .055); g.beginPath();
+  if (kind === 'files') { const w = s * .42, h = s * .32; g.moveTo(x - w / 2, y - h / 2 + s * .05); g.lineTo(x - w / 2, y + h / 2); g.lineTo(x + w / 2, y + h / 2); g.lineTo(x + w / 2, y - h / 2 + s * .07); g.lineTo(x - s * .01, y - h / 2 + s * .07); g.lineTo(x - s * .06, y - h / 2); g.lineTo(x - w / 2, y - h / 2); g.closePath(); }
+  else if (kind === 'chat') { const w = s * .42, h = s * .3; g.moveTo(x - w / 2 + 6, y - h / 2); g.lineTo(x + w / 2, y - h / 2); g.lineTo(x + w / 2, y + h / 2); g.lineTo(x - w / 2 + s * .1, y + h / 2); g.lineTo(x - w / 2, y + h / 2 + s * .08); g.lineTo(x - w / 2, y - h / 2); g.closePath(); }
+  else { [-1, 0, 1].forEach(i => { const yy = y + i * s * .12; g.moveTo(x - s * .05, yy); g.lineTo(x + s * .2, yy); }); g.moveTo(x - s * .2, y - s * .13); g.lineTo(x - s * .16, y - s * .09); g.lineTo(x - s * .1, y - s * .16); g.moveTo(x - s * .2, y + s * .11); g.lineTo(x - s * .16, y + s * .15); g.lineTo(x - s * .1, y + s * .08); }
+  g.stroke();
 }
-function fileRow(x, y, w, a = 1) {   // Brand_guide.pdf attachment row
-  g.save(); g.globalAlpha *= a; g.fillStyle = P.white; rrect(x, y, w, 92 * u, 18 * u); g.fill(); stroke('rgba(20,18,58,.1)', 1.5 * u); rrect(x, y, w, 92 * u, 18 * u); g.stroke();
-  g.fillStyle = P.orange; rrect(x + 18 * u, y + 18 * u, 56 * u, 56 * u, 14 * u); g.fill(); noProbe(() => text(C.fileKind, x + 46 * u, y + 47 * u, 18 * u, 700, '#fff', 'center', 0, MONO));
-  skel(x + 92 * u, y + 36 * u, 230 * u, 18 * u, '#D9D8E6'); skel(x + 92 * u, y + 64 * u, 150 * u, 14 * u);
-  // share glyph at the right
-  const sx = x + w - 44 * u, sy = y + 46 * u; stroke(P.grey, 2.6 * u);
-  g.beginPath(); g.arc(sx + 9 * u, sy - 10 * u, 5 * u, 0, 7); g.arc(sx - 9 * u, sy, 5 * u, 0, 7); g.stroke(); g.beginPath(); g.arc(sx + 9 * u, sy + 10 * u, 5 * u, 0, 7); g.stroke();
-  g.beginPath(); g.moveTo(sx - 4 * u, sy - 3 * u); g.lineTo(sx + 4 * u, sy - 8 * u); g.moveTo(sx - 4 * u, sy + 3 * u); g.lineTo(sx + 4 * u, sy + 8 * u); g.stroke();
-  g.restore();
+function colorTile(kind, x, y, w, h, r, a = 1) {   // gradient rounded square, white glyph
+  if (a <= 0) return; g.save(); g.globalAlpha *= a; const [c0, c1] = TILEC[kind];
+  g.shadowColor = 'rgba(40,36,120,.28)'; g.shadowBlur = Math.min(w, h) * .18; g.shadowOffsetY = Math.min(w, h) * .07;
+  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; rrect(x, y, w, h, r); g.fill(); g.restore();
+  g.save(); g.globalAlpha *= a; tileGlyph(kind, x + w / 2, y + h / 2, Math.min(w, h)); g.restore();
+}
+function pill(x, y, label, dot, a = 1, px = 24 * u) {   // white label pill with a coloured dot, (x, y) = left centre
+  if (a <= 0) return; const w = tw(label, px, 600, -.01) + px * 2.1, h = px * 1.8;
+  g.save(); g.globalAlpha *= a; g.shadowColor = 'rgba(40,36,120,.18)'; g.shadowBlur = 18 * u; g.shadowOffsetY = 6 * u; g.fillStyle = '#fff'; rrect(x, y - h / 2, w, h, h / 2); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = dot; g.beginPath(); g.arc(x + px * .75, y, px * .2, 0, 7); g.fill(); text(label, x + px * 1.15, y + 1, px, 600, P.ink, 'left', -.01); g.restore(); return w;
+}
+
+// ---------------------------------------------------------------- the Harbor Coffee card (card-local units 840 x 600; text only counts for the check when drawn at full size)
+const CARD = { x: 120 * u, y: 600 * u, w: 840 * u, h: 600 * u, r: 36 * u };
+let SCEN = false;
+const ct = (...a) => SCEN ? noProbe(() => text(...a)) : text(...a);
+function fileIcon(kind, x, y, s) {   // coloured file-type square, white glyph (hero file chip style)
+  const col = { pdf: ['#3DBBD8', '#2196B8'], sheet: ['#2FAE6E', '#1E8A52'], doc: ['#6C63F5', '#4A41D6'], pres: ['#E0662A', '#C24E16'] }[kind];
+  const gr = g.createLinearGradient(0, y - s / 2, 0, y + s / 2); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); g.fillStyle = gr; rrect(x - s / 2, y - s / 2, s, s, s * .26); g.fill();
+  stroke('#fff', s * .06); const w = s * .4, h = s * .5; g.beginPath(); g.moveTo(x - w / 2, y - h / 2); g.lineTo(x + w / 2 - s * .1, y - h / 2); g.lineTo(x + w / 2, y - h / 2 + s * .1); g.lineTo(x + w / 2, y + h / 2); g.lineTo(x - w / 2, y + h / 2); g.closePath(); g.stroke();
+  g.beginPath(); g.moveTo(x - w / 4, y); g.lineTo(x + w / 4, y); g.moveTo(x - w / 4, y + h / 5); g.lineTo(x + w / 6, y + h / 5); g.stroke();
+}
+function linkGlyph(x, y, col, k = 1) { stroke(col, 3.2 * k); g.beginPath(); g.arc(x - 6 * k, y + 6 * k, 9 * k, Math.PI * .25, Math.PI * 1.75); g.stroke(); g.beginPath(); g.arc(x + 6 * k, y - 6 * k, 9 * k, Math.PI * 1.25, Math.PI * .75); g.stroke(); }
+function clipGlyph(x, y, col, k = 1) { stroke(col, 3 * k); g.beginPath(); g.moveTo(x + 7 * k, y - 10 * k); g.lineTo(x - 5 * k, y + 2 * k); g.arc(x - 1 * k, y + 6 * k, 5.5 * k, Math.PI * 1.25, Math.PI * .25, true); g.lineTo(x + 10 * k, y - 4 * k); g.stroke(); }
+function cardHeader(t, kindMix) {   // workspace + section pill; kindMix 0 = Files, 1 = Chat
+  g.fillStyle = P.violet; rrect(36, 30, 60, 60, 16); g.fill(); noProbe(() => text('H', 66, 61, 30, 700, '#fff', 'center', 0));
+  ct(C.space, 116, kindMix > .5 ? 48 : 60, 30, 700, P.ink, 'left', -.01);
+  if (kindMix > .5) { g.save(); g.globalAlpha *= clamp((kindMix - .5) * 2); ct(C.channel, 116, 80, 22, 500, P.grey, 'left', 0); g.restore(); }
+  const lbl = kindMix > .5 ? C.lblChat : C.lblFiles, dot = kindMix > .5 ? TILEC.chat[0] : TILEC.files[0], pa = Math.abs(kindMix - .5) * 2, pw = tw(lbl, 22, 600, -.01) + 46;
+  g.save(); g.globalAlpha *= pa; g.fillStyle = '#F3F2F7'; rrect(840 - 36 - pw, 40, pw, 40, 20); g.fill(); g.fillStyle = dot; g.beginPath(); g.arc(840 - 36 - pw + 17, 60, 5, 0, 7); g.fill(); ct(lbl, 840 - 36 - pw + 27, 61, 22, 600, P.ink, 'left', -.01); g.restore();
+  g.fillStyle = P.line; g.fillRect(0, 118, 840, 2);
+}
+const FCELL = i => ({ x: 36 + (i % 2) * 396, y: 146 + Math.floor(i / 2) * 212, w: 372, h: 190 });
+function filesBody(t) {
+  const F = TL.files, sel = ease(t, F.click, F.click + .2, E.outCubic), dim = ease(t, F.click, F.click + .3);
+  C.files.forEach(([name, kind], i) => { const c = FCELL(i), me = name === C.deck;
+    g.save(); if (!me) g.globalAlpha *= 1 - .6 * dim;
+    const z = me && t > F.click ? 1 + .05 * clamp(spring(t - F.click, 320, 14), 0, 1.4) : 1;
+    g.translate(c.x + c.w / 2, c.y + c.h / 2); g.scale(z, z); g.translate(-(c.x + c.w / 2), -(c.y + c.h / 2));
+    if (me && sel > 0) { g.shadowColor = `rgba(89,81,255,${.3 * sel})`; g.shadowBlur = 30; g.shadowOffsetY = 10; }
+    g.fillStyle = me && sel > 0 ? `rgb(${Math.round(lerp(246, 238, sel))},${Math.round(lerp(245, 237, sel))},255)` : '#F6F5FB'; rrect(c.x, c.y, c.w, c.h, 24); g.fill(); g.shadowColor = 'transparent';
+    if (me && sel > 0) { stroke(`rgba(89,81,255,${sel})`, 4); rrect(c.x, c.y, c.w, c.h, 24); g.stroke(); }
+    fileIcon(kind, c.x + 70, c.y + 70, 76);
+    let s = name; if (tw(s, 25, 650, -.01) > c.w - 50) { while (s.length > 4 && tw(s + '…', 25, 650, -.01) > c.w - 50) s = s.slice(0, -1); s += '…'; }
+    ct(s, c.x + 30, c.y + 140, 25, 650, P.ink, 'left', -.01);
+    if (me) ct(C.deckSub, c.x + 30, c.y + 170, 22, 500, P.ink2, 'left', 0);
+    g.restore(); });
+}
+const BUB = { x: 100, y: 196, h: 70 };
+function chatBody(t) {
+  const K = TL.chat, hov = ease(t, K.hover, K.hover + .12), made = ease(t, K.create, K.create + .2);
+  avatar(60, 176, 24, 'NP', P.orange); ct(C.msg1Who, 100, 168, 24, 650, P.ink, 'left', 0); ct(C.msgTime, 100 + tw(C.msg1Who, 24, 650, 0) + 14, 168, 22, 500, P.grey, 'left', 0);
+  const bw = tw(C.msg, 27, 500, -.01) + 52;
+  g.fillStyle = hov > 0 ? `rgb(${Math.round(lerp(243, 236, hov))},${Math.round(lerp(242, 235, hov))},${Math.round(lerp(247, 255, hov))})` : '#F3F2F7'; rrect(BUB.x, BUB.y, bw, BUB.h, 24); g.fill();
+  if (made > 0) { stroke(`rgba(34,160,90,${.6 * made * (1 - ease(t, K.todo + .6, K.todo + 1))})`, 3); rrect(BUB.x, BUB.y, bw, BUB.h, 24); g.stroke(); }
+  ct(C.msg, BUB.x + 26, BUB.y + 36, 27, 500, P.ink, 'left', -.01);
+  // hover toolbar -> "Create task"
+  if (hov > 0 && t < K.todo + .35) { const ha = hov * (1 - ease(t, K.todo + .05, K.todo + .3)), tx = BUB.x + bw - 150, ty = BUB.y - 4;
+    g.save(); g.globalAlpha *= ha; g.shadowColor = 'rgba(40,36,120,.16)'; g.shadowBlur = 16; g.shadowOffsetY = 5; g.fillStyle = '#fff'; rrect(tx, ty - 26, 176, 52, 14); g.fill(); g.shadowColor = 'transparent';
+    [0, 1, 2, 3].forEach(i => { const ix = tx + 28 + i * 40; if (i === 1) { stroke(TILEC.tasks[0], 2.8); rrect(ix - 10, ty - 11, 20, 22, 4); g.stroke(); g.beginPath(); g.moveTo(ix - 5, ty); g.lineTo(ix - 1, ty + 4); g.lineTo(ix + 6, ty - 5); g.stroke(); } else { stroke(P.grey, 2.4); g.beginPath(); g.arc(ix, ty, 8, 0, 7); g.stroke(); } });
+    const tipA = ease(t, K.tip, K.tip + .14); if (tipA > 0) { g.globalAlpha *= tipA; const w0 = tw(C.createTask, 22, 600, 0) + 30; g.fillStyle = P.ink; rrect(tx + 68 - w0 / 2, ty - 86, w0, 44, 11); g.fill(); ct(C.createTask, tx + 68, ty - 63, 22, 600, '#fff', 'center', 0); }
+    g.restore(); }
+  // the To do card (the message became a task)
+  if (t >= K.todo) { const sp = spring(t - K.todo, 260, 20), y0 = 290 + (1 - sp) * 60;
+    g.save(); g.globalAlpha *= clamp((t - K.todo) / .08); g.shadowColor = 'rgba(40,36,120,.16)'; g.shadowBlur = 26; g.shadowOffsetY = 9; g.fillStyle = '#fff'; rrect(100, y0, 560, 116, 22); g.fill(); g.shadowColor = 'transparent';
+    stroke('rgba(20,18,58,.08)', 2); rrect(100, y0, 560, 116, 22); g.stroke();
+    g.fillStyle = TILEC.tasks[0]; g.beginPath(); g.arc(128, y0 + 34, 6, 0, 7); g.fill(); ct(C.todo, 144, y0 + 35, 22, 600, P.grey, 'left', 0);
+    ct(C.msg, 124, y0 + 78, 26, 650, P.ink, 'left', -.01); avatar(620, y0 + 58, 22, 'NP', P.orange); g.restore(); }
+  // the composer: Launch_deck.pptx as a paperclip attachment -> becomes a link chip -> sent as a link
+  if (t >= K.chip - .05) {
+    const ca = clamp((t - K.chip + .05) / .15), m = ease(t, K.morph, K.morph + .25), sent = ease(t, K.send + .02, K.send + .42, E.inOutCubic);
+    g.save(); g.globalAlpha *= ca; const cy = 546;
+    g.fillStyle = '#fff'; stroke('rgba(20,18,58,.14)', 2); rrect(36, cy - 36, 768, 72, 36); g.fill(); g.stroke();
+    // send button
+    const press = 1 - .1 * Math.sin(Math.PI * clamp((t - K.send) / .16)); g.save(); g.translate(764, cy); g.scale(press, press);
+    g.fillStyle = P.violet; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); stroke('#fff', 3.4); g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.moveTo(1, -8); g.lineTo(9, 0); g.lineTo(1, 8); g.stroke(); g.restore();
+    // the chip: in the composer until sent, then it travels up into the sent bubble
+    const chipW = tw(C.deck, 24, 650, -.01) + 92, sx0 = 60, sy0 = cy, sx1 = 804 - chipW - 24, sy1 = 446;
+    const x = lerp(sx0, sx1, sent), y = lerp(sy0, sy1, sent) - Math.sin(Math.PI * sent) * 30;
+    if (sent > 0) { g.save(); g.globalAlpha *= sent; g.fillStyle = P.violet; rrect(sx1 - 14, sy1 - 40, chipW + 28, 80, 26); g.fill(); g.restore(); }   // my bubble
+    g.save(); g.fillStyle = m > 0 ? `rgb(${Math.round(lerp(241, 255, m))},${Math.round(lerp(240, 255, m))},${Math.round(lerp(246, 255, m))})` : '#F1F0F6';
+    rrect(x, y - 26, chipW, 52, 26); g.fill(); if (m > 0) { stroke(`rgba(89,81,255,${m})`, 2.4); rrect(x, y - 26, chipW, 52, 26); g.stroke(); }
+    if (m < 1) { g.save(); g.globalAlpha *= 1 - m; clipGlyph(x + 34, y, P.grey, 1); g.restore(); }
+    if (m > 0) { g.save(); g.globalAlpha *= m; linkGlyph(x + 34, y, P.violet, .9); g.restore(); }
+    ct(C.deck, x + 62, y + 1, 24, 650, m > .5 ? P.indigo : P.ink, 'left', -.01);
+    g.restore(); g.restore();
+  }
+}
+function filesTileState(t) {   // the Files tile opens into the card
+  const F = TL.files, inK = spring(t - F.tile, 260, 16), m = ease(t, F.morph[0], F.morph[1], E.inOutCubic), s = 230 * u;
+  const tx = CX - s / 2, ty = 900 * u - s / 2;
+  return { m, inK, x: lerp(tx, CARD.x, m), y: lerp(ty, CARD.y, m), w: lerp(s, CARD.w, m), h: lerp(s, CARD.h, m), r: lerp(s * .24, CARD.r, m) };
 }
 function drawCard(t) {
-  if (t < TL.pairs[0].bigT - .06) return;
-  const R = cardRect(t); if (R.grow >= 1) return;
-  g.save(); g.globalAlpha = R.a;
-  shadowCard(R.x, R.y, R.w, R.h, R.r, 60, .12, R.grow > 0 ? `rgb(${Math.round(lerp(255, 89, clamp(R.grow * 3)))},${Math.round(lerp(255, 81, clamp(R.grow * 3)))},255)` : P.white);
-  if (R.grow > .02) { g.restore(); return; }
-  g.globalAlpha *= 1 - ease(t, TL.wall[0] - .08, TL.wall[0] + .02);
-  const x = R.x, y = R.y, w = R.w;
-  g.save(); rrect(x, y, w, R.h, R.r); g.clip();
-  // header: workspace avatar, name, channel
-  g.fillStyle = P.violet; rrect(x + 32 * u, y + 28 * u, 60 * u, 60 * u, 16 * u); g.fill(); noProbe(() => text('H', x + 62 * u, y + 59 * u, 30 * u, 700, '#fff', 'center', 0));
-  text(C.space, x + 112 * u, y + 46 * u, 30 * u, 700, P.ink, 'left', -.01); skel(x + 112 * u, y + 80 * u, 140 * u, 13 * u);
-  stroke(P.grey, 2.6 * u); rrect(x + w - 128 * u, y + 46 * u, 30 * u, 24 * u, 6 * u); g.stroke(); g.beginPath(); g.moveTo(x + w - 98 * u, y + 58 * u); g.lineTo(x + w - 86 * u, y + 50 * u); g.lineTo(x + w - 86 * u, y + 66 * u); g.closePath(); g.stroke();
-  g.fillStyle = P.grey; [0, 1, 2].forEach(i => { g.beginPath(); g.arc(x + w - 46 * u, y + (48 + i * 10) * u, 2.6 * u, 0, 7); g.fill(); });
-  g.fillStyle = P.line; g.fillRect(x, y + 116 * u, w, 2 * u);
-  g.save(); g.beginPath(); g.rect(x, y + 118 * u, w, R.h - 118 * u); g.clip();   // body under the header
-  g.globalAlpha *= 1 - ease(t, K.panel - .05, K.panel + .2);   // the chat steps back for the share panel
-  // scroll: the chat moves up when the task arrives
-  const scroll = (ease(t, K.ask - .05, K.ask + .35, E.inOutCubic) * 90 + ease(t, K.todo - .1, K.todo + .3, E.inOutCubic) * 90) * u;
-  const by = y + 116 * u - scroll;
-  // 1) drop zone until the drop
-  const dz = 1 - ease(t, K.drop, K.drop + .2);
-  if (dz > 0) { g.save(); g.globalAlpha *= dz; const zx = x + 40 * u, zy = y + 150 * u, zw = w - 80 * u, zh = 400 * u, hot = ease(t, K.drag[1] - .4, K.drag[1]);
-    g.fillStyle = `rgba(89,81,255,${.03 + .05 * hot})`; rrect(zx, zy, zw, zh, 24 * u); g.fill();
-    g.setLineDash([12 * u, 10 * u]); stroke(`rgba(89,81,255,${.45 + .4 * hot})`, 2.5 * u); rrect(zx, zy, zw, zh, 24 * u); g.stroke(); g.setLineDash([]);
-    g.fillStyle = P.violet; g.beginPath(); g.arc(zx + zw / 2, zy + 160 * u, 34 * u, 0, 7); g.fill(); stroke('#fff', 4 * u); g.beginPath(); g.moveTo(zx + zw / 2, zy + 176 * u); g.lineTo(zx + zw / 2, zy + 146 * u); g.moveTo(zx + zw / 2 - 12 * u, zy + 157 * u); g.lineTo(zx + zw / 2, zy + 145 * u); g.lineTo(zx + zw / 2 + 12 * u, zy + 157 * u); g.stroke();
-    skel(zx + zw / 2 - 130 * u, zy + 240 * u, 260 * u, 16 * u); g.restore(); }
-  // 2) Nina's message with the file
-  if (t >= K.msg) { const r = rise(t, K.msg, 30); g.save(); g.globalAlpha *= r.a; g.translate(0, r.dy);
-    const head = () => { avatar(x + 66 * u, by + 120 * u, 28 * u, 'NP', P.orange); text(C.msg1Who, x + 110 * u, by + 108 * u, 24 * u, 650, P.ink, 'left', 0); };
-    if (by + 108 * u < y + 140 * u) noProbe(head); else head();   // scrolled under the header: hidden by the clip
-    fileRow(x + 110 * u, by + 134 * u, 560 * u);
-    g.fillStyle = '#F3F2F7'; rrect(x + 110 * u, by + 244 * u, 380 * u, 62 * u, 22 * u); g.fill(); skel(x + 134 * u, by + 276 * u, 320 * u, 16 * u, '#DAD9E6');
-    g.restore(); }
-  // 3) Paolo asks; hover toolbar + "Create task"; the To do card arrives
-  if (t >= K.ask) { const r = rise(t, K.ask, 30), my = by + 340 * u; g.save(); g.globalAlpha *= r.a; g.translate(0, r.dy);
-    avatar(x + 66 * u, my + 30 * u, 28 * u, 'PR', P.teal); skel(x + 110 * u, my + 18 * u, 130 * u, 16 * u, '#D9D8E6');
-    const bw = ASKW, hov = ease(t, K.hover, K.hover + .12);
-    g.fillStyle = hov > 0 ? `rgb(${Math.round(lerp(243, 236, hov))},${Math.round(lerp(242, 235, hov))},${Math.round(lerp(247, 255, hov))})` : '#F3F2F7'; rrect(x + 110 * u, my + 42 * u, bw, 62 * u, 22 * u); g.fill(); skel(x + 134 * u, my + 74 * u, bw - 48 * u, 16 * u, '#DAD9E6');
-    if (hov > 0 && t < K.todo + .3) { const tx = x + 110 * u + bw - 190 * u, ty = my + 8 * u, ha = hov * (1 - ease(t, K.todo, K.todo + .2));
-      g.save(); g.globalAlpha *= ha; shadowCard(tx, ty - 26 * u, 190 * u, 52 * u, 14 * u, 20, .12);
-      [0, 1, 2, 3].forEach(i => { const ix = tx + 30 * u + i * 44 * u; stroke(i === 1 ? P.violet : P.grey, 2.4 * u); if (i === 1) { rrect(ix - 10 * u, ty - 11 * u, 20 * u, 22 * u, 4 * u); g.stroke(); g.beginPath(); g.moveTo(ix - 5 * u, ty); g.lineTo(ix - 1 * u, ty + 4 * u); g.lineTo(ix + 6 * u, ty - 5 * u); g.stroke(); } else { g.beginPath(); g.arc(ix, ty, 8 * u, 0, 7); g.stroke(); } });
-      const tipA = ease(t, K.hover + .15, K.hover + .3); if (tipA > 0) { g.globalAlpha *= tipA; const tw0 = tw(C.createTask, 22 * u, 600, 0) + 28 * u; g.fillStyle = P.ink; rrect(tx + 74 * u - tw0 / 2, ty - 78 * u, tw0, 42 * u, 10 * u); g.fill(); text(C.createTask, tx + 74 * u, ty - 56 * u, 22 * u, 600, '#fff', 'center', 0); }
-      g.restore(); }
-    g.restore(); }
-  if (t >= K.todo && t < K.share + .3) { const sp = spring(t - K.todo, 260, 20), tx = x + w - 560 * u, ty = y + R.h - 236 * u + (1 - sp) * 200 * u, tw0 = 520 * u;
-    g.save(); g.globalAlpha *= clamp((t - K.todo) / .08) * (1 - ease(t, K.share, K.share + .25)); shadowCard(tx, ty, tw0, 220 * u, 24 * u, 50, .16);
-    g.fillStyle = P.violet; g.beginPath(); g.arc(tx + 36 * u, ty + 40 * u, 7 * u, 0, 7); g.fill(); text(C.todo, tx + 54 * u, ty + 41 * u, 22 * u, 600, P.grey, 'left', 0);
-    skel(tx + 28 * u, ty + 96 * u, 330 * u, 20 * u, '#D3D2E2');
-    g.fillStyle = '#EEEDFF'; const cw1 = 110 * u; rrect(tx + 28 * u, ty + 140 * u, cw1, 44 * u, 22 * u); g.fill(); g.fillStyle = P.violet; g.beginPath(); g.arc(tx + 46 * u, ty + 162 * u, 5 * u, 0, 7); g.fill(); skel(tx + 60 * u, ty + 162 * u, 60 * u, 12 * u, '#C9C6F5');
-    g.fillStyle = '#F3F2F7'; const cw2 = 76 * u; rrect(tx + 40 * u + cw1, ty + 140 * u, cw2, 44 * u, 22 * u); g.fill(); skel(tx + 56 * u + cw1, ty + 162 * u, 44 * u, 12 * u);
-    avatar(tx + tw0 - 50 * u, ty + 162 * u, 24 * u, 'NP', P.orange); g.restore(); }
-  g.restore();
-  // 4) share panel (expiry only)
-  if (t >= K.panel) { const sp = spring(t - K.panel, 300, 20), pw = w - 96 * u, ph = 470 * u, px = x + 48 * u, py = y + 70 * u + (1 - sp) * 40 * u;
-    g.save(); g.globalAlpha *= clamp((t - K.panel) / .1); g.fillStyle = `rgba(20,18,58,${.12 * clamp((t - K.panel) / .2)})`; g.fillRect(x, y, w, R.h);
-    g.translate(px + pw / 2, py + ph / 2); const z = lerp(.92, 1, clamp(sp)); g.scale(z, z); g.translate(-(px + pw / 2), -(py + ph / 2));
-    shadowCard(px, py, pw, ph, 28 * u, 60, .2);
-    stroke(P.ink, 3 * u); const lx = px + 46 * u, ly = py + 60 * u; g.beginPath(); g.arc(lx - 6 * u, ly + 6 * u, 9 * u, Math.PI * .25, Math.PI * 1.75); g.stroke(); g.beginPath(); g.arc(lx + 6 * u, ly - 6 * u, 9 * u, Math.PI * 1.25, Math.PI * .75); g.stroke();
-    skel(px + 76 * u, ly + 1 * u, 300 * u, 20 * u, '#D3D2E2');
-    const lw = tw(C.linkShare, 22 * u, 600, 0) + 32 * u; g.fillStyle = '#FDEAF5'; rrect(px + pw - 32 * u - lw, ly - 22 * u, lw, 44 * u, 22 * u); g.fill(); text(C.linkShare, px + pw - 32 * u - lw / 2, ly + 1 * u, 22 * u, 600, '#A8287A', 'center', 0);
-    C.rows.forEach(([k, v], i) => { const ry = py + 140 * u + i * 76 * u; g.fillStyle = P.line; g.fillRect(px + 32 * u, ry - 38 * u, pw - 64 * u, 2 * u);
-      text(k, px + 32 * u, ry, 28 * u, 500, P.ink2, 'left', -.01);
-      if (v) text(v, px + pw - 32 * u, ry, 28 * u, 650, P.ink, 'right', -.01);
-      else { const hl = ease(t, K.panel + .35, K.panel + .55); g.fillStyle = `rgba(137,228,246,${.35 + .35 * hl})`; rrect(px + pw - 32 * u - 150 * u, ry - 22 * u, 150 * u, 44 * u, 22 * u); g.fill();   // the expiry value (skeleton, lit)
-        stroke('#1A7F9C', 2.4 * u); const cx0 = px + pw - 32 * u - 124 * u; rrect(cx0 - 10 * u, ry - 10 * u, 20 * u, 20 * u, 4 * u); g.stroke(); g.beginPath(); g.moveTo(cx0 - 10 * u, ry - 3 * u); g.lineTo(cx0 + 10 * u, ry - 3 * u); g.stroke(); skel(cx0 + 22 * u, ry, 86 * u, 12 * u, '#5DB8CC'); } });
-    const done = ease(t, K.copy + .05, K.copy + .2), bx = px + 32 * u, byy = py + ph - 116 * u, bw2 = pw - 64 * u, press = 1 - .04 * Math.sin(Math.PI * clamp((t - K.copy) / .16));
-    g.save(); g.translate(bx + bw2 / 2, byy + 42 * u); g.scale(press, press); g.translate(-(bx + bw2 / 2), -(byy + 42 * u));
-    if (done < 1) { g.save(); g.globalAlpha *= 1 - done; g.fillStyle = P.indigo; rrect(bx, byy, bw2, 84 * u, 42 * u); g.fill();
-      const gx = bx + bw2 / 2 - tw(C.getLink, 28 * u, 650, 0) / 2 - 26 * u; stroke('#fff', 3 * u); g.beginPath(); g.arc(gx - 5 * u, byy + 47 * u, 8 * u, Math.PI * .25, Math.PI * 1.75); g.stroke(); g.beginPath(); g.arc(gx + 5 * u, byy + 37 * u, 8 * u, Math.PI * 1.25, Math.PI * .75); g.stroke();
-      text(C.getLink, bx + bw2 / 2 + 10 * u, byy + 43 * u, 28 * u, 650, '#fff', 'center', 0); g.restore(); }
-    if (done > 0) { g.save(); g.globalAlpha *= done; g.fillStyle = '#EEEDFF'; rrect(bx, byy, bw2, 84 * u, 42 * u); g.fill();   // the link field (as in the product)
-      const lx2 = bx + 44 * u, ly2 = byy + 42 * u; stroke(P.violet, 3 * u); g.beginPath(); g.arc(lx2 - 5 * u, ly2 + 5 * u, 8 * u, Math.PI * .25, Math.PI * 1.75); g.stroke(); g.beginPath(); g.arc(lx2 + 5 * u, ly2 - 5 * u, 8 * u, Math.PI * 1.25, Math.PI * .75); g.stroke();
-      skel(lx2 + 34 * u, ly2, lerp(120, 380, done) * u, 16 * u, '#C9C6F5');
-      const cx2 = bx + bw2 - 56 * u; stroke(P.violet, 2.6 * u); rrect(cx2 - 8 * u, ly2 - 8 * u, 18 * u, 22 * u, 4 * u); g.stroke(); rrect(cx2 - 2 * u, ly2 - 14 * u, 18 * u, 22 * u, 4 * u); g.stroke(); g.restore(); }
+  if (t < TL.files.tile) return;
+  const P_ = TL.pull, pk = ease(t, P_[0], P_[1], E.inOutCubic), fd = ease(t, TL.fold[0], TL.fold[1], E.inOutCubic);
+  if (fd >= 1) return;
+  const S = filesTileState(t);
+  if (S.m < 1) {   // the Files tile springs in centred with its pill, then grows into the card
+    const z = lerp(.4, 1, clamp(S.inK, 0, 1.3));
+    g.save(); g.translate(S.x + S.w / 2, S.y + S.h / 2); g.scale(S.m > 0 ? 1 : z, S.m > 0 ? 1 : z); g.translate(-(S.x + S.w / 2), -(S.y + S.h / 2));
+    g.globalAlpha = clamp((t - TL.files.tile) / .08);
+    if (S.m > 0) { g.save(); g.shadowColor = 'rgba(40,36,120,.12)'; g.shadowBlur = 60 * u; g.shadowOffsetY = 18 * u; g.fillStyle = '#fff'; rrect(S.x, S.y, S.w, S.h, S.r); g.fill(); g.restore(); }
+    colorTile('files', S.x, S.y, S.w, S.h, S.r, 1 - ease(t, TL.files.morph[0] + .05, TL.files.morph[1] - .1));
+    pill(S.x - 30 * u * (1 - S.m), S.y + 10 * u, C.lblFiles, TILEC.files[0], 1 - ease(t, TL.files.morph[0], TL.files.morph[0] + .2));
     g.restore();
-    g.restore(); }
+  }
+  if (S.m <= 0) return;
+  // the card (one Harbor Coffee workspace): Files -> Chat in the same frame
+  const sw = ease(t, TL.swap[0], TL.swap[1], E.inOutCubic), ca = ease(t, TL.files.morph[1] - .22, TL.files.morph[1]);
+  // pull back: the chat card shrinks into the right pane of one window; the files pane returns on the left
+  const win = { x: 110 * u, y: 660 * u, w: 860 * u, h: 470 * u }, pane = .48;
+  const cx = lerp(CARD.x, win.x + win.w - 840 * u * pane - 16 * u, pk), cy = lerp(CARD.y, win.y + 70 * u, pk), ck = lerp(1, pane, pk);
+  const tileT = fd;   // panes -> colour tiles
+  g.save(); g.globalAlpha = 1 - ease(t, TL.fold[0], TL.fold[0] + .2);
+  if (pk > 0) {   // the window frame with its own header
+    g.save(); g.globalAlpha *= pk; g.shadowColor = 'rgba(40,36,120,.14)'; g.shadowBlur = 60 * u; g.shadowOffsetY = 18 * u; g.fillStyle = '#fff'; rrect(win.x, win.y, win.w, win.h, 30 * u); g.fill(); g.shadowColor = 'transparent';
+    g.fillStyle = P.violet; rrect(win.x + 22 * u, win.y + 16 * u, 36 * u, 36 * u, 10 * u); g.fill(); noProbe(() => text('H', win.x + 40 * u, win.y + 35 * u, 18 * u, 700, '#fff', 'center', 0));
+    noProbe(() => text(C.space, win.x + 72 * u, win.y + 34 * u, 20 * u, 700, P.ink, 'left', -.01)); g.fillStyle = P.line; g.fillRect(win.x, win.y + 66 * u, win.w, 2 * u);
+    // the files pane (state kept: the deck is still selected)
+    g.save(); g.translate(win.x + 16 * u - (1 - pk) * 200 * u, win.y + 70 * u + 4 * u); g.scale(pane * u, pane * u); SCEN = true; filesBody(t); SCEN = false; g.restore();
+    g.fillStyle = P.line; g.fillRect(win.x + win.w / 2, win.y + 68 * u, 2 * u, win.h - 80 * u);
+    g.restore();
+  }
+  // the card itself
+  g.save(); g.translate(cx, cy); g.scale(ck * u, ck * u);
+  if (pk < 1) { g.save(); g.globalAlpha *= 1 - pk; g.shadowColor = 'rgba(40,36,120,.12)'; g.shadowBlur = 60; g.shadowOffsetY = 18; g.fillStyle = '#fff'; rrect(0, 0, 840, 600, 36); g.fill(); g.restore(); }
+  SCEN = pk > .05; g.globalAlpha *= ca;
+  g.save(); rrect(0, 0, 840, 600, 36); g.clip();
+  if (pk < .5) cardHeader(t, sw); else { g.save(); g.globalAlpha *= 1 - clamp((pk - .5) * 3); cardHeader(t, sw); g.restore(); }
+  g.save(); g.beginPath(); g.rect(0, 120, 840, 480); g.clip();
+  if (sw < 1) { g.save(); g.globalAlpha *= 1 - sw; g.translate(-sw * 320, 0); filesBody(t); g.restore(); }
+  if (sw > 0) { g.save(); g.globalAlpha *= sw; g.translate((1 - sw) * 420, 0); chatBody(t); g.restore(); }
+  g.restore(); g.restore(); SCEN = false; g.restore();
   g.restore();
-  // the dragged file chip (scenery: crosses the frame edge)
-  if (t >= K.drag[0] - .2 && t < K.drop + .25) noProbe(() => {
-    const k = ease(t, K.drag[0], K.drag[1], E.inOutCubic), fx = lerp(x + w + 40 * u, x + w / 2 - 120 * u, k), fy = lerp(y + R.h + 160 * u, y + 300 * u, k) - Math.sin(Math.PI * k) * 60 * u;
-    const drop = ease(t, K.drop, K.drop + .2);
-    g.save(); g.globalAlpha = clamp((t - K.drag[0] + .2) / .15) * (1 - drop); g.translate(fx, fy); g.rotate(lerp(.08, -.02, k)); g.scale(1 - .1 * drop, 1 - .1 * drop);
-    g.shadowColor = 'rgba(40,36,120,.25)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 16 * u; g.fillStyle = '#fff'; rrect(-10 * u, -10 * u, 380 * u, 112 * u, 20 * u); g.fill(); g.shadowColor = 'transparent';
-    fileRow(0, 0, 360 * u); g.restore();
+}
+// panes fold into Files / Chat / Tasks tiles, then the tiles stack into the Drumee icon
+const TROW = 900 * u, TS = 176 * u, TX = [CX - 230 * u, CX, CX + 230 * u], ICON = { y: 880 * u, s: 200 * u };
+function drawTiles(t) {
+  const [f0, f1] = TL.fold, [m0, m1] = TL.merge; if (t < f0 || t > m1 + .25) return;
+  const fd = ease(t, f0, f1, E.inOutCubic), mg = ease(t, m0, m1, E.inCubic);
+  const src = [{ x: 126 * u, y: 736 * u, w: 403 * u, h: 288 * u }, { x: 551 * u, y: 736 * u, w: 403 * u, h: 288 * u }, { x: 600 * u, y: 880 * u, w: 270 * u, h: 56 * u }];   // files pane, chat pane, the To do card
+  ['files', 'chat', 'tasks'].forEach((kind, i) => {
+    const s = src[i], tx = lerp(TX[i] - TS / 2, CX - TS / 2 + (i - 1) * 14 * u * (1 - mg), mg), ty = TROW - TS / 2 - (i - 1) * 10 * u * (1 - mg);
+    const x = lerp(s.x, tx, fd), y = lerp(s.y, ty, fd), w = lerp(s.w, TS, fd), h = lerp(s.h, TS, fd), r = lerp(20 * u, TS * .24, fd);
+    colorTile(kind, x, y, w, h, r, clamp(fd * 3) * (1 - ease(t, m1 - .12, m1)));
+    const pa = ease(t, f1 - .1, f1 + .12) * (1 - ease(t, m0, m0 + .18));
+    pill(x - 18 * u, y + 4 * u, [C.lblFiles, C.lblChat, C.lblTasks][i], TILEC[kind][0], pa, 22 * u);
   });
 }
-// cursor path across scenes 2-4 and the CTA
+
+// ---------------------------------------------------------------- cursor (screen space; follows the card's content)
 function drawCursor(t) {
-  const R = cardRect(t), x = CARD.x, y = CARD.y, w = CARD.w;
-  const pts = [[K.drag[0] - .2, x + w + 120 * u, y + R.h + 260 * u], [K.drag[0], x + w + 120 * u, y + R.h + 200 * u], [K.drag[1], x + w / 2 + 160 * u, y + 380 * u], [K.drop + .3, x + w / 2 + 170 * u, y + 400 * u],
-    [K.hover, x + 560 * u, y + 116 * u - 120 * u + 340 * u + 82 * u], [K.create - .15, x + 110 * u + ASKW - 116 * u, y + 116 * u - 120 * u + 340 * u + 18 * u],
-    [K.create + .3, x + 620 * u, y + 520 * u], [K.share - .05, x + 110 * u + 560 * u - 44 * u, y + 116 * u - 120 * u + 134 * u + 52 * u], [K.panel + .3, x + 600 * u, y + 470 * u], [K.copy - .05, x + w / 2 + 60 * u, y + 70 * u + 470 * u - 70 * u], [TL.wall[0], x + w / 2 + 80 * u, y + 540 * u]];
-  if (t < pts[0][0] || t > TL.wall[0]) return;
+  const F = TL.files, K = TL.chat, c = FCELL(3), bw = tw(C.msg, 27, 500, -.01) + 52;
+  const L = (x, y) => [CARD.x + x * u, CARD.y + y * u];
+  const pts = [[F.morph[1] - .05, ...L(900, 700)], [F.click - .04, ...L(c.x + 250, c.y + 120)], [F.click + .4, ...L(c.x + 290, c.y + 170)], [TL.swap[1], ...L(560, 330)],
+    [K.hover, ...L(BUB.x + bw - 160, BUB.y + 50)], [K.create - .06, ...L(BUB.x + bw - 150 + 70, BUB.y + 2)], [K.todo + .45, ...L(720, 380)], [K.send - .06, ...L(768, 552)], [K.send + .4, ...L(800, 610)], [TL.pull[0], ...L(800, 610)]];
+  if (t < pts[0][0] || t > TL.pull[0] + .1) return;
   let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++;
   const [t0, ax, ay] = pts[i], [t1, bx, by] = pts[i + 1], k = ease(t, t0, t1, E.inOutCubic);
-  let press = 0; [K.drag[0], K.create, K.share, K.copy].forEach(c => { press = Math.max(press, Math.sin(Math.PI * clamp((t - c) / .14))); });
-  noProbe(() => cursor(lerp(ax, bx, k), lerp(ay, by, k), press, clamp((t - pts[0][0]) / .15) * (1 - clamp((t - TL.wall[0] + .1) / .1))));
+  let press = 0; [F.click, K.create, K.send].forEach(cc => { press = Math.max(press, Math.sin(Math.PI * clamp((t - cc) / .14))); });
+  noProbe(() => cursor(lerp(ax, bx, k), lerp(ay, by, k), press, clamp((t - pts[0][0]) / .15) * (1 - clamp((t - TL.pull[0]) / .1))));
 }
 
-// ---------------------------------------------------------------- word wall (full violet), folds into the app icon on "Drumee"
-const ICON = { y: 600 * u, s: 210 * u };
-function drawWall(t) {
-  const [a, b] = TL.wall; if (t < a + .31 || t > b + .6) return;
-  const fold = ease(t, b, b + .42, E.inOutCubic);
-  const rx = lerp(0, CX - ICON.s / 2, fold), ry = lerp(0, ICON.y - ICON.s / 2, fold), rw = lerp(W, ICON.s, fold), rh = lerp(H, ICON.s, fold), rr = lerp(0, ICON.s * .24, fold);
-  g.save(); rrect(rx, ry, rw, rh, rr); g.clip();
-  const gr = g.createLinearGradient(0, ry, 0, ry + rh); gr.addColorStop(0, fold > .5 ? '#584FDC' : P.violet); gr.addColorStop(1, fold > .5 ? P.deep : P.violet);
-  g.fillStyle = P.violet; g.fillRect(rx, ry, rw, rh); if (fold > 0) { g.globalAlpha = fold; g.fillStyle = gr; g.fillRect(rx, ry, rw, rh); g.globalAlpha = 1; }
-  noProbe(() => { g.globalAlpha = ease(t, a + .31, a + .45) * (1 - ease(t, b - .05, b + .2));
-    const px = 104 * u, rows = 13, ty = (t - a);
-    for (let r = 0; r < rows; r++) { const y = 140 * u + r * 132 * u, dir = r % 2 ? 1 : -1, hiRow = r === 6;
-      const s = C.wall.slice(r % C.wall.length).concat(C.wall).join('   ·   ');
-      const x0 = -200 * u + dir * ty * 520 * u - (r * 173 % 400) * u;
-      if (hiRow) { const h = 'in one workspace', hw = tw(h, px, 750, -.04); text(h, CX - hw / 2 + dir * ty * 60 * u, y, px, 750, '#fff', 'left', -.04);
-        g.globalAlpha *= .3; text(s, CX + hw / 2 + 60 * u + dir * ty * 60 * u, y, px, 600, '#fff', 'left', -.04); text(s, CX - hw / 2 - 60 * u - tw(s, px, 600, -.04) + dir * ty * 60 * u, y, px, 600, '#fff', 'left', -.04); g.globalAlpha /= .3; }
-      else { g.globalAlpha *= .3; text(s, x0, y, px, 600, '#fff', 'left', -.04); g.globalAlpha /= .3; } }
-  });
-  g.restore();
-}
-
-// ---------------------------------------------------------------- end: icon + wordmark lockup, H1 on its words, then logo + CTA on one line, price under it
+// ---------------------------------------------------------------- end: the stack becomes the Drumee icon, the wordmark writes on; H1 on its words; then logo + CTA on one line, price under it
 const WM_X0 = 49, WM_W = 153;   // the wordmark SVG minus its own small mark
 function drawEnd(t) {
-  if (t < TL.wall[1] + .3) return;
-  const lk = ease(t, EN.lockup, EN.lockup + .45, E.inOutCubic), mv = ease(t, EN.cta - .05, EN.cta + .5, E.inOutCubic), pulse = spring(t - TL.wall[1] - .35, 260, 12);
-  const T = lerp(lerp(ICON.s, 132 * u, lk), 76 * u, mv), im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, total = T + T * .18 + ww * lk;
-  const left = lerp(lerp(CX - T / 2, CX - total / 2, lk), X0, mv), cy = lerp(lerp(ICON.y, 480 * u, lk), 1112 * u, mv);
-  if (t < TL.wall[1] + .42) return;   // the wall's own fold is still on screen
-  appIcon(left + T / 2, cy, T * (t < EN.lockup ? lerp(1.06, 1, clamp(pulse)) : 1));
+  const [m0, m1] = TL.merge; if (t < m1 - .12) return;
+  const pop = spring(t - (m1 - .12), 280, 13), lk = ease(t, EN.lockup, EN.lockup + .45, E.inOutCubic), mv = ease(t, EN.cta - .05, EN.cta + .5, E.inOutCubic);
+  const T0 = lerp(TS, 150 * u, lk), T = lerp(T0, 76 * u, mv), im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, total = T + (T * .18 + ww) * lk;
+  const left = lerp(CX - total / 2, X0, mv), cy = lerp(lerp(TROW, ICON.y, lk), 1112 * u, mv);
+  appIcon(left + T / 2, cy, T * (t < m1 + .3 ? lerp(.92, 1, clamp(pop, 0, 1.15)) : 1));
   if (im && lk > 0) { g.save(); g.beginPath(); g.rect(left + T * 1.18, cy - T, ww * lk + 4 * u, T * 2); g.clip(); const k = im.naturalWidth / 202;
     g.globalAlpha = lk; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, left + T * 1.18 - (1 - lk) * 30 * u, cy - wh * .55, ww, wh); g.restore(); }
-  const px = fit(EN.h1[2][0], 100 * u, 700, X1 - X0);
-  EN.h1.forEach(([s, t0], i) => { if (t < t0 - .03) return; const r = rise(t, t0 - .03, 40), y = lerp(660 * u, 470 * u, mv) + i * px * 1.12;
-    g.save(); g.globalAlpha = r.a; text(s, X0 - 4 * u, y + r.dy, px, 700, i === 2 ? P.violet : P.ink, 'left', -.045); g.restore(); });
+  const px = fit(EN.h1[2][0], 92 * u, 700, X1 - X0), lh = px * 1.08;
+  EN.h1.forEach(([s, t0], i) => { if (t < t0 - .03) return; const r = rise(t, t0 - .03, 40), y = lerp(430 * u, 470 * u, mv) + i * lh;
+    g.save(); g.globalAlpha = r.a; text(s, CX, y + r.dy, px, 700, i === 2 ? P.violet : P.ink, 'center', -.045); g.restore(); });
   if (t > EN.cta + .25) {
     const ly = 1112 * u, sp = spring(t - EN.cta - .25, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 92 * u, cx = X1 - cw;
     g.save(); g.globalAlpha = clamp((t - EN.cta - .25) / .12); g.translate(cx + cw / 2, ly); const z = lerp(.7, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-(cx + cw / 2), -ly);
     g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
     text(C.cta, cx + 36 * u, ly + 1, cpx, 650, '#fff', 'left', -.02);
     const nx = X1 - 62 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
-    const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, X0, 1214 * u + r.dy, 31 * u, 600, P.ink2, 'left', -.01); g.restore();
+    const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, CX, 1214 * u + r.dy, 32 * u, 600, P.ink2, 'center', -.01); g.restore();
     const ck = ease(t, EN.cta + .5, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .95, cx + cw * .55, ck), lerp(1500 * u, ly + 10 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.cta - .5) / .15)));
   }
 }
@@ -280,8 +310,7 @@ function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
   ground(t);
-  if (t < TL.wall[1] + .5) { drawCard(t); drawHeadline(t); drawCursor(t); }
-  drawWall(t); drawEnd(t);
+  drawCard(t); drawTiles(t); drawHeadline(t); drawCursor(t); drawEnd(t);
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');

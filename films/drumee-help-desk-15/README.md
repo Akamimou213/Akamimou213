@@ -1,30 +1,38 @@
-# C12 v4: Not a help desk (17.5 s, 9:16)
+# C12 v5: Not a help desk (17.5 s, 9:16)
 
-- Follows Iris's notes and the v3 script. Only the look and motion changed (rules: docs/ads-v4-rules.md).
-- Output: out/C12-helpdesk15-v4-916.mp4 (−14.2 LUFS)
+- Follows Iris's notes, the v3 script and the VO. Look: the homepage hero film (docs/hero-style.md).
+- Output: out/C12-helpdesk15-v5-916.mp4 (−14.1 LUFS)
 - VO: Jon (7 Dec take). Music: Late Afternoon Loop.
 
-## Every word on screen, and where it comes from
-- **"You started a business." / "Not a help desk."**: script first frame and the VO
-- **"Run clients, not file hunts." / "Projects, not reply chains."**: script and the VO
-- **"Send links, not attachments."**: Iris, script and the VO
-- **"Run your team's client work in one workspace."**: script and the VO
-- **"Start for US$1" / "Then US$29/month for up to 10 people"**: Iris's end card
-- **"Harbor Coffee", "Nina Park"**: Iris
-- **"Link share", "Link expires", "Download", "View only", "Access", "Revoke anytime"**: the landing-page share card
-- **"Get link"**: the product's share panel (landing-page screenshot)
-- **"Create task", "To do"**: product labels (allowed in the rules)
-- **Word wall**: pieces of the lines above only
-- **Everything else in the app** (messages, file names, times, task titles, the expiry value): grey skeleton lines, no text
+## Story
+- **0–2.8 s:** "You started a business. Not a help desk." Centred, with "help desk" struck through.
+- **"Run clients, not file hunts.":**
+  - The Files tile pops in and opens into the Harbor Coffee card.
+  - The cursor goes straight to Launch_deck.pptx, and the other files step back.
+- **"Projects, not reply chains.":**
+  - The same card swaps to Chat.
+  - Nina's message "Slide 4 needs the new pricing" goes through Create task and becomes a To do card.
+- **"Send links, not attachments.":**
+  - Launch_deck.pptx sits in the composer as a paperclip attachment.
+  - It turns into a link chip and is sent as a link.
+- **"Drumee…":**
+  - Pull back to one Harbor Coffee window holding Files and Chat.
+  - The panes fold into the Files, Chat and Tasks tiles.
+  - The tiles stack into the Drumee icon.
+- **End:**
+  - The logo writes on, then "Run your team's client work in one workspace."
+  - Logo + "Start for US$1" on one line, with "Then US$29/month for up to 10 people" under it.
+  - Settled by about 14.6 s, held to 17.5 s.
 
-## Changes from v3
-- Removed the four chat messages in the hook.
-- All invented app text is now skeleton lines. Other people are shown as initials only.
-- The share button is now the product's own "Get link", and the link field appears after the click.
-- **Each line shows in full right away**, and the strike lands on the spoken word, so every line can be read.
-- **Line changes**: one upward move. The old line speeds up and fades as the new one rises, with no overlap.
-- **Hook**: a slow camera push, so the opening is never still.
-- **Ending**: the end card is settled from about 14.8 s and holds until 17.5 s.
+## Every word on screen, and where it comes from
+- **Hook and the three lines:** v3 script + VO (Iris: "Send links, not attachments.")
+- **"Run your team's client work in one workspace.":** script + VO, also the landing-page H1
+- **"Start for US$1" / "Then US$29/month for up to 10 people":** Iris's end card
+- **"Harbor Coffee", "Nina Park":** Iris
+- **Hero film channel card:** "#launch", "9:48 AM", "Slide 4 needs the new pricing", "Launch_deck.pptx", "Presentation · 4.2MB", "Create task", "To do"
+- **Landing-page Files grid:** "Brand_brief_v3.pdf", "Budget_Q4.xlsx", "Campaign_copy.docx"
+- **Hero film tile pills:** "Files", "Chat", "Tasks"
+- No grey placeholder bars, no share panel, no Expire/Track wording.
 
 ## Build
 ```bash

@@ -1,9 +1,9 @@
-"""Sound effects for C12 v4 (17.5 s), on the picture's events in timeline.json. Deterministic.
+"""Sound effects for C12 v5 (17.5 s), on the picture's events in timeline.json. Deterministic.
 Usage: python3 -I sfx.py timeline.json out/sfx.wav"""
 import json, sys
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt
-TL = json.load(open(sys.argv[1])); OUT = sys.argv[2]; K = TL['card']; EN = TL['end']
+TL = json.load(open(sys.argv[1])); OUT = sys.argv[2]; EN = TL['end']
 SR = 48000; N = int(SR * TL['duration']); rng = np.random.default_rng(12); out = np.zeros((N, 2))
 def put(t, x, gain=1.0, pan=0.0):
     i = int(round(max(0, t) * SR)); x = x[: N - i]
@@ -29,11 +29,16 @@ def bloom():
 put(TL['hook']['strike'][0], scratch(.36), .28)
 for p in TL['pairs']:
     put(p['t'] - .08, swish(.3), .12); put(p['bigT'], pop(620, .05), .2); put(p['strike'][0], scratch(p['strike'][1] - p['strike'][0] + .05), .26)
-put(K['drop'], thud(), .35); put(K['msg'], pop(1000), .16); put(K['ask'], pop(940), .16)
-for c in (K['drag'][0], K['create'], K['share'], K['copy']): put(c, click(), .45, .2)
-put(K['todo'], pop(760, .05), .2); put(K['panel'], pop(700, .05), .18)
-put(TL['wall'][0] - .05, swish(.5), .22); put(TL['wall'][1], bloom(), .45)
-put(EN['lockup'], pop(600, .06), .16); put(EN['cta'] - .05, swish(.4), .12); put(EN['click'], click(), .7)
+F, K = TL['files'], TL['chat']
+put(F['tile'], pop(520, .07), .3); put(F['morph'][0], swish(.45), .16)
+for c in (F['click'], K['create'], K['send']): put(c, click(), .45, .2)
+put(TL['swap'][0], swish(.4), .14, -.3); put(K['todo'], pop(760, .05), .2); put(K['chip'], pop(900), .14); put(K['morph'], pop(1150, .03), .16)
+put(K['send'] + .05, swish(.35), .14, .3)
+n = int(.9 * SR); tt = np.arange(n) / SR; swell = bp(rng.uniform(-1, 1, n), 300, 3000) * (tt / .9) ** 2 * np.exp(-np.maximum(0, tt - .75) / .05) * .6
+put(TL['pull'][0], swell, .3)
+for i in range(3): put(TL['fold'][1] - .05 + i * .07, pop(700 + i * 120, .05), .16, (i - 1) * .4)
+put(TL['merge'][1] - .05, thud(), .45); put(EN['lockup'], pop(600, .06), .16)
+put(EN['cta'] - .05, swish(.4), .12); put(EN['click'], click(), .7)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
     i = int(d * SR); out[i:, ch] += out[:-i, 1 - ch] * g_
 sf.write(OUT, out / np.abs(out).max() * .8, SR, subtype='PCM_24'); print('wrote', OUT)
