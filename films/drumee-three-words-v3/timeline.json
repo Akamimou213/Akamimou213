@@ -1,0 +1,243 @@
+{
+ "_doc": "Drumee C11 v3 'Three words' 9:16, 13.2 s, music only (a VO can be laid on later; prompt in README). Hero-film look of C12 v3 (drumee.com 'Meet Drumee 2.0'). Words land on the beats of 'Three-Hit Groove' (125 BPM, beat 0.485 s). Share panel shows expiry only; third share word is 'Revoke' (matches the panel's 'Revoke anytime' row) instead of the unconfirmed 'Track'.",
+ "name": "C11-threewords-v3-916",
+ "bpm": 125,
+ "duration": 13.2,
+ "fps": 30,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  },
+  {
+   "family": "Geist Mono",
+   "file": "assets/fonts/GeistMono-VariableFont_wght-BlNDD6KS.ttf",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "images": {
+  "mark": "assets/brand/mark-white.svg",
+  "wordmark": "assets/brand/wordmark.svg"
+ },
+ "palette": {
+  "ground": "#FFFFFF",
+  "ink": "#14123A",
+  "ink2": "#3A3754",
+  "grey": "#6E6B86",
+  "grey2": "#A3A1B5",
+  "line": "#ECEBF3",
+  "violet": "#5951FF",
+  "indigo": "#433CC6",
+  "deep": "#2F2B99",
+  "lilac": "#E3E3FF",
+  "lilac2": "#B2ADFF",
+  "glow": "#D9D6FF",
+  "aqua": "#89E4F6",
+  "white": "#FFFFFF",
+  "teal": "#16716C",
+  "purple": "#7C27C3",
+  "orange": "#B84312",
+  "green": "#19783D",
+  "blue": "#2A60D9"
+ },
+ "hook": {
+  "fill": [
+   1.45,
+   1.93,
+   2.41
+  ],
+  "strike": [
+   2.72,
+   3.0
+  ],
+  "out": 3.3
+ },
+ "sets": [
+  {
+   "words": [
+    "Files",
+    "Chat",
+    "Tasks"
+   ],
+   "t": [
+    3.88,
+    4.85,
+    5.82
+   ]
+  },
+  {
+   "words": [
+    "Share",
+    "Expire",
+    "Revoke"
+   ],
+   "t": [
+    6.79,
+    7.27,
+    7.75
+   ]
+  }
+ ],
+ "price": {
+  "t": 8.72,
+  "big": "One team price.",
+  "hi": "price"
+ },
+ "card": {
+  "drag": [
+   3.64,
+   4.2
+  ],
+  "drop": 4.25,
+  "msg": 4.85,
+  "ask": 5.3,
+  "hover": 5.5,
+  "create": 5.74,
+  "todo": 5.82,
+  "share": 6.58,
+  "panel": 6.72,
+  "exp": 7.27,
+  "rev": 7.75,
+  "copy": 8.15,
+  "plan": 8.72
+ },
+ "wall": [
+  10.2,
+  10.68
+ ],
+ "end": {
+  "lockup": 11.1,
+  "intro": 11.05,
+  "words": [
+   [
+    "Start",
+    11.15
+   ],
+   [
+    "for",
+    11.39
+   ],
+   [
+    "US$1.",
+    11.63
+   ]
+  ],
+  "row": 12.05,
+  "click": 12.75
+ },
+ "copy": {
+  "en": {
+   "hook": [
+    "Describe your",
+    "workday in",
+    "three words."
+   ],
+   "hookHi": "three words.",
+   "pains": [
+    "Where's that file?",
+    "Who has access?",
+    "Just ask me."
+   ],
+   "space": "Harbor Coffee",
+   "channel": "#client-work",
+   "drop": "Drop files to upload here",
+   "file": "Brand_guide.pdf",
+   "fileMeta": "2.4 MB \u00b7 Show in folder",
+   "fileKind": "PDF",
+   "msg1Who": "Nina Park",
+   "msg1": "Final brand guide is in.",
+   "ask": "Can we move the launch post to Friday?",
+   "askWho": "Paolo Reyes",
+   "createTask": "Create task",
+   "todo": "To do",
+   "taskName": "Move launch post to Friday",
+   "taskTag": "Medium",
+   "taskDate": "Fri",
+   "shareTitle": "Share Brand_guide.pdf",
+   "linkShare": "Link share",
+   "rows": [
+    [
+     "Link expires",
+     "Fri, 6 pm"
+    ],
+    [
+     "Download",
+     "View only"
+    ],
+    [
+     "Access",
+     "Revoke anytime"
+    ]
+   ],
+   "copy": "Copy link",
+   "copied": "Link copied",
+   "plan": "Team",
+   "planPrice": "US$29/month",
+   "planFor": "for up to 10 people",
+   "planFeat": [
+    "Files",
+    "Chat",
+    "Tasks",
+    "Meetings"
+   ],
+   "planOffer": "US$1 first month",
+   "wall": [
+    "files",
+    "chat",
+    "tasks",
+    "share",
+    "expire",
+    "revoke",
+    "one team price",
+    "one workspace",
+    "send one link"
+   ],
+   "intro": "Drumee, in three words:",
+   "cta": "Start for US$1",
+   "price": "Then US$29/month for up to 10 people"
+  }
+ },
+ "sources": {
+  "script": "Scripts v3 C11 + Iris 7 Dec (low priority; no lock claim)",
+  "price": "Iris 7 Dec: 'Start for US$1 \u00b7 Then US$29/month for up to 10 people'",
+  "share rows": "landing page share card, Password row left out until confirmed",
+  "plan features": "C03 approved line 'Files, chat, tasks and meetings.'",
+  "names": "Harbor Coffee / Nina Park (Iris); others fictional",
+  "music": "ElevenLabs 'Three-Hit Groove' (user)"
+ },
+ "scenes": [
+  {
+   "t": 0,
+   "id": "hook"
+  },
+  {
+   "t": 3.88,
+   "id": "files-chat-tasks"
+  },
+  {
+   "t": 6.79,
+   "id": "share-expire-revoke"
+  },
+  {
+   "t": 8.72,
+   "id": "price"
+  },
+  {
+   "t": 10.2,
+   "id": "wall"
+  },
+  {
+   "t": 11.1,
+   "id": "end"
+  }
+ ]
+}
