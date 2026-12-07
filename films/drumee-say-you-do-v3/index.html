@@ -242,7 +242,7 @@ function linkGlyph(x, y, s, col) { stroke(col, s * .16); g.beginPath(); g.arc(x 
 const TOP = MAIN.y + 114 * u, BODYH = MAIN.h - 114 * u;
 const DROPZ = { x: MAIN.x + 40 * u, y: TOP + 30 * u, w: MAIN.w - 80 * u, h: 400 * u, r: 26 * u }, FROW = { x: MAIN.x + 40 * u, y: TOP + 62 * u, w: MAIN.w - 80 * u, h: 96 * u, r: 22 * u };
 const ITEM = { m1: TOP + 182 * u, m2: TOP + 300 * u, task: TOP + 422 * u };
-function scrollOf(t) { return 150 * u * spring(t - ST.todo, 220, 24) * (t < ST.mainBack ? 1 : 0); }
+function scrollOf(t) { return 150 * u * spring(t - ST.todo, 220, 24) * (t < ST.mainBack ? 1 : 0) + (t > ST.join ? 72 * u * spring(t - ST.join, 260, 24) : 0); }   // r2: room for the join pill
 function drawMain(t, R) {
   const { x, y, w, h } = R, a = ease(t, ST.toMain[0] + .15, ST.toMain[1]); if (a <= 0) return;
   g.save(); g.globalAlpha *= a; const dx = x - MAIN.x, moving = Math.abs(dx) > 1, Q = f => moving ? noProbe(f) : f();
@@ -273,7 +273,7 @@ function drawMain(t, R) {
     drawChat(t, x, dx, sc);
   });
   g.restore(); BOUNDS = null;
-  if (t > ST.join && t < ST.mainOut[0]) { const sp = spring(t - ST.join, 300, 20), s = C.joined, tw0 = tw(s, 24 * u, 600, 0) + 96 * u, sx = CX - tw0 / 2 + dx, sy = y + h - 88 * u + (1 - sp) * 24 * u;
+  if (t > ST.join && t < ST.mainOut[0]) { const sp = spring(t - ST.join, 300, 20), s = C.joined, tw0 = tw(s, 24 * u, 600, 0) + 96 * u, sx = CX - tw0 / 2 + dx, sy = y + h - 92 * u + (1 - sp) * 24 * u;
     g.save(); g.globalAlpha *= clamp((t - ST.join) / .1) * (1 - ease(t, ST.ninaTap + .3, ST.ninaTap + .5)); shadowCard(sx, sy, tw0, 58 * u, 29 * u, 30, .16, '#EEEDFF'); avatar(sx + 30 * u, sy + 29 * u, 17 * u, 'NP', P.orange);
     (sp > .97 ? f => f() : noProbe)(() => text(s, sx + 58 * u, sy + 30 * u, 24 * u, 600, P.indigo, 'left', 0)); g.restore(); }
   g.restore();
@@ -469,25 +469,28 @@ function drawCursor(t) {
 
 // ---------------------------------------------------------------- end: the icon glides into the logo row as the wordmark writes on; CTA on "start", click on "$1"; price
 const WM_X0 = 49, WM_W = 153;
+// Iris round 2: sticky CTA (after the story button morphs) fills the lower area; at the end it rises into one centred stack: lockup, CTA, price
+const STICKY = { y: 1330 * u, w: 800 * u, h: 120 * u, label: 'Start for US$1 · up to 10 people' }, END = { lock: 720 * u, cta: 900 * u, price: 1005 * u };
+function ctaPill(mv, press) {
+  const y = lerp(STICKY.y, END.cta, mv), w = STICKY.w, h = STICKY.h, x = CX - w / 2;
+  g.save(); g.translate(CX, y); g.scale(press, press); g.translate(-CX, -y);
+  g.shadowColor = 'rgba(89,81,255,.42)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.violet; rrect(x, y - h / 2, w, h, h / 2); g.fill(); g.shadowColor = 'transparent';
+  const lab = (s, a) => { if (a <= 0) return; const px = 40 * u, aw = 44 * u, tw0 = tw(s, px, 650, -.02) + aw; g.save(); g.globalAlpha *= a; text(s, CX - tw0 / 2, y + 1, px, 650, '#fff', 'left', -.02);
+    const nx = CX + tw0 / 2 - 30 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, y); g.lineTo(nx + 28 * u, y); g.moveTo(nx + 16 * u, y - 12 * u); g.lineTo(nx + 28 * u, y); g.lineTo(nx + 16 * u, y + 12 * u); g.stroke(); g.restore(); };
+  lab(STICKY.label, 1 - clamp(mv * 2)); lab(C.cta, clamp(mv * 2 - 1));
+  g.restore(); return y;
+}
 function drawEnd(t) {
+  const st = ST.morph[1] + .15, sp0 = spring(t - st, 260, 20), mv = ease(t, EN.cta - .05, EN.cta + .5, E.inOutCubic), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
+  if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 50 * u); const cy = ctaPill(mv, press); g.restore();
+    if (t > EN.price) { const r = rise(t, EN.price, 16); g.save(); g.globalAlpha = r.a; const dw = () => text(C.price, CX, END.price + r.dy, 34 * u, 600, P.ink, 'center', -.01); r.a < 1 ? noProbe(dw) : dw(); g.restore(); }
+    if (t > EN.click - .7) { const ck = ease(t, EN.click - .7, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .9, CX + 140 * u, ck), lerp(1500 * u, cy + 16 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15) * (1 - ease(t, EN.click + .5, EN.click + .8)))); } }
   if (t < ST.toIcon[1]) return;
-  const T1 = 104 * u, wh1 = T1 * .52, ww1 = wh1 * WM_W / 40, logoW = T1 * 1.18 + ww1, cpx = 40 * u, cw = tw(C.cta, cpx, 650) + 128 * u, ch = 104 * u, gap = 56 * u;
-  const rowW = logoW + gap + cw, rx = CX - rowW / 2, RY = ICON.y;
   const lk = ease(t, EN.lockup[0], EN.lockup[1], E.inOutCubic), pulse = spring(t - ST.toIcon[1], 260, 12);
-  const T = lerp(ICON.s, T1, lk), cy = RY, left = lerp(CX - T / 2, rx, lk);
+  const T = lerp(ICON.s, 104 * u, lk), im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, total = T + (T * .18 + ww) * lk, left = CX - total / 2, cy = lerp(ICON.y, END.lock, lk);
   appIcon(left + T / 2, cy, T * (lk === 0 ? lerp(1.05, 1, clamp(pulse)) : 1));
-  const im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40;
   if (im && lk > 0) { g.save(); g.beginPath(); g.rect(left + T * 1.18, cy - T, ww * lk + 4 * u, T * 2); g.clip(); const k = im.naturalWidth / 202;
     g.globalAlpha = lk; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, left + T * 1.18 - (1 - lk) * 30 * u, cy - wh * .55, ww, wh); g.restore(); }
-  if (t > EN.cta) {
-    const e = clamp((t - EN.cta) / .5), cx = rx + logoW + gap + (1 - out4(e)) * 230 * u, press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
-    g.save(); g.globalAlpha = lerp(.35, 1, clamp((t - EN.cta) / .12)); g.translate(cx + cw / 2, RY); g.scale(press, press); g.translate(-(cx + cw / 2), -RY);
-    g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.violet; rrect(cx, RY - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
-    const dw = () => text(C.cta, cx + 40 * u, RY + 1, cpx, 650, '#fff', 'left', -.02); e < 1 ? noProbe(dw) : dw();
-    const nx = cx + cw - 66 * u; stroke('#fff', 5 * u); g.beginPath(); g.moveTo(nx, RY); g.lineTo(nx + 30 * u, RY); g.moveTo(nx + 17 * u, RY - 13 * u); g.lineTo(nx + 30 * u, RY); g.lineTo(nx + 17 * u, RY + 13 * u); g.stroke(); g.restore();
-    const ck = ease(t, EN.click - .7, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .95, cx + cw * .62, ck), lerp(1240 * u, RY + 14 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.click + .7) / .15) * (1 - ease(t, EN.click + .5, EN.click + .8))));
-  }
-  if (false && t > EN.price) { const r = rise(t, EN.price, 18); g.save(); g.globalAlpha = r.a; const dw = () => text(C.price, CX, RY + 124 * u + r.dy, fit(C.price, 42 * u, 600, X1 - X0, -.01), 600, P.ink2, 'center', -.01); r.a < 1 ? noProbe(dw) : dw(); g.restore(); }
 }
 
 function draw(t) {

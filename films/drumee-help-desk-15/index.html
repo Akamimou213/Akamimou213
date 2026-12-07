@@ -283,26 +283,33 @@ function drawCursor(t) {
 
 // ---------------------------------------------------------------- end: the stack becomes the Drumee icon, the wordmark writes on; H1 on its words; then logo + CTA on one line, price under it
 const WM_X0 = 49, WM_W = 153;   // the wordmark SVG minus its own small mark
+// Iris round 2: sticky CTA from 1.5 s fills the lower area; at the end it rises into one centred stack (lockup, H1, CTA, price)
+const STICKY = { y: 1330 * u, w: 800 * u, h: 120 * u, label: 'Start for US$1 · up to 10 people' }, END = { lock: 560 * u, h1: 700 * u, cta: 1085 * u, price: 1190 * u };
+function ctaPill(t, mv, press) {
+  const y = lerp(STICKY.y, END.cta, mv), w = STICKY.w, h = STICKY.h, x = CX - w / 2;
+  g.save(); g.translate(CX, y); g.scale(press, press); g.translate(-CX, -y);
+  g.shadowColor = 'rgba(89,81,255,.42)'; g.shadowBlur = 40 * u; g.shadowOffsetY = 14 * u; g.fillStyle = P.violet; rrect(x, y - h / 2, w, h, h / 2); g.fill(); g.shadowColor = 'transparent';
+  const lab = (s, a) => { if (a <= 0) return; const px = 40 * u, aw = 44 * u, tw0 = tw(s, px, 650, -.02) + aw; g.save(); g.globalAlpha *= a; text(s, CX - tw0 / 2, y + 1, px, 650, '#fff', 'left', -.02);
+    const nx = CX + tw0 / 2 - 30 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, y); g.lineTo(nx + 28 * u, y); g.moveTo(nx + 16 * u, y - 12 * u); g.lineTo(nx + 28 * u, y); g.lineTo(nx + 16 * u, y + 12 * u); g.stroke(); g.restore(); };
+  lab(STICKY.label, 1 - clamp(mv * 2)); lab(C.cta, clamp(mv * 2 - 1));
+  g.restore(); return y;
+}
 function drawEnd(t) {
+  // sticky CTA (whole video), then rises into the end stack on EN.cta
+  const st = 1.5, sp0 = spring(t - st, 260, 20), mv = ease(t, EN.cta - .05, EN.cta + .5, E.inOutCubic), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
+  if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 50 * u); const cy = ctaPill(t, mv, press); g.restore();
+    if (t > EN.cta + .45) { const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, CX, END.price + r.dy, 34 * u, 600, P.ink, 'center', -.01); g.restore(); }
+    if (t > EN.cta + .5) { const ck = ease(t, EN.cta + .5, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .9, CX + 140 * u, ck), lerp(1500 * u, cy + 16 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.cta - .5) / .15))); } }
   const [m0, m1] = TL.merge; if (t < m1 - .12) return;
-  const pop = spring(t - (m1 - .12), 280, 13), lk = ease(t, EN.lockup, EN.lockup + .45, E.inOutCubic), mv = ease(t, EN.cta - .05, EN.cta + .5, E.inOutCubic);
-  const T0 = lerp(TS, 150 * u, lk), T = lerp(T0, 76 * u, mv), im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, total = T + (T * .18 + ww) * lk;
-  const left = lerp(CX - total / 2, X0, mv), cy = lerp(lerp(TROW, ICON.y, lk), 1112 * u, mv);
+  const pop = spring(t - (m1 - .12), 280, 13), lk = ease(t, EN.lockup, EN.lockup + .26, E.inOutCubic);
+  const T = lerp(TS, 104 * u, lk), im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, total = T + (T * .18 + ww) * lk;
+  const left = CX - total / 2, cy = lerp(TROW, END.lock, lk);
   appIcon(left + T / 2, cy, T * (t < m1 + .3 ? lerp(.92, 1, clamp(pop, 0, 1.15)) : 1));
   if (im && lk > 0) { g.save(); g.beginPath(); g.rect(left + T * 1.18, cy - T, ww * lk + 4 * u, T * 2); g.clip(); const k = im.naturalWidth / 202;
     g.globalAlpha = lk; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, left + T * 1.18 - (1 - lk) * 30 * u, cy - wh * .55, ww, wh); g.restore(); }
   const px = fit(EN.h1[2][0], 92 * u, 700, X1 - X0), lh = px * 1.08;
-  EN.h1.forEach(([s, t0], i) => { if (t < t0 - .03) return; const r = rise(t, t0 - .03, 40), y = lerp(430 * u, 470 * u, mv) + i * lh;
+  EN.h1.forEach(([s, t00], i) => { const t0 = Math.max(t00, EN.lockup + .3); if (t < t0 - .03) return; const r = rise(t, t0 - .03, 40), y = END.h1 + i * lh;
     g.save(); g.globalAlpha = r.a; text(s, CX, y + r.dy, px, 700, i === 2 ? P.violet : P.ink, 'center', -.045); g.restore(); });
-  if (t > EN.cta + .25) {
-    const ly = 1112 * u, sp = spring(t - EN.cta - .25, 240, 18), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2)), cpx = 36 * u, cw = tw(C.cta, cpx, 650) + 120 * u, ch = 92 * u, cx = X1 - cw;
-    g.save(); g.globalAlpha = clamp((t - EN.cta - .25) / .12); g.translate(cx + cw / 2, ly); const z = lerp(.7, 1, clamp(sp)) * press; g.scale(z, z); g.translate(-(cx + cw / 2), -ly);
-    g.shadowColor = 'rgba(89,81,255,.45)'; g.shadowBlur = 36 * u; g.shadowOffsetY = 12 * u; g.fillStyle = P.violet; rrect(cx, ly - ch / 2, cw, ch, ch / 2); g.fill(); g.shadowColor = 'transparent';
-    text(C.cta, cx + 36 * u, ly + 1, cpx, 650, '#fff', 'left', -.02);
-    const nx = X1 - 62 * u; stroke('#fff', 4.5 * u); g.beginPath(); g.moveTo(nx, ly); g.lineTo(nx + 28 * u, ly); g.moveTo(nx + 16 * u, ly - 12 * u); g.lineTo(nx + 28 * u, ly); g.lineTo(nx + 16 * u, ly + 12 * u); g.stroke(); g.restore();
-    const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, CX, 1214 * u + r.dy, 32 * u, 600, P.ink2, 'center', -.01); g.restore();
-    const ck = ease(t, EN.cta + .5, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .95, cx + cw * .55, ck), lerp(1500 * u, ly + 10 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.cta - .5) / .15)));
-  }
 }
 
 function draw(t) {
