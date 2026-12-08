@@ -16,7 +16,10 @@ const cv = document.getElementById('c'); cv.width = W; cv.height = H;
 const g = cv.getContext('2d');
 const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 const u = W / 1080;
-window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: 1500 * W / 1080 };   // Iris round 2: sticky CTA block sits below the Meta line on purpose
+// Meta FEED (H !== 1920): the 9:16 layout is drawn as-is inside a "story band" (y BAND0..BAND1 of the 1920 frame) mapped into the frame; the ground stays full-frame.
+const FEED = H !== 1920, BAND0 = 150 * u, BAND1 = 1520 * u, FS = FEED ? Math.min(1, (H - 100 * u) / (BAND1 - BAND0)) : 1, FY = FEED ? (H - (BAND1 - BAND0) * FS) / 2 - BAND0 * FS : 0;
+const feedOn = () => { if (FEED) { g.save(); g.translate(W / 2 * (1 - FS), FY); g.scale(FS, FS); } }, feedOff = () => { if (FEED) g.restore(); };
+window.SAFEBOX = FEED ? { x0: W * .06, y0: H * .05, x1: W * .94, y1: H * .95 } : { x0: W * .08, y0: H * .14, x1: W * .88, y1: 1500 * W / 1080 };   // Iris round 2: sticky CTA block sits below the Meta line on purpose
 const X0 = 104 * u, X1 = 944 * u;
 const CARD = { x: X0 - 8 * u, y: 566 * u, w: X1 - X0 + 16 * u, h: 464 * u, r: 34 * u, head: 120 * u };   // r4: taller card, bigger rows
 const LIST = { pitch: 116 * u, h: 94 * u };
@@ -146,7 +149,7 @@ function drawStatic(t) {
 function draw(T) {
   const t = loopT(T, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
-  ground(t); drawCard(t); drawStatic(t);
+  ground(t); feedOn(); drawCard(t); drawStatic(t); feedOff();
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');

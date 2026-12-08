@@ -15,7 +15,10 @@ const cv = document.getElementById('c'); cv.width = W; cv.height = H;
 const g = cv.getContext('2d');
 const SANS = '"Geist", sans-serif', MONO = '"Geist Mono", monospace';
 const u = W / 1080;
-window.SAFEBOX = { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
+// Meta FEED (H !== 1920): the 9:16 layout is drawn as-is inside a "story band" (y BAND0..BAND1 of the 1920 frame) mapped into the frame; the ground stays full-frame.
+const FEED = H !== 1920, BAND0 = 170 * u, BAND1 = 1420 * u, FS = FEED ? Math.min(1, (H - 100 * u) / (BAND1 - BAND0)) : 1, FY = FEED ? (H - (BAND1 - BAND0) * FS) / 2 - BAND0 * FS : 0;
+const feedOn = () => { if (FEED) { g.save(); g.translate(W / 2 * (1 - FS), FY); g.scale(FS, FS); } }, feedOff = () => { if (FEED) g.restore(); };
+window.SAFEBOX = FEED ? { x0: W * .06, y0: H * .05, x1: W * .94, y1: H * .95 } : { x0: W * .08, y0: H * .14, x1: W * .88, y1: H * .65 };
 const X0 = 110 * u, X1 = 950 * u, CX = W / 2;
 const IM = {}; window.MISSING = [];
 const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IM[k] = im; r(); }; im.onerror = () => { window.MISSING.push(`image ${k}: ${src}`); r(); }; im.src = src; });
@@ -495,9 +498,9 @@ function drawEnd(t) {
 function draw(t) {
   t = clamp(t, 0, DUR);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; M2POS = null; TASKICON = null;
-  ground(t);
+  ground(t); feedOn();
   drawHook(t); drawButton(t); drawApp(t); drawDrag(t); drawLink(t); drawTeammates(t); drawTools(t); drawTeam(t); drawDinner(t); drawTasks(t);
-  drawHeadline(t); drawCursor(t); drawEnd(t);
+  drawHeadline(t); drawCursor(t); drawEnd(t); feedOff();
 }
 window.draw = window.seek = draw;
 const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const ag = acc.getContext('2d');
