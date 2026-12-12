@@ -1,0 +1,7 @@
+{
+  "_doc": "ElevenLabs eleven_v4 take 1 per market (word timings from ElevenLabs). Scene starts = first word of each line, in seconds. Ad length = VO end + end-card hold, rounded to whole bars at 96 BPM (bar = 2.5 s). Take 2 files are alternates.",
+  "toronto-en": {"file": "audio/toronto-en/vo-take1.mp3", "voice": "Jeff - Smooth Canadian (bE3COCGjWQ0g9MBhv2cf)", "vo_end": 20.8, "ad_length": 22.5,
+    "scenes": [[1, 0.16, "Have questions about your financial future?"], [2, 2.88, "Different advisors. Strategies pulling against each other."], [3, 6.85, "At Kerr Financial, your financial needs are unified under one roof."], [4, 11.16, "The same small group of experts, so your strategies work together."], [5, 15.09, "Advising successful Canadians since 1979."], [6, 18.56, "Let's create an effective plan together."]]},
+  "montreal-fr": {"file": "audio/montreal-fr/vo-take1.mp3", "voice": "Mathieu - Warm French Canadian Narrator (ea8mX8XjQt6IYaKiIshC)", "vo_end": 23.92, "ad_length": 25.0,
+    "scenes": [[1, 0.16, "Vous avez des questions sur votre avenir financier ?"], [2, 3.36, "Des conseils éparpillés. Des stratégies qui travaillent l'une contre l'autre."], [3, 8.16, "Chez Kerr, tous vos besoins financiers sont réunis sous un même toit."], [4, 12.44, "Une même équipe d'experts, pour que vos stratégies travaillent de concert."], [5, 16.53, "Au service des Canadiens qui réussissent, depuis 1979."], [6, 20.93, "Élaborons ensemble un plan stratégique efficace."]]}
+}

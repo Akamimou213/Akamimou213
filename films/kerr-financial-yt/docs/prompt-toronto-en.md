@@ -1,7 +1,7 @@
 <prompt>
 <role>
 You are a senior motion director and performance-ad storyteller.
-Turn Kerr Financial's integrated, fee-only wealth management into a 20-second YouTube retargeting ad (plus a 6-second bumper) for English-speaking prospects in Toronto.
+Turn Kerr Financial's integrated wealth management into a 20-second YouTube retargeting ad (plus a 6-second bumper) for English-speaking prospects in Toronto.
 Make one idea land through a single continuous visual story, not a list of features.
 </role>
 
@@ -9,7 +9,7 @@ Make one idea land through a single continuous visual story, not a list of featu
 By the end, the viewer, who just searched for a financial advisor and clicked a Kerr search ad, should understand:
 - the problem: advice from different places means strategies can work against each other;
 - the answer: at Kerr, their financial needs are unified under one roof, with the same small group of experts;
-- the reason to trust it: fee-only, advising successful Canadians since 1979;
+- the reason to trust it: advising successful Canadians since 1979;
 - the next step: contact the Toronto office.
 Use only Kerr's own website wording on screen (listed below). No other claims.
 </objective>
@@ -31,7 +31,7 @@ No mascot. The recurring "character" is the navy roof shape: one shape that neve
 2. Disruption (5–7.5 s): show the problem: scattered services, strategies pulling apart.
 3. Turn (7.5–10 s): the roof gathers everything: "unified under one roof".
 4. Mechanism (10–12.5 s): one team, everything aligned on one line.
-5. Proof (12.5–15 s): fee-only, since 1979.
+5. Proof (12.5–15 s): advising successful Canadians since 1979.
 6. CTA (15–20 s): the roof becomes the end card; answer the opening question with "Let's create an effective plan together."
 </story_arc>
 
@@ -82,8 +82,8 @@ SCENE 5 – 12.5–15.0 s
 - Purpose: proof.
 - Visual: the navy card with "1979" counting up and settling on the downbeat.
 - Motion: number roll with a spring settle.
-- Voiceover: "Fee-only. Advising successful Canadians since 1979."
-- On screen: "Fee-only · Since 1979"
+- Voiceover: "Advising successful Canadians since 1979."
+- On screen: "Since 1979"
 - Sound: quiet ticks during the roll; a chime on settle.
 - Transition: the card expands to fill the frame.
 
@@ -102,7 +102,7 @@ No hard cuts. The tiles become the problem, the roof becomes the card, and the c
 </transitions>
 
 <voice_and_sound>
-Voice: Canadian English, warm and unhurried, mid-40s to 50s, a trusted senior advisor (not an announcer). About 46 words in 20 s (about 138 wpm). One WAV per scene (ElevenLabs stock or library voice, 48 kHz).
+Voice: ElevenLabs library voice "Jeff – Smooth Canadian" (voice_id bE3COCGjWQ0g9MBhv2cf, neutral Canadian English, middle-aged), model eleven_v4, already generated: audio/toronto-en/vo.wav (about 44 words). Split it per scene at the pauses and place each line at its scene start.
 Don't repeat the full narration as on-screen text; on-screen text is the short version above.
 Score: original felt piano + soft keys + light sub at 96 BPM (bar = 2.5 s). Near-silence after the snap in scene 2; fullest on the logo. Sparse SFX only.
 Mix: carve the music under the voice (master.py --vo), −14 LUFS integrated, true peak ≤ −1 dBTP.
@@ -113,11 +113,12 @@ Render from code with the motion-reel skill: morph engine, one pure draw(t), tim
 16:9 1920×1080 (primary) and 9:16 1080×1920 (Shorts), 30 fps. Reframe per format: in 9:16, stack the tiles 2×3 and keep the bottom 18 % and right 12 % clear.
 Burned-in captions from the VO word timings, plus a clean master and an .srt.
 Review once muted and once audio-only.
+TIMING OVERRIDE (voiceover is final): the ElevenLabs VO for this ad is audio/toronto-en/vo-take1.mp3. Scene start times come from audio/vo-timings.json ("toronto-en"), snapped to the nearest beat at 96 BPM, not the 2.5 s grid in the scene list. Ad length is 22.5 s: the end card holds from the last line to the end. The visual design is the same in both ads; only the language, voice, logo and office change.
 </technical>
 
 <delivery>
 Return: timeline.json, contact sheet, stills per scene, draft, then finals:
-kerr-yt-toronto-en-L.mp4, kerr-yt-toronto-en-V.mp4, -B variants (hook "Who pays your financial advisor?"), -nocap masters, kerr-bumper-toronto-en-{L,V}.mp4, .srt, poster, QA report.
+kerr-yt-toronto-en-L.mp4, kerr-yt-toronto-en-V.mp4, -B variants (hook "Is all your professional advice working together?"), -nocap masters, kerr-bumper-toronto-en-{L,V}.mp4, .srt, poster, QA report.
 </delivery>
 
 <quality_check>

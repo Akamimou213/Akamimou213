@@ -1,7 +1,7 @@
 <prompt>
 <role>
 You are a senior motion director and performance-ad storyteller.
-Turn Cabinet financier Kerr's integrated, fee-only wealth management into a 20-second YouTube retargeting ad (plus a 6-second bumper) **in Québec French**, for prospects in Montréal.
+Turn Cabinet financier Kerr's integrated wealth management into a 20-second YouTube retargeting ad (plus a 6-second bumper) **in Québec French**, for prospects in Montréal.
 Make one idea land through a single continuous visual story, not a list of features.
 All on-screen text and voiceover are in French, exactly as written below.
 </role>
@@ -10,7 +10,7 @@ All on-screen text and voiceover are in French, exactly as written below.
 By the end, the viewer, who just searched for a financial advisor and clicked a Kerr search ad, should understand:
 - the problem: scattered advice means strategies can work against each other;
 - the answer: at Kerr, all their financial needs are brought together under one roof (« sous un même toit »), with one team of experts;
-- the reason to trust it: « à honoraires seulement », since 1979;
+- the reason to trust it: « au service des Canadiens qui réussissent, depuis 1979 »;
 - the next step: contact the Montréal office.
 Use only Kerr's own French website wording on screen (listed below). No other claims.
 </objective>
@@ -32,7 +32,7 @@ No mascot. The recurring "character" is the navy roof shape: one shape that neve
 2. Rupture (5–7.5 s): scattered services, strategies pulling apart.
 3. Bascule (7.5–10 s): the roof gathers everything: « sous un même toit ».
 4. Mécanisme (10–12.5 s): one team, everything aligned.
-5. Preuve (12.5–15 s): à honoraires seulement, depuis 1979.
+5. Preuve (12.5–15 s): au service des Canadiens qui réussissent, depuis 1979.
 6. Appel à l'action (15–20 s): the roof becomes the end card; « Élaborons ensemble un plan stratégique efficace. »
 </story_arc>
 
@@ -79,8 +79,8 @@ SCÈNE 4 – 10.0–12.5 s
 SCÈNE 5 – 12.5–15.0 s
 - Purpose: proof.
 - Visual: navy card, « 1979 » rolls up and settles on the downbeat.
-- Voiceover: « À honoraires seulement. Depuis 1979. »
-- On screen: « Honoraires seulement · Depuis 1979 »
+- Voiceover: « Au service des Canadiens qui réussissent, depuis 1979. »
+- On screen: « Depuis 1979 »
 - Sound: quiet ticks, a chime on settle.
 - Transition: the card expands to fill the frame.
 
@@ -98,17 +98,18 @@ No hard cuts. Tiles → problem → roof → card → end card. Every transition
 </transitions>
 
 <voice_and_sound>
-Voice: Québec French (not France French), warm and unhurried, mid-40s to 50s, a trusted senior advisor. About 48 words in 20 s; if the read runs long, tighten pauses, not the copy. One WAV per scene (ElevenLabs stock or library voice, 48 kHz).
+Voice: ElevenLabs library voice « Mathieu – Warm French Canadian Narrator » (voice_id ea8mX8XjQt6IYaKiIshC, authentic Québécois accent, middle-aged), model eleven_v4, already generated: audio/montreal-fr/vo.wav. Split it per scene at the pauses; if the read runs long, tighten pauses, not the copy.
 On-screen text is the short version above; don't repeat the full narration.
 Score: original felt piano + soft keys + light sub at 96 BPM (bar = 2.5 s). Near-silence after the snap; fullest on the logo. Sparse SFX.
 Mix: master.py --vo, −14 LUFS integrated, true peak ≤ −1 dBTP.
 </voice_and_sound>
 
 <technical>
-Render from code with the motion-reel skill: morph engine, one pure draw(t), timeline.json with FR copy and hook variant B (« Qui paie votre conseiller financier ? »).
+Render from code with the motion-reel skill: morph engine, one pure draw(t), timeline.json with FR copy and hook variant B (« Vos conseils financiers travaillent-ils vraiment ensemble ? »).
 16:9 1920×1080 (primary) and 9:16 1080×1920 (Shorts), 30 fps. In 9:16, stack the tiles 2×3; keep the bottom 18 % and right 12 % clear; check that the longest French labels don't clip (render.cjs text).
 Burned-in French captions from the VO word timings, plus a clean master and an .srt.
 Review once muted and once audio-only.
+TIMING OVERRIDE (voiceover is final): the ElevenLabs VO for this ad is audio/montreal-fr/vo-take1.mp3. Scene start times come from audio/vo-timings.json ("montreal-fr"), snapped to the nearest beat at 96 BPM, not the 2.5 s grid in the scene list. Ad length is 25 s: the end card holds from the last line to the end. The visual design is the same in both ads; only the language, voice, logo and office change.
 </technical>
 
 <delivery>
@@ -117,7 +118,7 @@ kerr-yt-montreal-fr-L.mp4, kerr-yt-montreal-fr-V.mp4, -B variants, -nocap master
 
 <quality_check>
 Every scene has a unique purpose; the final image answers the opening question.
-Every French word matches kerrfinancial.ca/fr wording (listed above); never « tarification horaire », never the title « planificateur financier »; no numbers, ratings or testimonials.
+Every French word matches kerrfinancial.ca/fr wording (listed above); no fee or pricing language at all, never the title « planificateur financier »; no numbers, ratings or testimonials.
 Only the Montréal office and phone appear; no Toronto details.
 French labels stay readable at phone size; frame 0 is a clear thumbnail.
 </quality_check>

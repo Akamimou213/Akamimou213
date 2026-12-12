@@ -62,7 +62,7 @@ Why this persona: it's the segment where Kerr's real differentiator (tax, invest
 - **Two ads, one market each:** **Toronto = English**, **Montréal = French (Québec)**. Each ad shows **only its own office**, address and phone number. Separate campaigns or ad groups by geo and language.
 - **Hook (site's own CTA headline):** EN "Have questions about your financial future?" / FR « Vous avez des questions sur votre avenir financier ? » It speaks straight to someone who just searched.
 - **Mechanism made visible:** Kerr's six real services, labelled with the site's exact service names, start scattered across the frame. They then come together "under one roof" (site: "Your Financial Needs Unified Under One Roof" / « sous un même toit »). The single shape that never cuts is the navy "roof" that gathers them. The gold rule is the line that finally connects them.
-- **Proof, site wording:** "strategies work together, not against each other" · "the same small group of experts" · "fee-only" · "since 1979".
+- **Proof, site wording:** "strategies work together, not against each other" · "the same small group of experts" · "Advising Successful Canadians Since 1979". **No fee-only or pricing angle in either ad** (client decision).
 - **CTA, site wording:** EN "Let's create an effective plan together." + button "Contact us today". FR « Élaborons ensemble un plan stratégique efficace. » + button « Contactez-nous dès aujourd'hui ».
 - **Tone:** calm, premium, unhurried. Matches the site's low-energy, professional voice.
 
@@ -70,8 +70,8 @@ Why this persona: it's the segment where Kerr's real differentiator (tax, invest
 
 | Ad | Language | Office shown | Formats | Length |
 |---|---|---|---|---|
-| **Kerr Toronto** | English (Canadian English VO, neutral Toronto read) | 150 York Street, Suite 1212 · (416) 364-9447 | 16:9 1920×1080 + 9:16 1080×1920 | 20 s + 6 s bumper |
-| **Kerr Montréal** | French (Québec French VO) | 1, place Ville-Marie, bureau 1680 · (514) 871-8213 | 16:9 + 9:16 | 20 s + 6 s bumper |
+| **Kerr Toronto** | English (Canadian English VO, neutral Toronto read) | 150 York Street, Suite 1212 · (416) 364-9447 | 16:9 1920×1080 + 9:16 1080×1920 | **22.5 s** (VO-driven) + 6 s bumper |
+| **Kerr Montréal** | French (Québec French VO) | 1, place Ville-Marie, bureau 1680 · (514) 871-8213 | 16:9 + 9:16 | **25 s** (VO-driven) + 6 s bumper |
 
 Both: 96 BPM (1 bar = 2.5 s, 20 s = 8 bars), burned-in captions plus a clean master and an .srt, original piano score.
 
@@ -84,10 +84,10 @@ Both: 96 BPM (1 bar = 2.5 s, 20 s = 8 bars), burned-in captions plus a clean mas
 | 2 Disruption | 5–7.5 | The tiles drift apart; a gold line tries to link them and snaps | "Different advisors. Strategies pulling **against each other**." | (none: the picture says it) |
 | 3 Turn | 7.5–10 | A navy roof shape descends and gathers all six tiles beneath it | "At Kerr Financial, **your financial needs** are **unified under one roof**." | "Unified under one roof" |
 | 4 Mechanism | 10–12.5 | Inside the roof, the tiles align on one gold rule | "**The same small group of experts**, so your **strategies work together**." | "Work together, not against each other" |
-| 5 Proof | 12.5–15 | The roof tightens into a card; "1979" settles | "**Fee-only.** **Advising successful Canadians since 1979.**" | "Fee-only · Since 1979" |
+| 5 Proof | 12.5–15 | The roof tightens into a card; "1979" settles | "**Advising successful Canadians since 1979.**" | "Since 1979" |
 | 6 CTA | 15–20 | Full-frame navy, white logo, gold button; hold 3+ s | "**Let's create an effective plan together.**" | Button "Contact us today" · 150 York Street, Toronto · (416) 364-9447 · kerrfinancial.ca |
 
-Hook B (test): "Who pays your financial advisor?" → scene 5 VO "**Fee-only.** The only person who pays us is you."
+Hook B (test): "Is all your **professional advice** working together?"
 
 ### Montréal (FR): 20 s, about 48 words
 | Scène | s | Image | VO | À l'écran |
@@ -96,20 +96,21 @@ Hook B (test): "Who pays your financial advisor?" → scene 5 VO "**Fee-only.** 
 | 2 Rupture | 5–7.5 | Les tuiles s'éloignent ; la ligne dorée casse | « Des conseils éparpillés. Des stratégies qui travaillent **l'une contre l'autre**. » | (aucun) |
 | 3 Bascule | 7.5–10 | Le toit marine rassemble les six tuiles | « Chez Kerr, **tous vos besoins financiers** sont réunis **sous un même toit**. » | « Sous un même toit » |
 | 4 Mécanisme | 10–12.5 | Les tuiles s'alignent sur la règle dorée | « **Une même équipe d'experts**, pour que vos stratégies **travaillent de concert**. » | « **Une gestion de patrimoine 360°** » |
-| 5 Preuve | 12.5–15 | Le toit devient une carte ; « 1979 » | « **À honoraires seulement.** Depuis 1979. » | « Honoraires seulement · Depuis 1979 » |
+| 5 Preuve | 12.5–15 | Le toit devient une carte ; « 1979 » | « Au service des **Canadiens qui réussissent**, depuis 1979. » | « Depuis 1979 » |
 | 6 Appel | 15–20 | Marine plein cadre, logo FR blanc, bouton doré | « **Élaborons ensemble un plan stratégique efficace.** » | Bouton « Contactez-nous dès aujourd'hui » · 1, place Ville-Marie, Montréal · (514) 871-8213 · kerrfinancial.ca/fr |
 
-Accroche B (test) : « Qui paie votre conseiller financier ? »
+Accroche B (test) : « Vos conseils financiers travaillent-ils vraiment ensemble ? »
 
 ### Bumpers (6 s)
 Hook question over the scattered tiles (0–3 s) → roof gathers them, logo + CTA button and that office's phone number (3–6 s).
 
 Prompts for the motion designer: `prompt-toronto-en.md` and `prompt-montreal-fr.md`.
 
-## 7. Voice
-- Toronto: Canadian English, warm and unhurried, mid-40s to 50s. Montréal: Québec French, same register (not a France-French voice).
-- ElevenLabs stock or library voice (no cloned real person without written consent). One WAV per scene, 48 kHz.
-- ElevenLabs isn't reachable from this session: either allow api.elevenlabs.io and save your API key as an environment secret, or generate the lines in the ElevenLabs app and drop the WAVs into `films/kerr-financial-yt/audio/{toronto-en,montreal-fr}/`.
+## 7. Voice (generated, ElevenLabs eleven_v4)
+- **Toronto EN:** library voice "Jeff – Smooth Canadian" (neutral Canadian English, middle-aged). Take 1 runs 20.8 s → `audio/toronto-en/vo-take1.mp3` (take 2 is an alternate).
+- **Montréal FR:** library voice "Mathieu – Warm French Canadian Narrator" (authentic Québécois accent, middle-aged). Take 1 runs 23.9 s → `audio/montreal-fr/vo-take1.mp3` (take 2 is an alternate).
+- Scene start times are in `audio/vo-timings.json`. ElevenLabs flow: "Kerr Financial – YouTube VO (Toronto EN / Montréal FR)".
+- The fee-only angle is removed from both ads (client decision); scene 5 is now the "since 1979" proof only.
 
 ## 8. Campaign wiring and measurement (YouTube retargeting behind Search)
 
