@@ -1,6 +1,6 @@
 # Kerr Financial: YouTube retargeting film. Research, strategy and brief (G0)
 
-Status: **brief for approval, nothing rendered yet.** Research done 2026-12-12. Everything marked *verbatim* is the client's own copy, with the URL. Everything else we wrote and is marked as ours.
+Status: **v2: two ads (Toronto EN, Montréal FR), all wording from the live site. Nothing rendered yet.** Research done 2026-12-12. Everything marked *verbatim* is the client's own copy, with the URL. Everything else we wrote and is marked as ours.
 
 ---
 
@@ -56,56 +56,60 @@ Likely search intents, to confirm against the Search Terms report: "fee-only fin
 
 Why this persona: it's the segment where Kerr's real differentiator (tax, investments and estate integrated, fee-only) is worth the most. It sits between Fundamentals (smaller assets) and Family Office (too niche for paid video). It also matches the search-intent pool.
 
-## 4. Creative strategy
+## 4. Creative strategy (v2: site language, two separate ads)
 
-- **Foundations:** Schwartz, *Breakthrough Advertising*. This market is at sophistication stage 4–5: every firm says "personalized wealth management". So don't claim more. **Show the mechanism**: separate pieces finally working together. Hopkins: one clear claim, then measure. Godin: speak only to the smallest viable audience, the person who already searched.
-- **Big idea:** *"Your tax return. Your portfolio. Your estate. Who's connecting them?"* → **One small team. Under one roof.**
-- **Visual metaphor (the film's single shape):** three separate cards (Tax · Portfolio · Estate), each drifting on its own path and slightly out of sync. On the turn they **lock together into one navy shape** that becomes the Kerr lockup. The morph engine already does this: one shape that never cuts. The gold accent is the "connector" line that travels between the cards.
-- **Why it works for retargeting:** it answers the question the searcher is asking ("why them, not my bank?") in under 15 s, with no stock footage of smiling couples.
-- **Tone:** calm, premium, confident. Slow springs, generous holds, no whooshes on every cut. Low energy, matching the brand.
+- **Rule for v2:** every line on screen or in the VO is the site's own wording, or a short bridge built from it and marked as ours. No invented category words ("tax return / portfolio / estate" is gone).
+- **Two ads, one market each:** **Toronto = English**, **Montréal = French (Québec)**. Each ad shows **only its own office**, address and phone number. Separate campaigns or ad groups by geo and language.
+- **Hook (site's own CTA headline):** EN "Have questions about your financial future?" / FR « Vous avez des questions sur votre avenir financier ? » It speaks straight to someone who just searched.
+- **Mechanism made visible:** Kerr's six real services, labelled with the site's exact service names, start scattered across the frame. They then come together "under one roof" (site: "Your Financial Needs Unified Under One Roof" / « sous un même toit »). The single shape that never cuts is the navy "roof" that gathers them. The gold rule is the line that finally connects them.
+- **Proof, site wording:** "strategies work together, not against each other" · "the same small group of experts" · "fee-only" · "since 1979".
+- **CTA, site wording:** EN "Let's create an effective plan together." + button "Contact us today". FR « Élaborons ensemble un plan stratégique efficace. » + button « Contactez-nous dès aujourd'hui ».
+- **Tone:** calm, premium, unhurried. Matches the site's low-energy, professional voice.
 
 ## 5. Format and length
 
-| Deliverable | Spec |
-|---|---|
-| **Main cut: 20 s**, skippable in-stream / Demand Gen | 16:9 1920×1080 (YouTube is watched mostly on TV and desktop), plus 9:16 1080×1920 for Shorts |
-| **Bumper: 6 s**, non-skippable | Hook question → logo + "Contact us today". Same assets |
-| Languages | **EN** (Montréal English VO) and **FR** (Québec French VO): separate files, separate ad groups by language |
-| Captions | Burned in (sound-off viewers on mobile), plus a clean master and an .srt per language |
-| Beat grid | **96 BPM**: 1 bar = 2.5 s, so 20 s = 8 bars exactly. Original piano/keys score, no pads |
-
-## 6. Script: 20 s main cut (hook → body → CTA)
-
-Each row is one bar (2.5 s). "On screen" is burned-in type; the VO says it aloud.
-
-| Bar | Time | Picture | EN VO | FR VO |
+| Ad | Language | Office shown | Formats | Length |
 |---|---|---|---|---|
-| 1–2 | 0.0–5.0 | **HOOK.** White field. Three cards slide in one per beat: **Tax** · **Portfolio** · **Estate**, each on its own path, slightly out of sync. A gold dashed line tries to connect them and breaks. Type: "Who's connecting them?" | "Your tax return. Your portfolio. Your estate. Who's connecting them?" | « Vos impôts. Votre portefeuille. Votre succession. Qui fait le lien ? » |
-| 3 | 5.0–7.5 | **TURN.** The cards spring together into one navy rounded rectangle; the gold line closes into a solid rule. Type: "One small team. Under one roof." | "At Kerr Financial, one small team handles all three." | « Chez Kerr, une même équipe s'occupe des trois. » |
-| 4 | 7.5–10.0 | **BODY 1.** Inside the shape: three small icons align on the gold rule. Type (verbatim): "Strategies that work together, not against each other." | "Planned together, so your strategies work together, not against each other." | « Pour que vos stratégies travaillent de concert, et non l'une contre l'autre. » |
-| 5 | 10.0–12.5 | **BODY 2.** The shape resizes to a wide pill. Type: "Fee-only · No commissions". | "Fee-only. The only person who pays us is you." | « À honoraires seulement. Votre seule rémunération : vos honoraires. »* |
-| 6 | 12.5–15.0 | **BODY 3.** The pill becomes a tall card; "1979" counts up from 1950 on a spring. Type: "Since 1979 · Montréal · Toronto". | "Advising successful Canadians since 1979." | « Au service des Canadiens qui réussissent depuis 1979. » |
-| 7–8 | 15.0–20.0 | **CTA.** The shape grows to fill the frame in navy; the white Kerr logo lands on the downbeat; gold square button: **"Contact us today"**, then kerrfinancial.ca · (514) 871-8213. Holds 3+ s. | "Kerr Financial. Contact us today." | « Cabinet financier Kerr. Contactez-nous dès aujourd'hui. » |
+| **Kerr Toronto** | English (Canadian English VO, neutral Toronto read) | 150 York Street, Suite 1212 · (416) 364-9447 | 16:9 1920×1080 + 9:16 1080×1920 | 20 s + 6 s bumper |
+| **Kerr Montréal** | French (Québec French VO) | 1, place Ville-Marie, bureau 1680 · (514) 871-8213 | 16:9 + 9:16 | 20 s + 6 s bumper |
 
-\*FR bar 5, tighter alternative: « À honoraires seulement : vous êtes la seule personne qui nous paie. »
+Both: 96 BPM (1 bar = 2.5 s, 20 s = 8 bars), burned-in captions plus a clean master and an .srt, original piano score.
 
-Word count: EN about 45 words in 20 s, which leaves room to breathe. FR runs about 15 % longer, so give the FR VO more air: shorten pauses, not holds.
+## 6. Scripts (site wording in **bold**; the rest is ours)
 
-**Verbatim vs ours:** "work together, not against each other", "Fee-only", "the only person who pays us is our client", "since 1979", "successful Canadians", "Contact us today" / « Contactez-nous dès aujourd'hui », « sous un même toit », « honoraires seulement » are the client's own words. The hook, "One small team. Under one roof." and the VO phrasing are ours, built on the client's wording. **Client compliance (CCO) signs off before launch.**
+### Toronto (EN): 20 s, about 46 words (about 138 wpm)
+| Scene | s | Picture | VO | On screen |
+|---|---|---|---|---|
+| 1 Hook | 0–5 | Six white service tiles scattered across an off-white field: **Investment Management · Personal Financial Planning · Accounting Services · Personal Tax Services · Estate Settlement & Administration · Family Governance & Engagement** | "**Have questions about your financial future?**" | "Have questions about your financial future?" |
+| 2 Disruption | 5–7.5 | The tiles drift apart; a gold line tries to link them and snaps | "Different advisors. Strategies pulling **against each other**." | (none: the picture says it) |
+| 3 Turn | 7.5–10 | A navy roof shape descends and gathers all six tiles beneath it | "At Kerr Financial, **your financial needs** are **unified under one roof**." | "Unified under one roof" |
+| 4 Mechanism | 10–12.5 | Inside the roof, the tiles align on one gold rule | "**The same small group of experts**, so your **strategies work together**." | "Work together, not against each other" |
+| 5 Proof | 12.5–15 | The roof tightens into a card; "1979" settles | "**Fee-only.** **Advising successful Canadians since 1979.**" | "Fee-only · Since 1979" |
+| 6 CTA | 15–20 | Full-frame navy, white logo, gold button; hold 3+ s | "**Let's create an effective plan together.**" | Button "Contact us today" · 150 York Street, Toronto · (416) 364-9447 · kerrfinancial.ca |
 
-### Hook variants (A/B test: change only the hook)
-- **A (control):** "Your tax return. Your portfolio. Your estate. Who's connecting them?"
-- **B (fee-only angle):** "Who really pays your financial advisor?" → bar 3: "At Kerr Financial, only you do." FR: « Qui paie vraiment votre conseiller ? »
-- **C (outcome angle):** "Is your portfolio paying more tax than it should?" FR: « Votre portefeuille paie-t-il plus d'impôt qu'il ne le devrait ? » This one is a question, not a claim. Still needs compliance review.
+Hook B (test): "Who pays your financial advisor?" → scene 5 VO "**Fee-only.** The only person who pays us is you."
 
-### 6 s bumper
-0–3 s: the three cards and "Who's connecting them?". 3–6 s: they snap into the navy lockup with "Kerr Financial · Contact us today". FR mirrors it.
+### Montréal (FR): 20 s, about 48 words
+| Scène | s | Image | VO | À l'écran |
+|---|---|---|---|---|
+| 1 Accroche | 0–5 | Six tuiles : **Gestion de portefeuille · Planification financière personnelle · Services de comptabilité · Services fiscaux aux particuliers · Règlement et administration de succession · Gouvernance familiale et engagement** | « **Vous avez des questions sur votre avenir financier ?** » | même texte |
+| 2 Rupture | 5–7.5 | Les tuiles s'éloignent ; la ligne dorée casse | « Des conseils éparpillés. Des stratégies qui travaillent **l'une contre l'autre**. » | (aucun) |
+| 3 Bascule | 7.5–10 | Le toit marine rassemble les six tuiles | « Chez Kerr, **tous vos besoins financiers** sont réunis **sous un même toit**. » | « Sous un même toit » |
+| 4 Mécanisme | 10–12.5 | Les tuiles s'alignent sur la règle dorée | « **Une même équipe d'experts**, pour que vos stratégies **travaillent de concert**. » | « **Une gestion de patrimoine 360°** » |
+| 5 Preuve | 12.5–15 | Le toit devient une carte ; « 1979 » | « **À honoraires seulement.** Depuis 1979. » | « Honoraires seulement · Depuis 1979 » |
+| 6 Appel | 15–20 | Marine plein cadre, logo FR blanc, bouton doré | « **Élaborons ensemble un plan stratégique efficace.** » | Bouton « Contactez-nous dès aujourd'hui » · 1, place Ville-Marie, Montréal · (514) 871-8213 · kerrfinancial.ca/fr |
+
+Accroche B (test) : « Qui paie votre conseiller financier ? »
+
+### Bumpers (6 s)
+Hook question over the scattered tiles (0–3 s) → roof gathers them, logo + CTA button and that office's phone number (3–6 s).
+
+Prompts for the motion designer: `prompt-toronto-en.md` and `prompt-montreal-fr.md`.
 
 ## 7. Voice
-
-- **EN:** Montréal English: warm, mid-40s to 50s, unhurried, a light Montréal anglophone colour (not a US announcer read). **FR:** Québec French, same register (not a France-French voice).
-- ElevenLabs: use a **stock or library voice, not a clone of a real person** unless that person consents in writing. Model: multilingual v2 or newer. Settings: stability about 0.55, similarity about 0.75, style low. Deliver WAV 48 kHz, one file per bar so the cuts can lock to the grid.
-- Setup: this session can't reach api.elevenlabs.io yet. Two options: (1) you allow the host and save an ElevenLabs API key as an environment secret, then I generate the VO here; or (2) you generate the six lines per language in the ElevenLabs app and drop the WAVs into `films/kerr-financial-yt/audio/`. Either way, `words.py` → `captions.py` time the captions to the real VO.
+- Toronto: Canadian English, warm and unhurried, mid-40s to 50s. Montréal: Québec French, same register (not a France-French voice).
+- ElevenLabs stock or library voice (no cloned real person without written consent). One WAV per scene, 48 kHz.
+- ElevenLabs isn't reachable from this session: either allow api.elevenlabs.io and save your API key as an environment secret, or generate the lines in the ElevenLabs app and drop the WAVs into `films/kerr-financial-yt/audio/{toronto-en,montreal-fr}/`.
 
 ## 8. Campaign wiring and measurement (YouTube retargeting behind Search)
 
@@ -123,6 +127,6 @@ Word count: EN about 45 words in 20 s, which leaves room to breathe. FR runs abo
 - "Chartered Financial Analysts" on the team page needs confirming before it can appear as a credential. The script doesn't use it.
 
 ## 10. Next steps (gates)
-1. **You approve:** persona, big idea, hook A plus variants, 20 s + 6 s, the scripts above.
+1. **You approve:** the Toronto EN and Montréal FR scripts (§6) and hook B tests.
 2. Voice: choose option (1) or (2) in §7.
 3. Then G1–G8: download the logos and Montserrat, build `timeline.json` (96 BPM, EN/FR copy, variants B/C), stills and contact sheet for critique, draft, final 16:9 + 9:16, EN + FR, captioned + clean, then QA.
