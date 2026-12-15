@@ -22,15 +22,15 @@ const INI = UI.initials || { bob: 'BL', sarah: 'S', m: 'M' };
 const col = k => P[k] || k;
 
 // ---------------------------------------------------------------- layout: a function of the format
-const AR = W / H, FMT = AR < .9 ? 'portrait' : AR > 1.2 ? 'landscape' : 'square';
+const AR = W / H, FMT = AR < .7 ? 'portrait' : AR < .9 ? 'feed' : AR > 1.2 ? 'landscape' : 'square';   // feed = Meta 4:5
 const U = Math.min(W, H) / 1080 * (FMT === 'square' ? .9 : 1);   // square: the portrait stage, scaled to fit the safe box
-const S0 = { portrait: { l: .06, r: .178, t: .15, b: .35 }, square: { l: .06, r: .06, t: .08, b: .08 }, landscape: { l: .06, r: .06, t: .1, b: .1 } };
+const S0 = { portrait: { l: .06, r: .178, t: .15, b: .35 }, feed: { l: .05, r: .05, t: .11, b: .11 }, square: { l: .06, r: .06, t: .08, b: .08 }, landscape: { l: .06, r: .06, t: .1, b: .1 } };
 const SF = { ...S0[FMT], ...((TL.safe || {})[FMT] || {}) };
 window.SAFEBOX = { x0: W * SF.l, y0: H * SF.t, x1: W * (1 - SF.r), y1: H * (1 - SF.b) };
 const BOX = { x: window.SAFEBOX.x0, y: window.SAFEBOX.y0, w: window.SAFEBOX.x1 - window.SAFEBOX.x0, h: window.SAFEBOX.y1 - window.SAFEBOX.y0 };
 const CX = BOX.x + BOX.w / 2, VY = BOX.y + 560 * U;
 const CW = 790;                                                     // native card width (content is laid out at this width)
-const EO = FMT === 'square' ? 110 * U : 0;                          // square: the end card sits lower, centred in the box
+const EO = FMT === 'square' ? 110 * U : FMT === 'feed' ? 40 * U : 0;                          // square: the end card sits lower, centred in the box
 const L = {
   hookY: BOX.y + 140 * U, meetY: VY + 250 * U, topY: BOX.y + 105 * U, midY: VY + 40 * U,
   pileY: VY + 330 * U, mascotY: VY - 20 * U,
@@ -63,6 +63,11 @@ T.cards = (LN.list.cards || [0, 1, 2, 3, 5]).map(i => T.list[i]);            // 
 T.grab = T.file - .2; T.drop = T.file + .14;                                 // the cursor grabs the file, then drops it on "file"
 T.bob = T.own - .02; T.scroll = T.msg - .2; T.sarah = T.msg; T.toolbar = T.msg + .22; T.taskClick = T.becomes; T.landTask = T.task;
 T.toggle = T.stays; T.log = T.stays + .24; T.lock = T.control;
+// round 1 (Iris): an offer module between the end line and the CTA, timed by a hidden "offer" line of the VO
+const OFFER = LN.offer && C.offer;
+if (OFFER) { const ok = LN.offer.keys || {}; T.oIn = LN.offer.t0 - .2; T.oOne = LN.offer.wt[ok.one ?? 3]; T.oAfter = LN.offer.wt[ok.after ?? 13];
+  const E2 = EO + (FMT === 'feed' ? 85 : FMT === 'portrait' ? 100 : 0) * U;                      // centre the taller end card in the frame
+  Object.assign(L, { lockY: BOX.y + E2 + 70 * U, endY: BOX.y + E2 + 245 * U, offY: BOX.y + E2 + 372 * U, ctaY: BOX.y + E2 + 735 * U }); }
 
 // ---------------------------------------------------------------- type
 function font(size, weight = 600) { g.font = `${weight} ${size}px "${FAM}", sans-serif`; g.letterSpacing = `${(-.03 * size).toFixed(2)}px`; }
@@ -184,6 +189,7 @@ function shake(t) { let y = 0, r = 0; for (const [k, a] of KICKS) { const d = t 
 const TEAM = [[0, 0, INI.sarah, '#C2410C'], [215, 0, INI.bob, '#3F3D56'], [-215, 0, INI.m, '#5E544C'], [108, 186, 'JD', col('chat')], [-108, -186, 'AK', col('docs')],
   [108, -186, 'R', col('share')], [-108, 186, 'T', col('tasks')], [323, 186, 'N', col('meet')], [-323, -186, 'E', col('files')]];
 const TEAM_T = [-.5, -.5, -.5, -.5, -.5, T.team, T.grows, T.grows + .16, T.grows + .32];
+if (OFFER) { TEAM.push([323, -186, 'L', '#0F766E']); TEAM_T.push(T.grows + .48); }   // round 1: "a team of 10" shows 10
 function avatar(x, y, r, initials, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); text(initials, x, y + r * .04, Math.max(r * .7, 22 * U), 600, '#FFFFFF', 'center'); }
 function team(t) {
   if (t > T.tools + .5) return;
@@ -216,7 +222,14 @@ function hookTiles(t) {
     const k = t - LAND[i], imp = k > 0 ? Math.exp(-k * 11) * Math.cos(k * 28) : 0;                             // squash and stretch on landing
     const sx = 1 + .2 * imp * (1 - sc), sy = 1 - .2 * imp * (1 - sc);
     g.save(); g.translate(x, y + s / 2); g.scale(sx, sy); g.translate(-x, -(y + s / 2));
-    tile(x, y, s, kind, rot, clamp(d * 3) * (1 - clamp((cv2 - .8) / .2))); g.restore();
+    const ta = clamp(d * 3) * (1 - clamp((cv2 - .8) / .2));
+    tile(x, y, s, kind, rot, ta);
+    const bp = OFFER && C.x10 ? spring(t - T.pile2 + .06 - i * .05, 360, 15) : 0;               // round 1: "pay 10 times" -> a x10 bill on every tool
+    if (bp > 0 && ta > 0) { g.save(); g.globalAlpha *= ta; g.translate(x, y); g.rotate(rot); g.translate(s * .4, -s * .4); g.scale(bp, bp);
+      const fs = s * .2, bw = tw(C.x10, fs, 700) + fs * .9, bh = fs * 1.6; g.save(); g.shadowColor = 'rgba(160,20,30,.35)'; g.shadowBlur = s * .08; g.shadowOffsetY = s * .03;
+      g.fillStyle = '#E5484D'; rr(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill(); g.restore(); g.strokeStyle = '#fff'; g.lineWidth = s * .022; rr(-bw / 2, -bh / 2, bw, bh, bh / 2); g.stroke();
+      text(C.x10, 0, fs * .05, fs, 700, '#FFFFFF', 'center'); g.restore(); }
+    g.restore();
   });
 }
 function hookMascot(t) {
@@ -514,7 +527,36 @@ function tabs(t) {
   g.restore();
 }
 
-// ---------------------------------------------------------------- 17.6 - 19.4 s  "No scattered tools": tiles scatter in, snap into a row, fold into the mascot
+// ---------------------------------------------------------------- round 1 (Iris, Creative 01): "Not per head." 10 seats, 10 bills -> one workspace
+function seats(t) {
+  if (t < T.no1 - .3 || t > T.no2 + .45) return;
+  const S = C.seats, gx = 150 * U, gy = 132 * U, r0 = 50 * U, cy = L.tabsY + 10 * U, PX = ['#C2410C', '#3F3D56', '#5E544C', col('chat'), col('docs'), col('share'), col('tasks'), col('meet'), col('files'), '#0F766E'];
+  const merge = spring(t - T.tabs - .02, 230, 20), out = spring(t - T.no2 + .12, 240, 22), strike = E.inOutCubic(inv(T.tabs - .22, T.tabs + .02, t));
+  g.save(); g.globalAlpha *= 1 - clamp(out * 1.4);
+  const la = spring(t - T.no1 + .05, 300, 22), ly = cy - 205 * U;                                 // "Per seat" label, struck on "head"
+  if (la > 0) { g.save(); g.globalAlpha *= clamp(la * 2) * (1 - clamp((merge - .5) * 2)); const fs = 44 * U, lw = tw(S.perSeat, fs, 600);
+    text(S.perSeat, CX, ly + (1 - la) * 20 * U, fs, 600, 'muted', 'center');
+    if (strike > 0) { g.strokeStyle = '#E5484D'; g.lineWidth = 6 * U; g.lineCap = 'round'; g.beginPath(); g.moveTo(CX - lw / 2 - 10 * U, ly + 2 * U); g.lineTo(CX - lw / 2 - 10 * U + (lw + 20 * U) * strike, ly + 2 * U); g.stroke(); }
+    g.restore(); }
+  const pw = 820 * U, ph = 128 * U, pk = spring(t - T.tabs - .1, 260, 19);                        // the one workspace pill
+  if (pk > 0) { g.save(); g.globalAlpha *= clamp(pk * 2); g.translate(CX, cy); g.scale(lerp(.8, 1, pk), lerp(.8, 1, pk));
+    g.save(); g.shadowColor = 'rgba(67,60,197,.24)'; g.shadowBlur = 44 * U; g.shadowOffsetY = 14 * U; g.fillStyle = '#fff'; rr(-pw / 2, -ph / 2, pw, ph, ph / 2); g.fill(); g.restore();
+    g.strokeStyle = 'rgba(89,81,255,.45)'; g.lineWidth = 3 * U; rr(-pw / 2, -ph / 2, pw, ph, ph / 2); g.stroke();
+    text(S.perWs, 64 * U, 2 * U, 46 * U, 700, 'accent', 'left'); g.restore(); }
+  for (let i = 0; i < 10; i++) {
+    const c = i % 5, rw = Math.floor(i / 5), p = spring(t - T.no1 + .14 - i * .03, 320, 18); if (p <= 0) continue;
+    const x0 = CX + (c - 2) * gx, y0 = cy - gy / 2 + rw * gy, x1 = CX - pw / 2 + 74 * U + i * 36 * U, m = clamp(merge - i * .02, 0, 1.2);
+    const x = lerp(x0, x1, m), y = lerp(y0, cy, m), r = lerp(r0, 34 * U, clamp(m));
+    g.save(); g.translate(x, y + (1 - p) * 40 * U); g.scale(p, p);
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r + 5 * U, 0, 7); g.fill(); avatar(0, 0, r, String.fromCharCode(65 + (i * 7) % 26), PX[i]);
+    const cp = spring(t - T.switching + .1 - i * .03, 380, 16) * (1 - clamp(m * 2));                // a bill per seat: red "$" coin
+    if (cp > 0) { g.save(); g.translate(r * .78, -r * .78); g.scale(cp, cp); g.fillStyle = '#E5484D'; g.beginPath(); g.arc(0, 0, 21 * U, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3 * U; g.stroke(); text('$', 0, 1 * U, 26 * U, 700, '#FFFFFF', 'center'); g.restore(); }
+    g.restore();
+  }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- 17.6 - 19.4 s  "No scattered tools\": tiles scatter in, snap into a row, fold into the mascot
 const SCAT2 = [[-.36, -.27], [.30, -.31], [-.40, -.08], [.38, -.04], [-.30, .22], [.33, .25]];
 function tools2(t) {
   if (t < T.scattered - .3 || t > T.one + .3) return;
@@ -531,7 +573,27 @@ function tools2(t) {
 
 // ---------------------------------------------------------------- 19.1 - 24.8 s  mascot -> lockup, the offer pill pops on "Start", pressed on "dollar"
 const LOCK = (() => { const mw = 150 * U, gap = 26 * U, wh = 96 * U, ww = wh * 154 / 40, tot = mw + gap + ww; return { mw, gap, wh, ww, x0: CX - tot / 2 }; })();
+function offerCard(t) {
+  if (!OFFER || t < T.oIn - .1) return;
+  const O = C.offer, k = spring(t - T.oIn, 240, 22), w = 860 * U, h = 268 * U, x = CX - w / 2, y = L.offY + (1 - k) * 90 * U;
+  g.save(); g.globalAlpha *= clamp((t - T.oIn) / .15);
+  g.save(); g.shadowColor = 'rgba(67,60,197,.22)'; g.shadowBlur = 50 * U; g.shadowOffsetY = 16 * U; g.fillStyle = '#fff'; rr(x, y, w, h, 34 * U); g.fill(); g.restore();
+  g.strokeStyle = 'rgba(89,81,255,.4)'; g.lineWidth = 3 * U; rr(x, y, w, h, 34 * U); g.stroke();
+  const bs = 24 * U, bw = tw(O.tag, bs, 700) + 40 * U; g.fillStyle = '#E3E3FF'; rr(x + 34 * U, y + 26 * U, bw, 46 * U, 23 * U); g.fill(); text(O.tag, x + 54 * U, y + 50 * U, bs, 700, '#433CC6');
+  const oy = y + 148 * U, ox = x + 38 * U, ws = 66 * U; text(O.was, ox, oy, ws, 700, '#A3A1B5'); const ww = tw(O.was, ws, 700);
+  const st = E.inOutCubic(inv(T.oOne - .35, T.oOne - .08, t)); if (st > 0) { g.strokeStyle = '#E5484D'; g.lineWidth = 7 * U; g.lineCap = 'round'; g.beginPath(); g.moveTo(ox - 4 * U, oy + 4 * U); g.lineTo(ox - 4 * U + (ww + 8 * U) * st, oy + 4 * U - 16 * U * st); g.stroke(); }
+  const nx = ox + ww + 26 * U, ns = 140 * U, nk = spring(t - T.oOne, 300, 14);
+  if (t > T.oOne - .04) { g.save(); g.translate(nx, oy + 6 * U); const sc = lerp(1.8, 1, clamp(nk, 0, 1.25)); g.scale(sc, sc); g.globalAlpha *= clamp((t - T.oOne + .04) / .1);
+    g.shadowColor = 'rgba(89,81,255,.4)'; g.shadowBlur = 30 * U; text(O.now, 0, 0, ns, 700, '#5951FF'); g.restore(); }
+  const tx = nx + tw(O.now, ns, 700) + 34 * U, mw = x + w - 30 * U - tx;
+  [[O.terms1, 40, 700, '#14123A', -32], [O.terms2, 34, 600, '#3A3754', 22]].forEach(([s, fs, wt, c, dy], i) => { const ti = T.oOne + .12 + i * .12; if (t < ti) return;
+    const r = spring(t - ti, 320, 24), f = Math.min(fs * U, fs * U * mw / tw(s, fs * U, wt)); g.save(); g.globalAlpha *= clamp((t - ti) / .12); text(s, tx + (1 - r) * 24 * U, oy + dy * U, f, wt, c); g.restore(); });
+  g.fillStyle = '#ECEBF3'; g.fillRect(x + 34 * U, y + h - 58 * U, w - 68 * U, 2 * U);
+  if (t > T.oAfter - .12) { g.save(); g.globalAlpha *= clamp((t - T.oAfter + .12) / .2); const f = Math.min(28 * U, 28 * U * (w - 70 * U) / tw(O.renew, 28 * U, 600)); text(O.renew, CX, y + h - 29 * U, f, 600, '#6E6B86', 'center'); g.restore(); }
+  g.restore();
+}
 function endcard(t) {
+  offerCard(t);
   if (t < T.one - .2) return;
   const m = spring(t - T.one + .1, 280, 14), lk = spring(t - T.brand + .06, 220, 21);
   const mx = lerp(CX, LOCK.x0 + LOCK.mw / 2, lk), mw = lerp(230 * U, LOCK.mw, lk);
@@ -592,7 +654,7 @@ function cursorPaths() {
     { keys: [[T.every - .1, W * .98, CHIP0.y + 260 * U], [T.grab, CHIP0.x + 40 * U, CHIP0.y + 10 * U], [T.drop, DROP.x + 40 * U, DROP.y + 10 * U], [T.drop + .45, W * .98, DROP.y + 300 * U]], end: T.drop + .5 },
     { keys: [[T.msg - .05, W * .98, sarah.y + 240 * U], [T.toolbar - .12, sarah.x, sarah.y], [T.taskClick - .1, tb.x, tb.y], [T.landTask + .1, tb.x + 30 * U, tb.y + 220 * U], [T.landTask + .5, W * .98, tb.y + 380 * U]], end: T.landTask + .55 },
     { keys: [[T.data + .25, W * .98, tog.y + 300 * U], [T.toggle - .08, tog.x, tog.y], [T.toggle + .7, W * .98, tog.y + 340 * U]], end: T.toggle + .75 },
-    { keys: [[T.no1 - .2, W * .98, L.tabsY + 260 * U], [T.no1 - .04, CX + 70 * U, L.tabsY + 22 * U], [T.tabs + .1, CX + 70 * U, L.tabsY + 22 * U], [T.tabs + .5, W * .98, L.tabsY + 320 * U]], end: T.tabs + .55 },
+    ...(C.seats ? [] : [{ keys: [[T.no1 - .2, W * .98, L.tabsY + 260 * U], [T.no1 - .04, CX + 70 * U, L.tabsY + 22 * U], [T.tabs + .1, CX + 70 * U, L.tabsY + 22 * U], [T.tabs + .5, W * .98, L.tabsY + 320 * U]], end: T.tabs + .55 }]),
     { keys: [[T.start - .1, W * .95, L.ctaY + 300 * U], [T.free - .1, cta.x, cta.y]], end: DUR + 1 },
   ];
 }
@@ -632,7 +694,7 @@ function draw(Tm) {
   g.translate(CX, VY + sh.y); g.rotate(sh.r + dr); g.scale(br, br); g.translate(-CX, -VY);
   team(t); hookTiles(t); hookMascot(t);
   carousel(t); workspace(t); panels(t); dragFile(t);
-  tabs(t); tools2(t); endcard(t);
+  C.seats ? seats(t) : tabs(t); tools2(t); endcard(t);
   headlines(t);
   drawCursor(t);
 }

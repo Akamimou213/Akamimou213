@@ -533,6 +533,222 @@
     "offset": 0.1,
     "source": "ElevenLabs TTS eleven_v4, voice \"Kien - Rich, Clear & Authoritative\" (G3Y8ff9O6cgFtD4HTX3A), take 1 of 2 (hn3yiXP8Dt5VlQZKUXMa)"
    }
+  },
+  "R1": {
+   "_doc": "Round 1, Creative 02 (fragmented tools): render with --lang vi --variant R1. Built by build_r1.py; do not edit by hand.",
+   "duration": 20.15,
+   "formats": {
+    "F": "1080x1350",
+    "V": "1080x1920"
+   },
+   "copy": {
+    "vi": {
+     "hookA": "Hợp đồng trên Zalo.",
+     "hookB": "File trên Google Drive.",
+     "hookHi": "",
+     "hook2": "Còn deadline thì ở đâu?",
+     "hook2Hi": "deadline",
+     "hookChips": [
+      {
+       "who": "Zalo",
+       "what": "Hop_dong_khach_hang_v3.pdf",
+       "kind": "chat",
+       "col": "#2F6BFF"
+      },
+      {
+       "who": "Google Drive",
+       "what": "Bao_gia_thang_12.xlsx",
+       "kind": "file",
+       "col": "#1E8E5A"
+      },
+      {
+       "who": "Deadline?",
+       "what": "Thứ Sáu hay thứ Hai?",
+       "kind": "cal",
+       "col": "#E5484D",
+       "alarm": true
+      }
+     ],
+     "pairs": [
+      {
+       "big": "File khách hàng,",
+       "hi": "khách hàng",
+       "small": "không còn nằm rải rác.",
+       "strikeText": "nằm rải rác"
+      },
+      {
+       "big": "Tin nhắn thành việc,",
+       "hi": "thành việc",
+       "small": "không trôi mất trong Zalo.",
+       "strikeText": "trôi mất"
+      },
+      {
+       "big": "Hạn chót rõ ràng,",
+       "hi": "rõ ràng",
+       "small": "cả đội cùng thấy.",
+       "noStrike": true
+      }
+     ],
+     "h1": [
+      "Một dự án.",
+      "Một workspace."
+     ],
+     "cta": "Bắt đầu với $1",
+     "ctaSticky": "Bắt đầu với $1",
+     "price": "",
+     "offer": {
+      "tag": "ƯU ĐÃI THÁNG ĐẦU",
+      "was": "$29",
+      "now": "$1",
+      "terms1": "cho cả đội · tháng đầu",
+      "terms2": "Tối đa 10 người",
+      "renew": "Sau đó $29/tháng cho cả workspace · không tính theo đầu người"
+     }
+    }
+   },
+   "hook": {
+    "strike": [
+     2.744,
+     3.664
+    ],
+    "q": 2.694,
+    "chips": [
+     0.614,
+     1.734,
+     2.974
+    ]
+   },
+   "pairs": [
+    {
+     "t": 3.864,
+     "big": "Run clients,",
+     "bigT": 4.104,
+     "hi": "clients",
+     "small": "not file hunts.",
+     "smallT": 4.904,
+     "strike": [
+      5.304,
+      6.004
+     ]
+    },
+    {
+     "t": 6.264,
+     "big": "Projects,",
+     "bigT": 6.264,
+     "hi": "Projects",
+     "small": "not reply chains.",
+     "smallT": 7.144,
+     "strike": [
+      7.424,
+      7.754
+     ]
+    },
+    {
+     "t": 8.664,
+     "big": "Send links,",
+     "bigT": 8.664,
+     "hi": "links",
+     "small": "not attachments.",
+     "smallT": 9.864,
+     "strike": [
+      9.884,
+      10.114
+     ]
+    }
+   ],
+   "end": {
+    "lockup": 10.921,
+    "h1": [
+     [
+      "Một dự án.",
+      10.984
+     ],
+     [
+      "Một workspace.",
+      11.837
+     ]
+    ],
+    "ctaIn": 17.194,
+    "cta": 17.544,
+    "click": 18.864,
+    "offer": [
+     12.744,
+     14.944,
+     15.757
+    ]
+   },
+   "scenes": [
+    {
+     "t": 0.0,
+     "id": "hook"
+    },
+    {
+     "t": 3.953,
+     "id": "files"
+    },
+    {
+     "t": 6.264,
+     "id": "chat-task"
+    },
+    {
+     "t": 8.664,
+     "id": "link"
+    },
+    {
+     "t": 10.218,
+     "id": "pullback"
+    },
+    {
+     "t": 10.479,
+     "id": "tiles-fold"
+    },
+    {
+     "t": 10.921,
+     "id": "lockup"
+    },
+    {
+     "t": 17.544,
+     "id": "cta"
+    }
+   ],
+   "files": {
+    "tile": 4.029,
+    "morph": [
+     4.285,
+     4.665
+    ],
+    "click": 5.304
+   },
+   "swap": [
+    6.15,
+    6.458
+   ],
+   "chat": {
+    "hover": 7.038,
+    "tip": 7.231,
+    "create": 7.475,
+    "todo": 7.551,
+    "chip": 8.664,
+    "morph": 9.864,
+    "send": 9.97
+   },
+   "pull": [
+    10.218,
+    10.479
+   ],
+   "fold": [
+    10.479,
+    10.687
+   ],
+   "merge": [
+    10.713,
+    10.921
+   ],
+   "vo": {
+    "file": "audio-src/vo-r1-t2.wav",
+    "offset": 0.1,
+    "source": "ElevenLabs TTS eleven_v4, voice \"Kien - Rich, Clear & Authoritative\" (G3Y8ff9O6cgFtD4HTX3A), take 2 of 2 (4cuS7BnkPS34cJfITpKs)"
+   }
   }
  }
 }

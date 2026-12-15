@@ -26,9 +26,14 @@ def thud():
 def bloom():
     n = int(.9 * SR); t = np.arange(n) / SR; f = 70 + 50 * np.exp(-t / .06)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .25) * .8 + bp(rng.uniform(-1, 1, n), 2000, 9000) * env(n, .01, .12) * .35
-put(TL['hook']['strike'][0], scratch(.36), .28)
-for p in TL['pairs']:
-    put(p['t'] - .08, swish(.3), .12); put(p['bigT'], pop(620, .05), .2); put(p['strike'][0], scratch(p['strike'][1] - p['strike'][0] + .05), .26)
+HK = TL['hook']; CP = (TL['copy'].get('vi') or {}).get('pairs') or [{}] * 3
+if HK.get('chips'):                                   # round 1: the scattered "before" chips pop in, then get pulled into the card
+    for i, c in enumerate(HK['chips']): put(c, pop(560 + i * 140, .05), .22, (i - 1) * .35)
+    put(TL['pairs'][0]['bigT'] - .3, swish(.35), .16)
+else: put(HK['strike'][0], scratch(.36), .28)
+for i, p in enumerate(TL['pairs']):
+    put(p['t'] - .08, swish(.3), .12); put(p['bigT'], pop(620, .05), .2)
+    if not (CP[i] if i < len(CP) else {}).get('noStrike'): put(p['strike'][0], scratch(p['strike'][1] - p['strike'][0] + .05), .26)
 F, K = TL['files'], TL['chat']
 put(F['tile'], pop(520, .07), .3); put(F['morph'][0], swish(.45), .16)
 for c in (F['click'], K['create'], K['send']): put(c, click(), .45, .2)
@@ -39,6 +44,9 @@ put(TL['pull'][0], swell, .3)
 for i in range(3): put(TL['fold'][1] - .05 + i * .07, pop(700 + i * 120, .05), .16, (i - 1) * .4)
 put(TL['merge'][1] - .05, thud(), .45); put(EN['lockup'], pop(600, .06), .16)
 put(EN['ctaIn'] - .05, swish(.4), .12); put(EN['click'], click(), .7)
+if EN.get('offer'):                                   # round 1: the offer card, the $29 strike, the $1 slam, the renewal line
+    oIn, oOne, oAfter = EN['offer']; put(oIn - .05, swish(.4), .14); put(oOne - .35, scratch(.3), .24); put(oOne - .02, thud(), .5); put(oOne, pop(980, .06), .2)
+    put(oOne + .12, pop(760, .04), .12); put(oAfter - .1, pop(640, .04), .1)
 for d, g_, ch in ((.027, .08, 0), (.041, .08, 1)):
     i = int(d * SR); out[i:, ch] += out[:-i, 1 - ch] * g_
 sf.write(OUT, out / np.abs(out).max() * .8, SR, subtype='PCM_24'); print('wrote', OUT)

@@ -98,10 +98,12 @@ function drawHeadline(t) {
     text(h1a, CX, HY - 40 * u, pxh, 700, P.ink, 'center', -.045);
     lineWithHi(h1b, h1hi, CX, HY - 40 * u + lh, pxh, 700, P.ink, P.violet);
     const px2 = fit(C.hook2, 76 * u, 600, X1 - X0), y2 = HY - 40 * u + lh * 2 + 14 * u;
-    text(C.hook2, CX, y2, px2, 600, P.grey, 'center', -.03);
-    strikeLine(C.hook2, C.hookStrike, CX, y2, px2, 600, ease(t, TL.hook.strike[0], TL.hook.strike[1], E.outCubic));
+    if (C.hook2Hi) { const q = rise(t, TL.hook.q || 0, 30); g.save(); g.globalAlpha *= q.a; lineWithHi(C.hook2, C.hook2Hi, CX, y2 + q.dy, px2, 650, P.ink, P.violet); g.restore(); }
+    else { text(C.hook2, CX, y2, px2, 600, P.grey, 'center', -.03);
+      strikeLine(C.hook2, C.hookStrike, CX, y2, px2, 600, ease(t, TL.hook.strike[0], TL.hook.strike[1], E.outCubic)); }
     g.restore();
   }
+  if (C.hookChips) hookChips(t, hk);
   P0.forEach((p, k) => {
     const next = P0[k + 1] ? P0[k + 1].t : TL.pull[0]; if (t < p.bigT - .01 || t >= next) return;
     const out = ease(t, next - .26, next, E.inCubic), fade = clamp((t - (next - .26)) / .22);
@@ -111,7 +113,31 @@ function drawHeadline(t) {
     const sT = Math.min(p.smallT - .02, p.bigT + .18);
     if (t >= sT) { const r2 = rise(t, sT, 50), px2 = fit(p.small, 66 * u, 500, X1 - X0), y2 = HY + 112 * u;
       g.save(); g.globalAlpha *= r2.a; text(p.small, CX, y2 + r2.dy, px2, 500, P.grey, 'center', -.03); g.restore();
-      strikeLine(p.small, p.strikeText || p.small.replace(/^not /, '').replace(/\.$/, ''), CX, y2, px2, 500, ease(t, p.strike[0], p.strike[1], E.outCubic)); }
+      if (!p.noStrike) strikeLine(p.small, p.strikeText || p.small.replace(/^not /, '').replace(/\.$/, ''), CX, y2, px2, 500, ease(t, p.strike[0], p.strike[1], E.outCubic)); }
+    g.restore();
+  });
+}
+
+// round 1 (Iris, Creative 02 "Fragmented"): the scattered "before" under the hook, one chip per spoken tool; pulled into the card on the first pair
+const CHIPS = [[420, 845, -.05], [680, 1020, .045], [440, 1190, -.035]], CK = FEED ? 1.08 : 1.2;
+function chipGlyph(kind, x, y, k) {
+  stroke('#fff', 3.4 * k); g.beginPath();
+  if (kind === 'chat') { g.roundRect(x - 15 * k, y - 12 * k, 30 * k, 21 * k, 6 * k); g.moveTo(x - 8 * k, y + 9 * k); g.lineTo(x - 11 * k, y + 16 * k); g.lineTo(x - 2 * k, y + 9 * k); }
+  else if (kind === 'file') { g.moveTo(x - 11 * k, y - 15 * k); g.lineTo(x + 4 * k, y - 15 * k); g.lineTo(x + 11 * k, y - 8 * k); g.lineTo(x + 11 * k, y + 15 * k); g.lineTo(x - 11 * k, y + 15 * k); g.closePath(); }
+  else { g.roundRect(x - 14 * k, y - 11 * k, 28 * k, 25 * k, 5 * k); g.moveTo(x - 14 * k, y - 3 * k); g.lineTo(x + 14 * k, y - 3 * k); g.moveTo(x - 7 * k, y - 16 * k); g.lineTo(x - 7 * k, y - 8 * k); g.moveTo(x + 7 * k, y - 16 * k); g.lineTo(x + 7 * k, y - 8 * k); }
+  g.stroke();
+}
+function hookChips(t, hk) {
+  const ts = TL.hook.chips || [0, 0, 0], pull = ease(t, hk - .34, hk + .06, E.inCubic); if (pull >= 1) return;
+  C.hookChips.forEach((c, i) => {
+    if (t < ts[i] - .08) return; const p = spring(t - ts[i] + .08, 320, 17), [x0, y0, r0] = CHIPS[i], fy = Math.sin(t * 2.1 + i * 2) * 6 * u;
+    const x = lerp(x0 * u, CX, pull), y = lerp(y0 * u + fy, 820 * u, pull) + (FEED ? 170 * u : 0), sc = CK * lerp(.6, 1, clamp(p, 0, 1.2)) * lerp(1, .25, pull);
+    const buzz = c.alarm ? Math.sin(t * 38) * .03 * Math.exp(-Math.max(0, t - ts[i] - .25) * 2.5) * (t > ts[i] + .25 ? 1 : 0) : 0;
+    g.save(); g.globalAlpha *= clamp(p * 2.5) * (1 - clamp((pull - .6) / .4)); g.translate(x, y); g.rotate(r0 * (1 - pull) + buzz); g.scale(sc, sc);
+    const w = Math.max(tw(c.what, 28 * u, 500, -.01), tw(c.who, 32 * u, 700, -.02)) + 170 * u, h = 132 * u;
+    shadowCard(-w / 2, -h / 2, w, h, 30 * u, 44, .14);
+    g.fillStyle = c.col; rrect(-w / 2 + 26 * u, -40 * u, 80 * u, 80 * u, 22 * u); g.fill(); chipGlyph(c.kind, -w / 2 + 66 * u, 0, 1.35 * u);
+    text(c.who, -w / 2 + 130 * u, -20 * u, 32 * u, 700, c.alarm ? '#E5484D' : P.ink, 'left', -.02); text(c.what, -w / 2 + 130 * u, 22 * u, 28 * u, 500, P.grey, 'left', -.01);
     g.restore();
   });
 }
@@ -291,7 +317,27 @@ function drawCursor(t) {
 // ---------------------------------------------------------------- end: the stack becomes the Drumee icon, the wordmark writes on; H1 on its words; then logo + CTA on one line, price under it
 const WM_X0 = 49, WM_W = 153;   // the wordmark SVG minus its own small mark
 // Iris round 2: CTA enters only with the end stack (no early sticky); one centred stack (lockup, H1, CTA, price)
-const STICKY = { y: 1330 * u, w: 800 * u, h: 120 * u, label: C.ctaSticky || 'Start for US$1' }, END = { lock: 560 * u, h1: 700 * u, cta: 1085 * u, price: 1190 * u };
+const OFFER = C.offer && TL.end.offer;   // round 1 (Iris): lockup, H1, the offer card ($29 struck -> $1, terms, renewal), CTA
+const END = OFFER ? { lock: 470 * u, h1: 610 * u, off: 790 * u, cta: 1135 * u, price: 0 } : { lock: 560 * u, h1: 700 * u, cta: 1085 * u, price: 1190 * u };
+const STICKY = { y: OFFER ? END.cta : 1330 * u, w: 800 * u, h: 120 * u, label: C.ctaSticky || 'Start for US$1' };
+function offerCard(t) {
+  const [oIn, oOne, oAfter] = TL.end.offer; if (t < oIn - .1) return;
+  const O = C.offer, k = spring(t - oIn, 240, 22), w = 860 * u, h = 268 * u, x = CX - w / 2, y = END.off + (1 - k) * 90 * u;
+  g.save(); g.globalAlpha *= clamp((t - oIn) / .15);
+  shadowCard(x, y, w, h, 34 * u, 50, .16); g.strokeStyle = 'rgba(89,81,255,.4)'; g.lineWidth = 3 * u; rrect(x, y, w, h, 34 * u); g.stroke();
+  const bs = 24 * u, bw = tw(O.tag, bs, 700, 0) + 40 * u; g.fillStyle = '#E3E3FF'; rrect(x + 34 * u, y + 26 * u, bw, 46 * u, 23 * u); g.fill(); text(O.tag, x + 54 * u, y + 50 * u, bs, 700, '#433CC6', 'left', 0);
+  const oy = y + 148 * u, ox = x + 38 * u, ws = 66 * u; text(O.was, ox, oy, ws, 700, '#A3A1B5', 'left', -.03); const ww = tw(O.was, ws, 700, -.03);
+  const st = E.inOutCubic(inv(oOne - .35, oOne - .08, t)); if (st > 0) { stroke('#E5484D', 7 * u); g.beginPath(); g.moveTo(ox - 4 * u, oy + 4 * u); g.lineTo(ox - 4 * u + (ww + 8 * u) * st, oy + 4 * u - 16 * u * st); g.stroke(); }
+  const nx = ox + ww + 26 * u, ns = 140 * u, nk = spring(t - oOne, 300, 14);
+  if (t > oOne - .04) { g.save(); g.translate(nx, oy + 6 * u); const sc = lerp(1.8, 1, clamp(nk, 0, 1.25)); g.scale(sc, sc); g.globalAlpha *= clamp((t - oOne + .04) / .1);
+    g.shadowColor = 'rgba(89,81,255,.4)'; g.shadowBlur = 30 * u; text(O.now, 0, 0, ns, 700, P.violet, 'left', -.03); g.restore(); }
+  const tx = nx + tw(O.now, ns, 700, -.03) + 34 * u, mw = x + w - 30 * u - tx;
+  [[O.terms1, 40, 700, P.ink, -32], [O.terms2, 34, 600, '#3A3754', 22]].forEach(([s, fs, wt, c, dy], i) => { const ti = oOne + .12 + i * .12; if (t < ti) return;
+    const r = spring(t - ti, 320, 24), f = Math.min(fs * u, fs * u * mw / tw(s, fs * u, wt, -.01)); g.save(); g.globalAlpha *= clamp((t - ti) / .12); text(s, tx + (1 - r) * 24 * u, oy + dy * u, f, wt, c, 'left', -.01); g.restore(); });
+  g.fillStyle = '#ECEBF3'; g.fillRect(x + 34 * u, y + h - 58 * u, w - 68 * u, 2 * u);
+  if (t > oAfter - .12) { g.save(); g.globalAlpha *= clamp((t - oAfter + .12) / .2); const f = Math.min(28 * u, 28 * u * (w - 70 * u) / tw(O.renew, 28 * u, 600, -.01)); text(O.renew, CX, y + h - 29 * u, f, 600, '#6E6B86', 'center', -.01); g.restore(); }
+  g.restore();
+}
 function ctaPill(t, mv, press) {
   const y = lerp(STICKY.y, END.cta, mv), w = STICKY.w, h = STICKY.h, x = CX - w / 2;
   g.save(); g.translate(CX, y); g.scale(press, press); g.translate(-CX, -y);
@@ -305,8 +351,9 @@ function drawEnd(t) {
   // sticky CTA (whole video), then rises into the end stack on EN.cta
   const st = EN.ctaIn - .05, sp0 = spring(t - st, 260, 20), mv = ease(t, EN.cta, EN.cta + .55, E.inOutCubic), press = 1 - .06 * Math.sin(Math.PI * clamp((t - EN.click) / .2));
   if (t > st) { g.save(); g.globalAlpha = clamp((t - st) / .15); g.translate(0, (1 - clamp(sp0)) * 40 * u); const cy = ctaPill(t, mv, press); g.restore();
-    if (t > EN.cta + .45) { const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, CX, END.price + r.dy, 34 * u, 600, P.ink, 'center', -.01); g.restore(); }
+    if (C.price && t > EN.cta + .45) { const r = rise(t, EN.cta + .45, 16); g.save(); g.globalAlpha = r.a; text(C.price, CX, END.price + r.dy, 34 * u, 600, P.ink, 'center', -.01); g.restore(); }
     if (t > EN.cta + .5) { const ck = ease(t, EN.cta + .5, EN.click - .05, E.inOutCubic); noProbe(() => cursor(lerp(W * .9, CX + 140 * u, ck), lerp(1500 * u, cy + 16 * u, ck), Math.sin(Math.PI * clamp((t - EN.click) / .16)), clamp((t - EN.cta - .5) / .15))); } }
+  if (OFFER) offerCard(t);
   const [m0, m1] = TL.merge; if (t < m1 - .12) return;
   const pop = spring(t - (m1 - .12), 280, 13), lk = ease(t, EN.lockup, EN.lockup + .26, E.inOutCubic);
   const T = lerp(TS, 104 * u, lk), im = IM.wordmark, wh = T * .52, ww = wh * WM_W / 40, total = T + (T * .18 + ww) * lk;
@@ -316,7 +363,7 @@ function drawEnd(t) {
     g.globalAlpha = lk; g.drawImage(im, WM_X0 * k, 0, WM_W * k, im.naturalHeight, left + T * 1.18 - (1 - lk) * 30 * u, cy - wh * .55, ww, wh); g.restore(); }
   const px = Math.min(...H1.map(([s]) => fit(s, 92 * u, 700, X1 - X0))), lh = px * 1.08;
   H1.forEach(([s, t00], i) => { const t0 = Math.max(t00, EN.lockup + .3); if (t < t0 - .03) return; const r = rise(t, t0 - .03, 40), y = END.h1 + i * lh;
-    g.save(); g.globalAlpha = r.a; text(s, CX, y + r.dy, px, 700, i === 2 ? P.violet : P.ink, 'center', -.045); g.restore(); });
+    g.save(); g.globalAlpha = r.a; text(s, CX, y + r.dy, px, 700, i === H1.length - 1 ? P.violet : P.ink, 'center', -.045); g.restore(); });
 }
 
 // r4: body visuals scaled up about the card's top centre so the body reaches y ~1245
