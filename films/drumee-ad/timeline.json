@@ -1,384 +1,664 @@
 {
-  "_doc": "Drumee paid-social ad (Google + Meta). 128 BPM: beat 0.46875 s, bar 1.875 s, 8 bars = 15 s. One continuous film, no hard cuts: scenes hand off through blur, a morphing card and the mascot. Every UI string is verbatim from Drumee's own hero film (drumee.com/assets/hero_desktop_h264-*.mp4) and every caption from drumee.com, except copy.hook (condensed from the site, see sources). safe = strictest union of YouTube Shorts (Google overlay PDF) and Meta Reels/Stories (unified zone), as fractions of the frame.",
-  "name": "drumee-ad",
-  "bpm": 128,
-  "duration": 15.0,
-  "fps": 60,
-  "loop": false,
-  "langs": [
-    "en"
+ "_doc": "Drumee paid-social ad v2 (Google + Meta), voice-over led, in the grammar of the 21 s 'Meet Notion' reference: every on-screen word lands when the VO says it, every noun gets its picture, one continuous camera (whips, push-ins, no hard cuts), quick cursor clicks. VO: ElevenLabs (audio-src/vo-take1.*), music: ElevenLabs take D at 120 BPM placed +0.24 s so its drop lands on 'all' (8.24 s) and its outro on the 'Start free' click (22.48 s). UI strings are verbatim from Drumee's hero film; spoken/on-screen copy is from drumee.com (see sources). safe = strictest union of YouTube Shorts and Meta Reels/Stories.",
+ "name": "drumee-ad",
+ "version": 2,
+ "bpm": 120,
+ "duration": 24.5,
+ "fps": 60,
+ "loop": false,
+ "langs": [
+  "en"
+ ],
+ "formats": {
+  "V": "1080x1920"
+ },
+ "fonts": [
+  {
+   "family": "Geist",
+   "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
+   "style": "normal",
+   "weight": "100 900"
+  }
+ ],
+ "palette": {
+  "bg": "#F6F5FF",
+  "bg2": "#E4E3FF",
+  "blob": "#BEBBFF",
+  "ink": "#0B0A21",
+  "muted": "#65656C",
+  "line": "#E7E6F0",
+  "accent": "#5950FF",
+  "brand": "#433CC5",
+  "white": "#FFFFFF",
+  "todo": "#EDEDF5",
+  "medium": "#1D4ED8",
+  "chat": "#8E3BD8",
+  "docs": "#2F6FED",
+  "share": "#16857A",
+  "tasks": "#1E8A4C",
+  "meet": "#D2551F",
+  "files": "#514AD8"
+ },
+ "images": {
+  "wordmark": "assets/brand/wordmark-ink.svg"
+ },
+ "safe": {
+  "portrait": {
+   "l": 0.06,
+   "r": 0.178,
+   "t": 0.15,
+   "b": 0.35
+  }
+ },
+ "hardCuts": [],
+ "vo": {
+  "file": "audio-src/vo-take1.wav",
+  "offset": 0.0,
+  "words": [
+   {
+    "w": "Your",
+    "t0": 0.16,
+    "t1": 0.32
+   },
+   {
+    "w": "team",
+    "t0": 0.4,
+    "t1": 0.56
+   },
+   {
+    "w": "grows.",
+    "t0": 0.64,
+    "t1": 1.32
+   },
+   {
+    "w": "Tools",
+    "t0": 1.44,
+    "t1": 1.76
+   },
+   {
+    "w": "pile",
+    "t0": 1.84,
+    "t1": 2.08
+   },
+   {
+    "w": "up.",
+    "t0": 2.16,
+    "t1": 2.56
+   },
+   {
+    "w": "Work",
+    "t0": 2.72,
+    "t1": 2.96
+   },
+   {
+    "w": "scatters.",
+    "t0": 3.12,
+    "t1": 4.04
+   },
+   {
+    "w": "Meet",
+    "t0": 4.24,
+    "t1": 4.4
+   },
+   {
+    "w": "Drumee.",
+    "t0": 4.48,
+    "t1": 5.16
+   },
+   {
+    "w": "Files,",
+    "t0": 5.36,
+    "t1": 5.92
+   },
+   {
+    "w": "chat,",
+    "t0": 6.0,
+    "t1": 6.4
+   },
+   {
+    "w": "tasks,",
+    "t0": 6.48,
+    "t1": 7.04
+   },
+   {
+    "w": "docs",
+    "t0": 7.12,
+    "t1": 7.36
+   },
+   {
+    "w": "and",
+    "t0": 7.44,
+    "t1": 7.52
+   },
+   {
+    "w": "meetings,",
+    "t0": 7.6,
+    "t1": 8.12
+   },
+   {
+    "w": "all",
+    "t0": 8.24,
+    "t1": 8.48
+   },
+   {
+    "w": "in",
+    "t0": 8.56,
+    "t1": 8.72
+   },
+   {
+    "w": "one",
+    "t0": 8.8,
+    "t1": 8.96
+   },
+   {
+    "w": "workspace.",
+    "t0": 9.04,
+    "t1": 10.08
+   },
+   {
+    "w": "Every",
+    "t0": 10.16,
+    "t1": 10.4
+   },
+   {
+    "w": "file",
+    "t0": 10.48,
+    "t1": 10.72
+   },
+   {
+    "w": "has",
+    "t0": 10.8,
+    "t1": 10.88
+   },
+   {
+    "w": "its",
+    "t0": 10.96,
+    "t1": 11.12
+   },
+   {
+    "w": "own",
+    "t0": 11.2,
+    "t1": 11.36
+   },
+   {
+    "w": "chat.",
+    "t0": 11.44,
+    "t1": 12.04
+   },
+   {
+    "w": "A",
+    "t0": 12.08,
+    "t1": 12.16
+   },
+   {
+    "w": "message",
+    "t0": 12.24,
+    "t1": 12.64
+   },
+   {
+    "w": "becomes",
+    "t0": 12.72,
+    "t1": 12.96
+   },
+   {
+    "w": "a",
+    "t0": 13.04,
+    "t1": 13.08
+   },
+   {
+    "w": "task.",
+    "t0": 13.12,
+    "t1": 13.893
+   },
+   {
+    "w": "And",
+    "t0": 13.947,
+    "t1": 14.0
+   },
+   {
+    "w": "your",
+    "t0": 14.08,
+    "t1": 14.24
+   },
+   {
+    "w": "data",
+    "t0": 14.44,
+    "t1": 14.64
+   },
+   {
+    "w": "stays",
+    "t0": 14.68,
+    "t1": 14.96
+   },
+   {
+    "w": "under",
+    "t0": 15.12,
+    "t1": 15.28
+   },
+   {
+    "w": "your",
+    "t0": 15.36,
+    "t1": 15.52
+   },
+   {
+    "w": "control.",
+    "t0": 15.92,
+    "t1": 16.36
+   },
+   {
+    "w": "No",
+    "t0": 16.4,
+    "t1": 16.48
+   },
+   {
+    "w": "switching",
+    "t0": 16.56,
+    "t1": 16.88
+   },
+   {
+    "w": "tabs.",
+    "t0": 16.96,
+    "t1": 17.52
+   },
+   {
+    "w": "No",
+    "t0": 17.6,
+    "t1": 17.68
+   },
+   {
+    "w": "scattered",
+    "t0": 17.84,
+    "t1": 18.16
+   },
+   {
+    "w": "tools.",
+    "t0": 18.24,
+    "t1": 19.04
+   },
+   {
+    "w": "One",
+    "t0": 19.12,
+    "t1": 19.2
+   },
+   {
+    "w": "workspace,",
+    "t0": 19.28,
+    "t1": 20.08
+   },
+   {
+    "w": "built",
+    "t0": 20.2,
+    "t1": 20.32
+   },
+   {
+    "w": "to",
+    "t0": 20.36,
+    "t1": 20.4
+   },
+   {
+    "w": "be",
+    "t0": 20.48,
+    "t1": 20.56
+   },
+   {
+    "w": "yours.",
+    "t0": 20.64,
+    "t1": 21.4
+   },
+   {
+    "w": "Drumee.",
+    "t0": 21.44,
+    "t1": 22.12
+   },
+   {
+    "w": "Start",
+    "t0": 22.16,
+    "t1": 22.4
+   },
+   {
+    "w": "free.",
+    "t0": 22.48,
+    "t1": 23.04
+   }
   ],
-  "formats": {
-    "V": "1080x1920"
-  },
-  "fonts": [
+  "source": "ElevenLabs eleven_v4, voice Sia (qTRV75fy2dUja4REMifv), take 1 (generation hhcu2XfyvSt2FDCsNaxb), alignment from the API"
+ },
+ "music": {
+  "file": "audio-src/music-d.wav",
+  "offset": 0.24,
+  "bpm": 120,
+  "firstBeat": 0.261,
+  "drop": 8.24,
+  "outro": 22.49,
+  "source": "ElevenLabs eleven_music_v2_5, take D (generation pCs2pSselgjvC62Xl12R), instrumental, 25 s"
+ },
+ "fast": [
+  [
+   1.38,
+   2.5,
+   12,
+   0.8
+  ],
+  [
+   3.05,
+   3.55,
+   12,
+   0.8
+  ],
+  [
+   4.15,
+   4.62,
+   12,
+   0.8
+  ],
+  [
+   5.2,
+   5.55,
+   12,
+   0.8
+  ],
+  [
+   5.85,
+   6.15,
+   12,
+   0.8
+  ],
+  [
+   6.33,
+   6.65,
+   12,
+   0.8
+  ],
+  [
+   6.97,
+   7.3,
+   12,
+   0.8
+  ],
+  [
+   7.45,
+   7.78,
+   12,
+   0.8
+  ],
+  [
+   8.12,
+   8.75,
+   12,
+   0.8
+  ],
+  [
+   10.05,
+   10.75,
+   12,
+   0.8
+  ],
+  [
+   12.55,
+   13.2,
+   12,
+   0.8
+  ],
+  [
+   13.8,
+   14.25,
+   12,
+   0.8
+  ],
+  [
+   14.4,
+   14.72,
+   12,
+   0.8
+  ],
+  [
+   16.25,
+   16.62,
+   12,
+   0.8
+  ],
+  [
+   16.85,
+   17.1,
+   12,
+   0.8
+  ],
+  [
+   17.72,
+   18.45,
+   12,
+   0.8
+  ],
+  [
+   18.85,
+   19.35,
+   12,
+   0.8
+  ],
+  [
+   21.35,
+   21.75,
+   12,
+   0.8
+  ],
+  [
+   22.0,
+   22.55,
+   12,
+   0.8
+  ]
+ ],
+ "copy": {
+  "en": {
+   "lines": [
     {
-      "family": "Geist",
-      "file": "assets/fonts/geist-latin-wght-normal-Dm3htQBi.woff2",
-      "style": "normal",
-      "weight": "100 900"
+     "id": "team",
+     "text": "Your team grows."
+    },
+    {
+     "id": "pile",
+     "text": "Tools pile up."
+    },
+    {
+     "id": "scatter",
+     "text": "Work *scatters.*"
+    },
+    {
+     "id": "meet",
+     "text": "Meet *Drumee.*"
+    },
+    {
+     "id": "list",
+     "text": "Files, chat, tasks, docs and meetings,",
+     "mode": "swap",
+     "groups": [
+      [
+       0
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ],
+      [
+       4,
+       5
+      ]
+     ]
+    },
+    {
+     "id": "all",
+     "text": "all in one *workspace.*"
+    },
+    {
+     "id": "chat",
+     "text": "Every file has|*its own chat.*"
+    },
+    {
+     "id": "task",
+     "text": "A message becomes|*a task.*"
+    },
+    {
+     "id": "data",
+     "text": "And your data stays|*under your control.*"
+    },
+    {
+     "id": "tabs",
+     "text": "No switching tabs."
+    },
+    {
+     "id": "tools",
+     "text": "No scattered tools."
+    },
+    {
+     "id": "end",
+     "text": "One workspace,|*built to be yours.*"
+    },
+    {
+     "id": "brand",
+     "text": "Drumee.",
+     "hidden": true
+    },
+    {
+     "id": "cta",
+     "text": "Start free.",
+     "hidden": true
     }
+   ],
+   "cta": "Start free",
+   "sub": "Free plan, no credit card",
+   "url": "drumee.com",
+   "brand": "Drumee"
+  }
+ },
+ "ui": {
+  "room": "Product launch",
+  "channel": "#Launch",
+  "avatar": "Q",
+  "today": "Today",
+  "file": "Launch_deck.pptx",
+  "fileMeta": "4.2MB · Show in folder",
+  "bob": "Bob Le",
+  "bobMsg": "Slide 4 needs the new pricing",
+  "bobTime": "9:48 AM",
+  "sarah": "Sarah",
+  "sarahMsg": "Sarah finalizes pricing slide by Fri",
+  "sarahTime": "10:08 AM",
+  "createTask": "Create task",
+  "todo": "To do",
+  "todoCount": "3",
+  "taskTitle": "finalizes pricing slide by Fri",
+  "taskNote": "Summarise the three workshop notes.",
+  "priority": "Medium",
+  "subtasks": "2",
+  "due": "Nov 20",
+  "newTask": "New task",
+  "security": "Security",
+  "twoStep": "Require 2-step verification",
+  "twoStepSub": "All members",
+  "audit": "Audit log",
+  "log": [
+   [
+    "10:52",
+    "Bob enabled 2-step for all"
+   ],
+   [
+    "10:47",
+    "Martins opened Launch_deck.pptx"
+   ],
+   [
+    "10:45",
+    "Sarah joined meeting #launch"
+   ]
   ],
-  "palette": {
-    "bg": "#F6F5FF",
-    "bg2": "#E4E3FF",
-    "blob": "#BEBBFF",
-    "ink": "#0B0A21",
-    "muted": "#65656C",
-    "line": "#E7E6F0",
-    "accent": "#5950FF",
-    "brand": "#433CC5",
-    "white": "#FFFFFF",
-    "todo": "#EDEDF5",
-    "medium": "#1D4ED8",
-    "chat": "#8E3BD8",
-    "docs": "#2F6FED",
-    "share": "#16857A",
-    "tasks": "#1E8A4C",
-    "meet": "#D2551F",
-    "files": "#514AD8"
-  },
-  "images": {
-    "wordmark": "assets/brand/wordmark-ink.svg"
-  },
-  "safe": {
-    "portrait": {
-      "l": 0.06,
-      "r": 0.178,
-      "t": 0.15,
-      "b": 0.35
-    }
-  },
-  "hardCuts": [],
-  "holds": [
-    [
-      12.9,
-      15.0,
-      "end card: CTA must hold long enough to act on"
-    ]
+  "tools": [
+   "Chat",
+   "Docs",
+   "Sharing",
+   "Tasks",
+   "Meetings",
+   "Storage"
+  ]
+ },
+ "events": {
+  "clicks": [
+   10.28,
+   10.62,
+   12.72,
+   14.68,
+   22.48
   ],
-  "fast": [
-    [
-      0.0,
-      0.75,
-      12,
-      0.8
-    ],
-    [
-      1.25,
-      1.75,
-      12,
-      0.8
-    ],
-    [
-      2.3,
-      3.2,
-      12,
-      0.8
-    ],
-    [
-      4.15,
-      4.6,
-      12,
-      0.8
-    ],
-    [
-      5.55,
-      6.05,
-      12,
-      0.8
-    ],
-    [
-      6.35,
-      6.75,
-      12,
-      0.8
-    ],
-    [
-      7.9,
-      8.35,
-      12,
-      0.8
-    ],
-    [
-      10.25,
-      10.7,
-      12,
-      0.8
-    ],
-    [
-      12.1,
-      12.6,
-      12,
-      0.8
-    ]
+  "pops": [
+   0.42,
+   0.66,
+   0.82,
+   0.98,
+   1.14,
+   1.47,
+   1.63,
+   1.87,
+   2.03,
+   2.19,
+   2.35,
+   4.5,
+   5.4,
+   6.04,
+   6.52,
+   7.16,
+   7.64,
+   9.08,
+   11.46,
+   12.26,
+   13.14,
+   14.92,
+   15.94,
+   19.14,
+   21.5,
+   22.2
   ],
-  "scenes": [
-    {
-      "id": "hook",
-      "t": 0.0,
-      "copy": "hook"
-    },
-    {
-      "id": "stack",
-      "t": 2.34375,
-      "copy": "stack"
-    },
-    {
-      "id": "meet",
-      "t": 4.21875,
-      "copy": "meet"
-    },
-    {
-      "id": "chat",
-      "t": 5.625,
-      "copy": "chat"
-    },
-    {
-      "id": "task",
-      "t": 7.96875,
-      "copy": "task"
-    },
-    {
-      "id": "secure",
-      "t": 10.3125,
-      "copy": "secure"
-    },
-    {
-      "id": "end",
-      "t": 12.1875,
-      "copy": "end"
-    }
+  "ticks": [
+   12.46,
+   16.6,
+   16.7,
+   16.8,
+   16.9,
+   17.86,
+   17.92,
+   17.98,
+   18.04
   ],
-  "beats": {
-    "scatter": 1.40625,
-    "drop": 6.5625,
-    "bob": 7.03125,
-    "sarah": 8.203125,
-    "toolbar": 8.4375,
-    "taskClick": 8.90625,
-    "toggle": 10.78125,
-    "log": [
-      11.015625,
-      11.25,
-      11.484375
-    ],
-    "ctaClick": 13.59375
-  },
-  "cursor": [
-    [
-      [
-        5.95,
-        0.98,
-        0.44
-      ],
-      [
-        6.5625,
-        0.62,
-        0.53
-      ],
-      [
-        7.0,
-        0.7,
-        0.66
-      ]
-    ],
-    [
-      [
-        8.2,
-        0.95,
-        0.8
-      ],
-      [
-        8.62,
-        0.62,
-        0.47
-      ],
-      [
-        8.90625,
-        0.62,
-        0.47
-      ],
-      [
-        9.6,
-        0.92,
-        0.62
-      ]
-    ],
-    [
-      [
-        10.45,
-        0.95,
-        0.7
-      ],
-      [
-        10.78125,
-        0.83,
-        0.45
-      ],
-      [
-        11.6,
-        0.96,
-        0.7
-      ]
-    ],
-    [
-      [
-        13.05,
-        0.92,
-        0.98
-      ],
-      [
-        13.59375,
-        0.62,
-        0.83
-      ]
-    ]
+  "thumps": [
+   4.48,
+   9.04,
+   18.26,
+   21.44
   ],
-  "events": {
-    "clicks": [
-      6.5625,
-      8.90625,
-      10.78125,
-      13.59375
-    ],
-    "pops": [
-      0.05,
-      0.47,
-      2.578,
-      2.672,
-      2.766,
-      2.859,
-      2.953,
-      3.047,
-      4.45,
-      7.031,
-      8.203,
-      9.0,
-      12.42
-    ],
-    "ticks": [
-      11.016,
-      11.25,
-      11.484,
-      8.4375
-    ],
-    "thumps": [
-      12.1875
-    ],
-    "whooshes": [
-      1.406,
-      2.344,
-      4.219,
-      5.625,
-      7.969,
-      10.313
-    ],
-    "typing": []
-  },
-  "music": {
-    "sections": [
-      [
-        0,
-        "build"
-      ],
-      [
-        1.875,
-        "full"
-      ],
-      [
-        11.25,
-        "break"
-      ],
-      [
-        12.1875,
-        "full"
-      ],
-      [
-        14.0625,
-        "outro"
-      ]
-    ],
-    "rests": [
-      [
-        11.72,
-        12.1875
-      ]
-    ]
-  },
-  "copy": {
-    "en": {
-      "hook": "Tools pile up.|*Work scatters.*",
-      "stack": "6 tools → *1 workspace*",
-      "meet": "Meet *Drumee*",
-      "chat": "Every file has|*its own chat.*",
-      "task": "A message|becomes *a task.*",
-      "secure": "Your data stays|*under your control.*",
-      "end": "One workspace,|*built to be yours.*",
-      "cta": "Start free",
-      "sub": "Free plan, no credit card",
-      "url": "drumee.com"
-    }
-  },
-  "ui": {
-    "room": "Product launch",
-    "channel": "#Launch",
-    "avatar": "Q",
-    "today": "Today",
-    "file": "Launch_deck.pptx",
-    "fileMeta": "4.2MB · Show in folder",
-    "bob": "Bob Le",
-    "bobMsg": "Slide 4 needs the new pricing",
-    "bobTime": "9:48 AM",
-    "sarah": "Sarah",
-    "sarahMsg": "Sarah finalizes pricing slide by Fri",
-    "sarahTime": "10:08 AM",
-    "createTask": "Create task",
-    "todo": "To do",
-    "todoCount": "3",
-    "taskTitle": "finalizes pricing slide by Fri",
-    "taskNote": "Summarise the three workshop notes.",
-    "priority": "Medium",
-    "subtasks": "2",
-    "due": "Nov 20",
-    "newTask": "New task",
-    "security": "Security",
-    "twoStep": "Require 2-step verification",
-    "twoStepSub": "All members",
-    "audit": "Audit log",
-    "log": [
-      [
-        "10:52",
-        "Bob enabled 2-step for all"
-      ],
-      [
-        "10:47",
-        "Martins opened Launch_deck.pptx"
-      ],
-      [
-        "10:45",
-        "Sarah joined meeting #launch"
-      ]
-    ],
-    "tools": [
-      "Chat",
-      "Docs",
-      "Sharing",
-      "Tasks",
-      "Meetings",
-      "Storage"
-    ]
-  },
-  "sources": {
-    "hook": "Condensed from drumee.com: 'As your team grows, tools pile up and work scatters.' (captured 2026-12-13)",
-    "stack": "Drumee hero film 0:31-0:33: '6 tools → 1 workspace → One bill.'",
-    "meet": "Drumee hero film 0:00-0:04: 'Meet Drumee 2.0'",
-    "chat": "drumee.com: 'A message becomes a task. Every file has its own chat.'",
-    "task": "drumee.com, same line",
-    "secure": "drumee.com hero: 'your data stays under your control.'",
-    "end": "drumee.com: 'One workspace, built to be yours' / hero film 0:38 'Built to be yours'",
-    "cta": "drumee.com buttons 'Start free'; 'Free plan, no credit card' (hero checklist)",
-    "ui": "Drumee hero film: chat 0:08-0:12, task 0:14-0:16, security 0:22-0:24, tool icons 0:30-0:36"
-  },
-  "variants": {}
+  "whooshes": [
+   3.12,
+   4.24,
+   5.32,
+   5.96,
+   6.44,
+   7.08,
+   7.56,
+   8.24,
+   10.16,
+   13.95,
+   16.35,
+   17.84,
+   18.9
+  ],
+  "typing": []
+ },
+ "sources": {
+  "vo+copy": "drumee.com, captured 2026-12-13: 'As your team grows, tools pile up and work scatters.' / 'Files, chat, tasks, docs and meetings live side by side' / 'One workspace to connect all your workflows.' / 'A message becomes a task. Every file has its own chat.' / 'your data stays under your control.' / 'One workspace, built to be yours' / 'Start free' / 'Free plan, no credit card'",
+  "written": "'No switching tabs. No scattered tools.' is ours (it restates the site's 'Fewer tools' / 'nothing gets lost between apps'; no figures). 'Meet Drumee' is from the hero film (0:00-0:04).",
+  "ui": "Drumee hero film: chat 0:08-0:12, task 0:14-0:16, security 0:22-0:24, tool names and icons 0:30-0:36 (Chat, Docs, Sharing, Tasks, Meetings, Storage)",
+  "team initials": "the avatars in 'Your team grows' are generic initials, not real users"
+ },
+ "variants": {}
 }

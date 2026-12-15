@@ -76,6 +76,14 @@ a licence). "Tool" says where the skill enforces or measures the rule.
   `hold = VO line + pad`. Next beat starts ~0.3 s after the previous line ends.
 - ≤ 3.5 words/s. Put the payoff hit in the pause before the line that names it, not under speech.
 - Carve, don't duck: cut the bed's speech band under the voice and keep its body between lines (`master.py --vo`).
+- **VO-led kinetic grammar** (the "Meet Notion" style ad, 48 words in 21 s): the VO is the clock. Every on-screen word
+  lands on its spoken t0 (spring in ~70 ms early), every noun gets its own picture, and nothing stands still between words.
+  The previous line exits as a large faint ghost (scale ~1.5, alpha ~.13, blur) instead of a cut. Accent words get a
+  text-selection highlight plus caret. Cards tilt and whip with motion blur; the cursor clicks fast, on the word that names the
+  action. Keep the copy's word list 1:1 with the VO's words, so each word's time comes from the alignment.
+- Generated VO/music (e.g. ElevenLabs): TTS returns character alignment, so word times need no Whisper pass (still confirm
+  that bracketed delivery tags weren't spoken). Ask for 2 VO takes and 3–4 instrumental music takes ~1 s longer than the
+  VO; pick the music whose drop can be shifted onto the line that names the product, and its outro onto the CTA click.
 - A supplied SRT times cues only to ±0.2 s per word: put visual changes on the first or last word of a cue.
 
 ## Sound

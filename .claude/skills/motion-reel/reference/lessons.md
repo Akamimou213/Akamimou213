@@ -41,6 +41,9 @@
 | Caption words crowded: measured with negative tracking, drawn without | measure with the exact font state you draw with |
 | Brand-blue caption highlight read at 2:1 on its black outline | lift the accent toward white in OKLab until 4.5:1; judge outlined text against its outline |
 | VO carve produced NaN and broke the limiter (+1 dBTP) | clamp the smoothed square before `sqrt` |
+| A "clean product tour" draft was rejected: not animated enough, didn't play off VO or music | VO-led grammar (`craft.md` § Voice-over): words land on their spoken time, every noun gets a picture, ghost exits, fast clicks |
+| `librosa.beat.beat_track` segfaulted (numba JIT) in a cloud container | `beats.py` uses its own numpy dynamic-programming tracker |
+| `refscan.sh` strips sorted 10 s before 2 s | zero-padded strip names |
 | Downbeat landed on beat 3: kicks on 1 and 3 were equal | add chord-change (chroma) novelty; warn, don't shift, on off-beat low end |
 
 ## Ideas adopted from other skills (2026-10-10)
