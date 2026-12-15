@@ -1,0 +1,60 @@
+{
+"source": "ElevenLabs eleven_v4, voice Sia (qTRV75fy2dUja4REMifv), generation DgWUepLepugtqyfQk5M9, alignment from the API",
+"words": [
+{
+"w": "One",
+"t0": 0.16,
+"t1": 0.32
+},
+{
+"w": "workspace,",
+"t0": 0.4,
+"t1": 1.16
+},
+{
+"w": "built",
+"t0": 1.28,
+"t1": 1.52
+},
+{
+"w": "to",
+"t0": 1.56,
+"t1": 1.6
+},
+{
+"w": "be",
+"t0": 1.68,
+"t1": 1.76
+},
+{
+"w": "yours.",
+"t0": 1.84,
+"t1": 2.52
+},
+{
+"w": "Drumee.",
+"t0": 2.72,
+"t1": 3.32
+},
+{
+"w": "Start",
+"t0": 3.52,
+"t1": 3.76
+},
+{
+"w": "for",
+"t0": 3.84,
+"t1": 4.0
+},
+{
+"w": "one",
+"t0": 4.08,
+"t1": 4.24
+},
+{
+"w": "dollar.",
+"t0": 4.32,
+"t1": 5.04
+}
+]
+}

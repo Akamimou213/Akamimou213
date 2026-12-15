@@ -1,0 +1,50 @@
+{
+"source": "ElevenLabs eleven_v4, voice Sia (qTRV75fy2dUja4REMifv), generation ADjJIjr0xHqXESCOzCv6, alignment from the API",
+"words": [
+{
+"w": "Your",
+"t0": 0.08,
+"t1": 0.24
+},
+{
+"w": "client",
+"t0": 0.4,
+"t1": 0.56
+},
+{
+"w": "wants",
+"t0": 0.64,
+"t1": 0.8
+},
+{
+"w": "slide",
+"t0": 0.88,
+"t1": 1.12
+},
+{
+"w": "four",
+"t0": 1.28,
+"t1": 1.52
+},
+{
+"w": "changed.",
+"t0": 1.6,
+"t1": 2.2
+},
+{
+"w": "Who's",
+"t0": 2.32,
+"t1": 2.48
+},
+{
+"w": "updating",
+"t0": 2.56,
+"t1": 2.96
+},
+{
+"w": "it?",
+"t0": 3.04,
+"t1": 3.36
+}
+]
+}

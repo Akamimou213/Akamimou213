@@ -22,13 +22,15 @@ const col = k => P[k] || k;
 
 // ---------------------------------------------------------------- layout: a function of the format
 const AR = W / H, FMT = AR < .9 ? 'portrait' : AR > 1.2 ? 'landscape' : 'square';
-const U = Math.min(W, H) / 1080;
+const U = Math.min(W, H) / 1080 * (FMT === 'square' ? .9 : 1);   // square: the portrait stage, scaled to fit the safe box
+const HB = TL.hook === 'B';                                          // hook B: "Your client wants slide 4 changed. Who's updating it?"
 const S0 = { portrait: { l: .06, r: .178, t: .15, b: .35 }, square: { l: .06, r: .06, t: .08, b: .08 }, landscape: { l: .06, r: .06, t: .1, b: .1 } };
 const SF = { ...S0[FMT], ...((TL.safe || {})[FMT] || {}) };
 window.SAFEBOX = { x0: W * SF.l, y0: H * SF.t, x1: W * (1 - SF.r), y1: H * (1 - SF.b) };
 const BOX = { x: window.SAFEBOX.x0, y: window.SAFEBOX.y0, w: window.SAFEBOX.x1 - window.SAFEBOX.x0, h: window.SAFEBOX.y1 - window.SAFEBOX.y0 };
 const CX = BOX.x + BOX.w / 2, VY = BOX.y + 560 * U;
 const CW = 790;                                                     // native card width (content is laid out at this width)
+const EO = FMT === 'square' ? 110 * U : 0;                          // square: the end card sits lower, centred in the box
 const L = {
   hookY: BOX.y + 140 * U, meetY: VY + 250 * U, topY: BOX.y + 105 * U, midY: VY + 40 * U,
   pileY: VY + 330 * U, mascotY: VY - 20 * U,
@@ -36,7 +38,7 @@ const L = {
   win: { x: CX - 410 * U, y: BOX.y + 235 * U, w: 820 * U, h: 720 * U },
   chat: { x: CX - CW / 2 * U, y: BOX.y + 240 * U, w: CW * U, h: 690 * U },
   sec: { x: CX - CW / 2 * U, y: BOX.y + 300 * U, w: CW * U, h: 560 * U },
-  lockY: BOX.y + 200 * U, endY: BOX.y + 400 * U, ctaY: BOX.y + 620 * U, subY: BOX.y + 730 * U, urlY: BOX.y + 790 * U,
+  lockY: BOX.y + EO + 200 * U, endY: BOX.y + EO + 400 * U, ctaY: BOX.y + EO + 620 * U, subY: BOX.y + EO + 730 * U, urlY: BOX.y + EO + 790 * U,
   tabsY: VY - 250 * U,
 };
 
@@ -46,13 +48,14 @@ const VOW = TL.vo.words.map(w => w.t0 + (TL.vo.offset || 0));
 const LINES = (() => { let k = 0; return C.lines.map((l, i) => { const n = parse(l.text).filter(w => w.w !== '|').length, wt = VOW.slice(k, k + n); k += n; return { ...l, i, wt, t0: wt[0] }; }); })();
 LINES.forEach((l, i) => { l.next = LINES[i + 1] ? LINES[i + 1].t0 : DUR; });
 const LN = Object.fromEntries(LINES.map(l => [l.id, l]));
-const w = (id, j = 0) => LN[id].wt[j];
+const w = (id, j = 0) => LN[id] ? LN[id].wt[j] : -99;
 const T = {
   team: w('team', 1), grows: w('team', 2), tools: w('pile'), work: w('scatter'), scat: w('scatter', 1), meet: w('meet'), drumee: w('meet', 1),
   list: LN.list.wt, all: w('all'), ws: w('all', 3), every: w('chat'), file: w('chat', 1), own: w('chat', 5),
   msg: w('task', 1), becomes: w('task', 2), task: w('task', 4), data: w('data'), stays: w('data', 3), control: w('data', 6),
   no1: w('tabs'), switching: w('tabs', 1), tabs: w('tabs', 2), no2: w('tools'), scattered: w('tools', 1), toolsW: w('tools', 2),
-  one: w('end'), brand: w('brand'), start: w('cta'), free: w('cta', 1),
+  one: w('end'), brand: w('brand'), start: w('cta'), free: LN.cta.wt[LN.cta.wt.length - 1],   // the press lands on the last word ("dollar")
+  client: w('client', 1), slide: w('client', 3), four: w('client', 4), changed: w('client', 5), who: w('who'), updating: w('who', 1), itQ: w('who', 2),
 };
 T.cards = [T.list[0], T.list[1], T.list[2], T.list[3], T.list[5]];            // Files, chat, tasks, docs, meetings
 T.grab = T.file - .2; T.drop = T.file + .14;                                 // the cursor grabs the file, then drops it on "file"
@@ -112,6 +115,7 @@ function withLayer(a, blur, fn) {
 function rr(x, y, ww, hh, r) { g.beginPath(); g.roundRect(x, y, ww, hh, Math.max(0, Math.min(r, ww / 2, hh / 2))); }
 // lines and how they leave: 'ghost' = grows into the depth, blurred and faint, under the next line; 'lift' = blur up and out
 const SPEC = {
+  client: [() => L.hookY, 100, 2, 'ghost'], who: [() => L.hookY, 112, 1, 'burst'],
   team: [() => L.hookY, 112, 1, 'ghost'], pile: [() => L.hookY, 112, 1, 'ghost'], scatter: [() => L.hookY, 112, 1, 'burst'],
   meet: [() => L.meetY, 120, 1, 'lift'], all: [() => L.topY, 90, 1, 'lift'],
   chat: [() => L.topY, 74, 2, 'lift'], task: [() => L.topY, 74, 2, 'lift'], data: [() => L.topY, 74, 2, 'lift'],
@@ -138,7 +142,7 @@ function headlines(t) {
 
 // ---------------------------------------------------------------- brand: mascot (logo_base.svg body, eyes drawn so it can blink)
 const BODY = new Path2D('M13.8633 0C18.4888 0 21.014 2.05739 24.458 5.33105C24.458 5.33105 25.7258 6.48589 27.8027 5.70996C32.5213 4.32415 39.9138 2.19138 44.8301 2.7998C50.935 3.55539 52.4044 6.61606 53.458 8.44434C54.388 10.1023 55.495 12.434 55.9043 16.499C58.9614 18.9485 60.9998 22.8579 61 26.9658C61 32.421 58.1729 36.9157 53.502 38.9053C52.4539 45.1003 46.6739 50 40.2598 50C37.2483 49.9999 34.4489 48.8621 32.2471 47.1182C30.0451 48.8621 27.3007 50 24.2891 50C18.8357 50 14.5128 46.471 12.5928 41.6426C5.74724 41.1491 3.46009e-06 35.4875 0 28.4268C4.1476e-05 24.5799 1.07267 21.8533 3.63965 19.4141C3.26953 16.6819 3.20157 10.9754 3.76758 8.83301C4.48649 3.83702 8.73243 0.000176858 13.8633 0Z');
-const BLINKS = [5.0, 20.1, 23.6];
+const BLINKS = [5.0, 20.1, 24.1];
 function mascot(cx, cy, ww, t, color = col('brand'), sx = 1, sy = 1) {
   const k = ww / 61, bl = BLINKS.reduce((m, b) => Math.max(m, 1 - Math.abs(t - b) / .08), 0), eyeH = 1 - .88 * clamp(bl);
   g.save(); g.translate(cx, cy); g.scale(sx, sy); g.translate(-30.5 * k, -25 * k); g.scale(k, k); g.fillStyle = color; g.fill(BODY);
@@ -172,7 +176,7 @@ function tile(x, y, s, kind, rot = 0, a = 1, shadow = 1) {
 }
 
 // ---------------------------------------------------------------- camera shake: a short damped kick on every heavy landing
-const KICKS = [[1.44, 1], [1.6, .8], [1.84, .9], [2.0, .7], [2.16, .8], [2.32, 1.2], [4.48, .9], [9.04, .7], [21.44, .6]];
+const KICKS = [...(HB ? [[T.four, .8], [T.changed, 1.1], [T.itQ, .6]] : [[1.44, 1], [1.6, .8], [1.84, .9], [2.0, .7], [2.16, .8], [2.32, 1.2]]), [T.drumee, .9], [T.ws, .7], [T.brand, .6]];
 function shake(t) { let y = 0, r = 0; for (const [k, a] of KICKS) { const d = t - k; if (d < 0 || d > .5) continue; const e = Math.exp(-d * 11) * a; y += Math.sin(d * 46) * 9 * U * e; r += Math.sin(d * 39 + 1) * .004 * e; } return { y, r }; }
 
 // ---------------------------------------------------------------- 0 - 1.4 s  "Your team grows."  avatars pop in, the cluster grows
@@ -181,7 +185,7 @@ const TEAM = [[0, 0, 'S', '#C2410C'], [215, 0, 'BL', '#3F3D56'], [-215, 0, 'M', 
 const TEAM_T = [-.5, -.5, -.5, -.5, -.5, T.team, T.grows, T.grows + .16, T.grows + .32];
 function avatar(x, y, r, initials, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); text(initials, x, y + r * .04, Math.max(r * .7, 22 * U), 600, '#FFFFFF', 'center'); }
 function team(t) {
-  if (t > T.tools + .5) return;
+  if (HB || t > T.tools + .5) return;
   const grow = lerp(.9, 1.08, spring(t - T.grows, 180, 16)), cy = VY + 90 * U;
   TEAM.forEach(([x, y, ini, c], i) => {
     const p = spring(t - TEAM_T[i], 300, 17), out = spring(t - T.tools + .08 - i * .02, 260, 22);
@@ -197,6 +201,7 @@ const PILE = [[-250, 0, -.12], [0, 0, .07], [250, 0, .16], [-125, -228, .2], [12
 const LAND = [T.tools, T.tools + .16, w('pile', 1), w('pile', 1) + .16, w('pile', 2), w('pile', 2) + .16];
 const BURST = [[-.40, -.20], [.39, -.24], [-.43, .10], [.42, .14], [-.28, .40], [.30, .42]];
 function hookTiles(t) {
+  if (HB) return;
   if (t < T.tools - .3 || t > T.drumee + .4) return;
   const wob = Math.exp(-Math.max(0, t - T.work) * 3) * (t > T.work ? 1 : 0);
   const sc = spring(t - T.scat + .03, 150, 13), cv2 = spring(t - T.meet + .04, 260, 24);
@@ -207,6 +212,85 @@ function hookTiles(t) {
     const [bx, by] = BURST[i]; x = lerp(x, CX + bx * W, sc); y = lerp(y, VY + by * H * .8, sc); rot += sc * (hash(i, 9) - .5) * 2.4; s *= lerp(1, .8, sc);
     x = lerp(x, CX, cv2); y = lerp(y, L.mascotY, cv2); s *= lerp(1, .25, cv2); rot *= 1 - cv2;
     tile(x, y, s, kind, rot, clamp(d * 3) * (1 - clamp((cv2 - .7) / .3)));
+  });
+}
+// ---------------------------------------------------------------- hook B, 0 - 4.4 s  "Your client wants slide 4 changed. Who's updating it?"
+// The deck is on screen at frame 0 (the thumbnail). "slide" fans it out, "four" pulls slide 4 forward, "changed" circles
+// its price block in red with the client's comment pin; "Who's updating it?" brings three teammates whose cursors dart
+// at the slide and back off. On "Meet" everything is pulled into the mascot.
+const SLW = 300, SLH = 169;
+function slide(i, hi) {
+  g.save(); g.shadowColor = 'rgba(30,20,90,.18)'; g.shadowBlur = 26; g.shadowOffsetY = 10; g.fillStyle = '#fff'; rr(-SLW / 2, -SLH / 2, SLW, SLH, 14); g.fill(); g.restore();
+  g.save(); rr(-SLW / 2, -SLH / 2, SLW, SLH, 14); g.clip();
+  const x0 = -SLW / 2 + 22, y0 = -SLH / 2 + 22, cs = [col('docs'), col('chat'), col('tasks'), col('accent'), col('meet')];
+  if (i === 3) {
+    text('Pricing', x0, y0 + 10, 22, 700, 'ink');
+    for (let k = 0; k < 3; k++) { const bx = x0 + k * 88, by = y0 + 36; g.fillStyle = k === 1 ? '#EEECFF' : '#F6F6FA'; rr(bx, by, 78, 92, 10); g.fill();
+      g.fillStyle = k === 1 ? col('accent') : '#C9C8D6'; rr(bx + 12, by + 14, 30, 16, 5); g.fill(); g.fillStyle = '#DCDBE6'; rr(bx + 12, by + 44, 52, 8, 4); g.fill(); rr(bx + 12, by + 60, 40, 8, 4); g.fill(); }
+  } else {
+    g.fillStyle = col('ink'); rr(x0, y0, 120, 14, 7); g.fill(); g.fillStyle = '#DCDBE6'; rr(x0, y0 + 26, 170, 9, 4.5); g.fill(); rr(x0, y0 + 42, 130, 9, 4.5); g.fill();
+    g.fillStyle = mixOklab(cs[i], '#FFFFFF', .78); rr(SLW / 2 - 118, y0 + 30, 96, 84, 10); g.fill();
+  }
+  g.restore();
+  g.fillStyle = hi ? col('accent') : '#EDEDF5'; g.beginPath(); g.arc(SLW / 2 - 24, -SLH / 2 + 24, 15, 0, 7); g.fill();
+  text(String(i + 1), SLW / 2 - 24, -SLH / 2 + 25, 18, 700, hi ? '#FFFFFF' : 'muted', 'center');
+}
+const HB_PEOPLE = [[-320, -235, 'S', '#C2410C'], [370, 70, 'BL', '#3F3D56'], [-40, 245, 'M', '#5E544C']];
+function hookB(t) {
+  if (!HB || t > T.drumee + .4) return;
+  const cv2 = spring(t - T.meet + .04, 260, 24), gone = clamp((cv2 - .7) / .3);
+  const toM = (x, y, s) => [lerp(x, CX, cv2), lerp(y, L.mascotY, cv2), s * lerp(1, .25, cv2)];
+  const deckY = VY + 80 * U, fan = spring(t - T.slide + .05, 200, 17), pick = spring(t - T.four + .06, 230, 18), mark = spring(t - T.changed + .02, 300, 16);
+  const order = [0, 1, 2, 4, 3];
+  for (const i of order) {
+    const o = i - 2, d = spring(t + .75 - i * .05, 260, 20);   // already landed at frame 0 (the thumbnail)
+    let x = CX + o * lerp(165, 235, fan) * U, y = deckY + Math.abs(o) * 34 * U - fan * 30 * U + (1 - d) * 500 * U, rot = o * lerp(.08, .06, fan), s = U * lerp(1.3, 1.38, fan);
+    if (i === 3) { x = lerp(x, CX, pick); y = lerp(y, VY - 10 * U, pick); rot *= 1 - pick; s *= lerp(1, 1.72, pick); }
+    else { s *= lerp(1, .82, pick); y += pick * 60 * U; }
+    const [mx, my, ms] = toM(x, y, s), a = clamp(d * 2) * (1 - gone) * (i === 3 ? 1 : lerp(1, .55, pick));
+    if (a <= 0) continue;
+    g.save(); g.globalAlpha *= a; g.translate(mx, my); g.rotate(rot * (1 - cv2)); g.scale(ms, ms); slide(i, i === 3 && pick > .5);
+    if (i === 3 && mark > 0) {                                    // red marker loop round the price block, drawn on "changed"
+      const pr = clamp((t - T.changed + .02) / .32);
+      g.save(); g.strokeStyle = '#E5484D'; g.lineWidth = 4.5; g.lineCap = 'round'; g.beginPath();
+      for (let k = 0; k <= 40 * pr; k++) { const a2 = -1.9 + k / 40 * 6.9, rx = 150 + Math.sin(k * .7) * 3, ry = 62 + Math.cos(k * .9) * 3; const px = -2 + Math.cos(a2) * rx, py = 18 + Math.sin(a2) * ry; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.stroke(); g.restore();
+      const pin = spring(t - T.changed - .12, 320, 14);              // the client's comment pin
+      if (pin > 0) { g.save(); g.translate(SLW / 2 - 10, -SLH / 2 - 6); g.scale(pin, pin);
+        g.fillStyle = '#E5484D'; g.beginPath(); g.moveTo(0, 0); g.arc(0, -22, 22, Math.PI * .75, Math.PI * 2.25); g.closePath(); g.fill();
+        g.fillStyle = '#fff'; rr(-11, -31, 22, 15, 4); g.fill(); g.beginPath(); g.moveTo(-6, -17); g.lineTo(-9, -11); g.lineTo(-1, -17); g.fill(); g.restore(); }
+    }
+    g.restore();
+  }
+  // "Your client": the client's avatar slides in at the top right of the deck and stays until slide 4 is marked
+  const cl = spring(t - T.client + .05, 280, 17), clOut = spring(t - T.who + .1, 240, 22);
+  if (cl > 0 && clOut < 1) {
+    const [x, y, s] = toM(CX - 215 * U, VY - 228 * U - (1 - cl) * 40 * U, 1.2 * U * cl * (1 - clOut));
+    g.save(); g.globalAlpha *= clamp(cl * 2) * (1 - gone); g.translate(x, y); g.scale(s, s);
+    g.save(); g.shadowColor = 'rgba(30,20,90,.18)'; g.shadowBlur = 24; g.shadowOffsetY = 8; g.fillStyle = '#fff'; rr(-128, -40, 256, 80, 40); g.fill(); g.restore();
+    avatar(-88, 0, 30, 'C', '#0B0A21'); text('Client', -46, 1, 30, 600, 'ink'); g.fillStyle = '#E5484D'; g.beginPath(); g.arc(86, 0, 10 + 4 * Math.exp(-Math.max(0, t - T.changed) * 4) * (t > T.changed ? 1 : 0), 0, 7); g.fill();
+    g.restore();
+  }
+  // "Who's updating it?": three teammates pop around the slide; their cursors dart in and back off
+  HB_PEOPLE.forEach(([px, py, ini, c], k) => {
+    const p = spring(t - T.who + .06 - k * .08, 300, 15); if (p <= 0) return;
+    const bob = Math.sin((t - T.who) * 9 + k * 2) * 6 * U, wob = Math.sin((t - T.who) * 7 + k) * .08;
+    const [x, y, s] = toM(CX + px * U, VY - 10 * U + py * U + bob, U * p);
+    g.save(); g.globalAlpha *= clamp(p * 2) * (1 - gone); g.translate(x, y); g.rotate(wob * (1 - cv2)); g.scale(s, s);
+    g.save(); g.shadowColor = 'rgba(30,20,90,.18)'; g.shadowBlur = 24; g.shadowOffsetY = 10; g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 70, 0, 7); g.fill(); g.restore();
+    avatar(0, 0, 62, ini, c);
+    const q = spring(t - T.itQ + .02 - k * .05, 320, 12);                 // "?" bubbles pulse on "it?"
+    const qs = 1 + .25 * Math.exp(-Math.max(0, t - T.itQ) * 5) * Math.sin(Math.max(0, t - T.itQ) * 24);
+    g.save(); g.translate(56, -62); g.scale(Math.max(.001, lerp(.7, 1, q) * qs * clamp(p)), Math.max(.001, lerp(.7, 1, q) * qs * clamp(p)));
+    g.fillStyle = col('accent'); g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill(); g.beginPath(); g.moveTo(-14, 20); g.lineTo(-24, 36); g.lineTo(-2, 26); g.fill();
+    text('?', 0, 2, 40, 700, '#FFFFFF', 'center'); g.restore(); g.restore();
+    // cursor with a name tag: darts at slide 4 on "updating", hesitates, backs off on "it?"
+    const go = spring(t - T.updating + .04 - k * .07, 380, 22) - spring(t - T.itQ + .02 - k * .05, 320, 20);
+    const sx = CX + px * U * .6, sy = VY - 10 * U + py * U * .6, tx = CX + (k - 1) * 90 * U, ty = VY + (k === 2 ? 50 : -10) * U;
+    const [cx2, cy2, cs2] = toM(lerp(sx, tx, go), lerp(sy, ty, go), U * clamp(p));
+    if (t > T.who) { g.save(); g.globalAlpha *= clamp((t - T.who) * 6) * (1 - gone); g.translate(cx2, cy2); g.scale(cs2 * 1.9, cs2 * 1.9);
+      g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.lineJoin = 'round'; const pth = new Path2D('M0 0 L0 22 L6 16.5 L10.5 26 L14 24.5 L9.6 15.4 L17 15.4 Z'); g.fill(pth); g.stroke(pth);
+      g.fillStyle = c; rr(12, 22, ini.length * 10 + 14, 18, 9); g.fill(); text(ini, 19, 31.5, 11, 700, '#FFFFFF'); g.restore(); }
   });
 }
 function hookMascot(t) {
@@ -516,7 +600,7 @@ function tools2(t) {
   });
 }
 
-// ---------------------------------------------------------------- 19.1 - 24.5 s  mascot -> lockup, "Start free" pressed on "free"
+// ---------------------------------------------------------------- 19.1 - 24.8 s  mascot -> lockup, the offer pill pops on "Start", pressed on "dollar"
 const LOCK = (() => { const mw = 150 * U, gap = 26 * U, wh = 96 * U, ww = wh * 154 / 40, tot = mw + gap + ww; return { mw, gap, wh, ww, x0: CX - tot / 2 }; })();
 function endcard(t) {
   if (t < T.one - .2) return;
@@ -527,7 +611,7 @@ function endcard(t) {
   if (im && wm > 0) { g.save(); g.beginPath(); g.rect(mx + mw / 2 + 4 * U, 0, W, H); g.clip(); g.globalAlpha *= clamp(wm * 2); g.drawImage(im, LOCK.x0 + LOCK.mw + LOCK.gap - (1 - wm) * 160 * U, L.lockY - LOCK.wh / 2 + 4 * U, LOCK.ww, LOCK.wh); g.restore(); }
   const ca = spring(t - T.start + .08, 280, 17), press = spring(t - T.free, 600, 32) - spring(t - T.free - .12, 420, 28);
   if (ca > 0) {
-    const label = C.cta, fs = 46 * U, bw = tw(label, fs, 600) + 150 * U, bh = 112 * U;
+    const label = C.cta, fs = 54 * U, bw = tw(label, fs, 600) + 160 * U, bh = 124 * U;
     g.save(); g.globalAlpha *= clamp(ca * 2); g.translate(CX, L.ctaY + (1 - ca) * 60 * U); g.scale(lerp(.6, 1, ca) * (1 - press * .06), lerp(.6, 1, ca) * (1 - press * .06));
     g.save(); g.shadowColor = 'rgba(67,60,197,.38)'; g.shadowBlur = 44 * U; g.shadowOffsetY = 18 * U;
     const gr = g.createLinearGradient(0, -bh / 2, 0, bh / 2); gr.addColorStop(0, '#847EFF'); gr.addColorStop(1, '#433CC5'); g.fillStyle = gr; rr(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill(); g.restore();
@@ -538,7 +622,7 @@ function endcard(t) {
     g.restore();
   }
   const sa = spring(t - T.free - .14, 220, 22);
-  if (sa > 0) {
+  if (sa > 0 && C.sub) {
     g.save(); g.globalAlpha *= clamp(sa * 2); g.translate(0, (1 - sa) * 24 * U);
     const fs = 30 * U, sw = tw(C.sub, fs, 500), x = CX - (sw + 44 * U) / 2;
     g.strokeStyle = col('brand'); g.lineWidth = 3 * U; g.beginPath(); g.arc(x + 15 * U, L.subY, 15 * U, 0, 7); g.stroke();
@@ -547,7 +631,7 @@ function endcard(t) {
     g.restore();
   }
   const ua = spring(t - T.free - .26, 220, 22);
-  if (ua > 0) { g.save(); g.globalAlpha *= clamp(ua * 2); g.translate(0, (1 - ua) * 24 * U); text(C.url, CX, L.urlY, 32 * U, 600, 'brand', 'center'); g.restore(); }
+  if (ua > 0) { g.save(); g.globalAlpha *= clamp(ua * 2); g.translate(0, (1 - ua) * 24 * U); text(C.url, CX, C.sub ? L.urlY : L.subY, 34 * U, 600, 'brand', 'center'); g.restore(); }
 }
 
 // ---------------------------------------------------------------- the dragged file (screen space, so it doesn't ride the push-in)
@@ -611,7 +695,7 @@ function draw(Tm) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
   background(t);
   const sh = shake(t); g.translate(CX, H / 2 + sh.y); g.rotate(sh.r); g.translate(-CX, -H / 2);
-  team(t); hookTiles(t); hookMascot(t);
+  team(t); hookTiles(t); hookB(t); hookMascot(t);
   carousel(t); workspace(t); panels(t); dragFile(t);
   tabs(t); tools2(t); endcard(t);
   headlines(t);
