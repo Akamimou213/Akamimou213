@@ -20,7 +20,7 @@ every noun gets its own picture, ghost exits, fast clicks, no hard cuts.
   "…Drumee. Start for one dollar." and hook B are separate takes in the same voice, spliced in silences
   (`vo-v3A.wav`, `vo-v3B.wav`). Word times come from the TTS alignment (`audio-src/*.words.json`).
 - **Music:** ElevenLabs Music, instrumental, take D of 4. The 120 BPM track is shifted +0.24 s so its drop lands on "all in one
-  workspace" and its outro on the "free" click.
+  workspace" and its outro under the end card, as the offer pill pops on "Start".
 - ElevenLabs flow: "Drumee ad v2 – VO + music".
 - **Mix:** VO + music + code-synthesized SFX (`cues.json` from timeline events). Mastered to −14 LUFS with a voice carve.
 - Audio media in `audio-src/` is git-ignored; regenerate it in the flow, or ask for the files.
