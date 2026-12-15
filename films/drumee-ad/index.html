@@ -16,8 +16,9 @@ const LANG = Q.get('lang') || 'en';
 const cv = document.getElementById('c'); cv.width = W; cv.height = H;
 let g = cv.getContext('2d');
 const layer = document.createElement('canvas'); layer.width = W; layer.height = H; const lg = layer.getContext('2d');
-const TL = window.TL, DUR = TL.duration, C = TL.copy[LANG], P = TL.palette, UI = TL.ui;
-const FAM = 'Geist';
+const TL = window.TL, DUR = TL.duration, C = TL.copy[LANG], P = TL.palette, UI = { ...TL.ui, ...((TL.uiLang || {})[LANG] || {}) };
+const FAM = (TL.fontFamily || {})[LANG] || 'Geist';                  // per language: Geist has no Vietnamese glyphs
+const INI = UI.initials || { bob: 'BL', sarah: 'S', m: 'M' };
 const col = k => P[k] || k;
 
 // ---------------------------------------------------------------- layout: a function of the format
@@ -48,14 +49,17 @@ const LINES = (() => { let k = 0; return C.lines.map((l, i) => { const n = parse
 LINES.forEach((l, i) => { l.next = LINES[i + 1] ? LINES[i + 1].t0 : DUR; });
 const LN = Object.fromEntries(LINES.map(l => [l.id, l]));
 const w = (id, j = 0) => LN[id] ? LN[id].wt[j] : -99;
+// key words: English word positions by default; a language's line can name its own with keys: { name: index }
+const kw = (id, name, j = 0) => { const l = LN[id]; return l && l.keys && name in l.keys ? l.wt[l.keys[name]] : w(id, j); };
 const T = {
-  team: w('team', 1), grows: w('team', 2), tools: w('pile'), work: w('scatter'), scat: w('scatter', 1), meet: w('meet'), drumee: w('meet', 1),
-  list: LN.list.wt, all: w('all'), ws: w('all', 3), every: w('chat'), file: w('chat', 1), own: w('chat', 5),
-  msg: w('task', 1), becomes: w('task', 2), task: w('task', 4), data: w('data'), stays: w('data', 3), control: w('data', 6),
-  no1: w('tabs'), switching: w('tabs', 1), tabs: w('tabs', 2), no2: w('tools'), scattered: w('tools', 1), toolsW: w('tools', 2),
-  one: w('end'), brand: w('brand'), start: w('cta'), free: LN.cta.wt[LN.cta.wt.length - 1],   // the press lands on the last word ("dollar")
+  team: kw('team', 'team', 1), grows: kw('team', 'grows', 2), tools: kw('pile', 'tools'), work: kw('scatter', 'work'), scat: kw('scatter', 'scat', 1), meet: kw('meet', 'meet'), drumee: kw('meet', 'drumee', 1),
+  list: LN.list.wt, all: kw('all', 'all'), ws: kw('all', 'ws', 3), every: kw('chat', 'every'), file: kw('chat', 'file', 1), own: kw('chat', 'own', 5),
+  msg: kw('task', 'msg', 1), becomes: kw('task', 'becomes', 2), task: kw('task', 'task', 4), data: kw('data', 'data'), stays: kw('data', 'stays', 3), control: kw('data', 'control', 6),
+  no1: kw('tabs', 'no1'), switching: kw('tabs', 'switching', 1), tabs: kw('tabs', 'tabs', 2), no2: kw('tools', 'no2'), scattered: kw('tools', 'scattered', 1), toolsW: kw('tools', 'toolsW', 2),
+  one: kw('end', 'one'), brand: w('brand'), start: w('cta'), free: LN.cta.wt[LN.cta.wt.length - 1],   // the press lands on the last word ("dollar")
+  pile1: kw('pile', 'pile1', 1), pile2: kw('pile', 'pile2', 2),
 };
-T.cards = [T.list[0], T.list[1], T.list[2], T.list[3], T.list[5]];            // Files, chat, tasks, docs, meetings
+T.cards = (LN.list.cards || [0, 1, 2, 3, 5]).map(i => T.list[i]);            // Files, chat, tasks, docs, meetings
 T.grab = T.file - .2; T.drop = T.file + .14;                                 // the cursor grabs the file, then drops it on "file"
 T.bob = T.own - .02; T.scroll = T.msg - .2; T.sarah = T.msg; T.toolbar = T.msg + .22; T.taskClick = T.becomes; T.landTask = T.task;
 T.toggle = T.stays; T.log = T.stays + .24; T.lock = T.control;
@@ -122,7 +126,7 @@ function headlines(t) {
   for (const line of LINES) {
     const sp = SPEC[line.id]; if (!sp || line.hidden) continue;
     if (t < line.t0 - .4) continue;
-    const [yf, size, maxL, exit] = sp, cy = yf(), out = t - line.next;
+    const [yf, sz0, ml0, exit] = sp, size = line.size || sz0, maxL = line.maxLines || ml0, cy = yf(), out = t - line.next;   // a language's line can set its own size / lines
     if (exit === 'ghost') {
       if (out > .9) continue;
       const e = clamp(out / .3), f = E.outCubic(e), fade = out > .3 ? 1 - clamp((out - .3) / .55) : 1;
@@ -139,7 +143,7 @@ function headlines(t) {
 
 // ---------------------------------------------------------------- brand: mascot (logo_base.svg body, eyes drawn so it can blink)
 const BODY = new Path2D('M13.8633 0C18.4888 0 21.014 2.05739 24.458 5.33105C24.458 5.33105 25.7258 6.48589 27.8027 5.70996C32.5213 4.32415 39.9138 2.19138 44.8301 2.7998C50.935 3.55539 52.4044 6.61606 53.458 8.44434C54.388 10.1023 55.495 12.434 55.9043 16.499C58.9614 18.9485 60.9998 22.8579 61 26.9658C61 32.421 58.1729 36.9157 53.502 38.9053C52.4539 45.1003 46.6739 50 40.2598 50C37.2483 49.9999 34.4489 48.8621 32.2471 47.1182C30.0451 48.8621 27.3007 50 24.2891 50C18.8357 50 14.5128 46.471 12.5928 41.6426C5.74724 41.1491 3.46009e-06 35.4875 0 28.4268C4.1476e-05 24.5799 1.07267 21.8533 3.63965 19.4141C3.26953 16.6819 3.20157 10.9754 3.76758 8.83301C4.48649 3.83702 8.73243 0.000176858 13.8633 0Z');
-const BLINKS = [5.0, 20.1, 24.1];
+const BLINKS = TL.blinks || [5.0, 20.1, 24.1];
 function mascot(cx, cy, ww, t, color = col('brand'), sx = 1, sy = 1) {
   const k = ww / 61, bl = BLINKS.reduce((m, b) => Math.max(m, 1 - Math.abs(t - b) / .08), 0), eyeH = 1 - .88 * clamp(bl);
   g.save(); g.translate(cx, cy); g.scale(sx, sy); g.translate(-30.5 * k, -25 * k); g.scale(k, k); g.fillStyle = color; g.fill(BODY);
@@ -173,11 +177,11 @@ function tile(x, y, s, kind, rot = 0, a = 1, shadow = 1) {
 }
 
 // ---------------------------------------------------------------- camera shake: a short damped kick on every heavy landing
-const KICKS = [[T.tools, 1], [T.tools + .16, .8], [w('pile', 1), .9], [w('pile', 1) + .16, .7], [w('pile', 2), .8], [w('pile', 2) + .16, 1.2], [T.scat, .7], [T.drumee, .9], [T.ws, .7], [T.brand, .6]];
+const KICKS = [[T.tools, 1], [T.tools + .16, .8], [T.pile1, .9], [T.pile1 + .16, .7], [T.pile2, .8], [T.pile2 + .16, 1.2], [T.scat, .7], [T.drumee, .9], [T.ws, .7], [T.brand, .6]];
 function shake(t) { let y = 0, r = 0; for (const [k, a] of KICKS) { const d = t - k; if (d < 0 || d > .5) continue; const e = Math.exp(-d * 11) * a; y += Math.sin(d * 46) * 9 * U * e; r += Math.sin(d * 39 + 1) * .004 * e; } return { y, r }; }
 
 // ---------------------------------------------------------------- 0 - 1.4 s  "Your team grows."  avatars pop in, the cluster grows
-const TEAM = [[0, 0, 'S', '#C2410C'], [215, 0, 'BL', '#3F3D56'], [-215, 0, 'M', '#5E544C'], [108, 186, 'JD', col('chat')], [-108, -186, 'AK', col('docs')],
+const TEAM = [[0, 0, INI.sarah, '#C2410C'], [215, 0, INI.bob, '#3F3D56'], [-215, 0, INI.m, '#5E544C'], [108, 186, 'JD', col('chat')], [-108, -186, 'AK', col('docs')],
   [108, -186, 'R', col('share')], [-108, 186, 'T', col('tasks')], [323, 186, 'N', col('meet')], [-323, -186, 'E', col('files')]];
 const TEAM_T = [-.5, -.5, -.5, -.5, -.5, T.team, T.grows, T.grows + .16, T.grows + .32];
 function avatar(x, y, r, initials, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); text(initials, x, y + r * .04, Math.max(r * .7, 22 * U), 600, '#FFFFFF', 'center'); }
@@ -196,7 +200,7 @@ function team(t) {
 
 // ---------------------------------------------------------------- 1.4 - 5.4 s  tools pile up, burst apart, get pulled into the mascot
 const PILE = [[-250, 0, -.12], [0, 0, .07], [250, 0, .16], [-125, -228, .2], [125, -228, -.1], [0, -456, .09]];
-const LAND = [T.tools, T.tools + .16, w('pile', 1), w('pile', 1) + .16, w('pile', 2), w('pile', 2) + .16];
+const LAND = [T.tools, T.tools + .16, T.pile1, T.pile1 + .16, T.pile2, T.pile2 + .16];
 const BURST = [[-.40, -.20], [.39, -.24], [-.43, .10], [.42, .14], [-.28, .40], [.30, .42]];
 function hookTiles(t) {
   if (t < T.tools - .3 || t > T.drumee + .4) return;
@@ -244,8 +248,8 @@ const CARD = {
   files(t, ht) { shell(CW, ht, 'files', TOOLNAME.files, UI.room); fileRow(34, 146, CW - 68, 1);
     const cs = [col('docs'), col('chat'), col('tasks'), col('meet'), col('share'), col('files')];
     for (let i = 0; i < 6; i++) thumb(34 + (i % 3) * 248, 282 + Math.floor(i / 3) * 160, 226, 144, cs[i], i); g.restore(); },
-  chat(t, ht) { shell(CW, ht, 'chat', TOOLNAME.chat, UI.channel); msgRow(34, 160, UI.bob, 'BL', '#3F3D56', UI.bobMsg, UI.bobTime);
-    msgRow(34, 330, UI.sarah, 'S', '#C2410C', UI.sarahMsg, UI.sarahTime); g.restore(); },
+  chat(t, ht) { shell(CW, ht, 'chat', TOOLNAME.chat, UI.channel); msgRow(34, 160, UI.bob, INI.bob, '#3F3D56', UI.bobMsg, UI.bobTime);
+    msgRow(34, 330, UI.sarah, INI.sarah, '#C2410C', UI.sarahMsg, UI.sarahTime); g.restore(); },
   tasks(t, ht) { shell(CW, ht, 'tasks', TOOLNAME.tasks, UI.room); todoPanel(34, 146, CW - 68, 400, 1); g.restore(); },
   docs(t, ht) { shell(CW, ht, 'docs', TOOLNAME.docs, UI.file);
     for (let i = 0; i < 4; i++) { g.fillStyle = i === 1 ? '#EEECFF' : '#F6F6FA'; rr(34, 146 + i * 104, 150, 88, 12); g.fill(); g.fillStyle = '#DCDBE6'; rr(52, 166 + i * 104, 90, 12, 6); g.fill(); rr(52, 190 + i * 104, 60, 10, 5); g.fill(); if (i === 1) { g.strokeStyle = col('accent'); g.lineWidth = 3; rr(34, 146 + i * 104, 150, 88, 12); g.stroke(); } }
@@ -254,7 +258,7 @@ const CARD = {
     g.fillStyle = mixOklab(col('accent'), '#FFFFFF', .7); rr(246, 330, 190, 170, 14); g.fill(); g.fillStyle = mixOklab(col('tasks'), '#FFFFFF', .7); rr(456, 380, 80, 120, 10); g.fill(); g.fillStyle = mixOklab(col('meet'), '#FFFFFF', .65); rr(556, 300, 80, 200, 10); g.fill();
     g.restore(); },
   meet(t, ht) { shell(CW, ht, 'meet', TOOLNAME.meet, UI.channel);
-    const people = [['BL', '#3F3D56', UI.bob], ['S', '#C2410C', UI.sarah], ['M', '#5E544C', ''], ['Q', '#2563EB', '']];
+    const people = [[INI.bob, '#3F3D56', UI.bob], [INI.sarah, '#C2410C', UI.sarah], [INI.m, '#5E544C', ''], ['Q', '#2563EB', '']];
     people.forEach(([ini, c, name], i) => { const x = 34 + (i % 2) * 369, y = 140 + Math.floor(i / 2) * 196, ww = 353, hh = 180;
       const gr = g.createLinearGradient(x, y, x, y + hh); gr.addColorStop(0, '#2A2840'); gr.addColorStop(1, '#16152A'); g.fillStyle = gr; rr(x, y, ww, hh, 18); g.fill();
       avatar(x + ww / 2, y + hh / 2 - 6, 44, ini, c); if (name) text(name, x + 16, y + hh - 22, 22, 500, '#FFFFFF');
@@ -293,7 +297,7 @@ function cardIn(R, kind, t, a = 1, rot = 0) {
 
 // ---------------------------------------------------------------- 5.4 - 8.2 s  "Files, chat, tasks, docs and meetings": cards whip past
 const LIST = ['files', 'chat', 'tasks', 'docs', 'meet'];
-const LIST_LABEL = (() => { const ws = parse(LN.list.text).map(x => x.w.replace(/[,.]$/, '')); return LN.list.groups.map(gr => { const s = gr.map(k => ws[k]).join(' '); return s[0].toUpperCase() + s.slice(1); }); })();
+const LIST_LABEL = LN.list.labels || (() => { const ws = parse(LN.list.text).map(x => x.w.replace(/[,.]$/, '')); return LN.list.groups.map(gr => { const s = gr.map(k => ws[k]).join(' '); return s[0].toUpperCase() + s.slice(1); }); })();
 function carouselPose(t, i) {
   const tin = T.cards[i] - .16, inP = spring(t - tin, 240, 23);
   const outP = i < 4 ? spring(t - (T.cards[i + 1] - .16), 240, 23) : 0;
@@ -388,15 +392,15 @@ function chatPanel(t, wd, ht) {
   // the dropped file lands here on "file"
   const d = spring(t - T.drop, 300, 19);
   if (d > 0) { g.save(); g.translate(96 + (wd - 200) / 2, 196 + 52); g.scale(lerp(.8, 1, d), lerp(.8, 1, d)); g.globalAlpha *= clamp(d * 3); g.translate(-(wd - 200) / 2, -52); fileRow(0, 0, wd - 200, 0); g.restore();
-    const a = clamp((t - T.drop - .15) * 4); g.save(); g.globalAlpha *= a; avatar(96 + wd - 200 + 44, 196 + 26, 26, 'M', '#5E544C'); g.restore(); }
+    const a = clamp((t - T.drop - .15) * 4); g.save(); g.globalAlpha *= a; avatar(96 + wd - 200 + 44, 196 + 26, 26, INI.m, '#5E544C'); g.restore(); }
   const msg = (t0, y, name, ini, ac, m, time, hl = 0, fadeOut = 0) => {
     const p = spring(t - t0, 300, 19); if (p <= 0 || fadeOut >= 1) return;
     g.save(); g.globalAlpha *= clamp(p * 2) * (1 - fadeOut); g.translate(pad, y + (1 - p) * 30); g.scale(lerp(.9, 1, p), lerp(.9, 1, p));
     msgRow(0, 0, name, ini, ac, m, time, hl); g.restore();
   };
-  msg(T.bob, 340, UI.bob, 'BL', '#3F3D56', UI.bobMsg, UI.bobTime, 0, clamp((scroll - 150) / 90));
+  msg(T.bob, 340, UI.bob, INI.bob, '#3F3D56', UI.bobMsg, UI.bobTime, 0, clamp((scroll - 150) / 90));
   const hov = clamp((t - T.toolbar + .1) * 6) * (1 - clamp((t - T.taskClick - .3) * 4));
-  msg(T.sarah, 486, UI.sarah, 'S', '#C2410C', UI.sarahMsg, UI.sarahTime, hov);
+  msg(T.sarah, 486, UI.sarah, INI.sarah, '#C2410C', UI.sarahMsg, UI.sarahTime, hov);
   // hover toolbar on Sarah's message; its third button is "Create task"
   const tb = spring(t - T.toolbar, 320, 20), tbOut = clamp((t - T.taskClick - .2) / .12);
   if (tb > 0 && tbOut < 1) {
@@ -640,7 +644,7 @@ window.renderFrame = (i, opts = {}) => {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.drawImage(acc, 0, 0);
 };
 (async () => {
-  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/woff2;base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); }
+  for (const f of window.FONTS || []) { const ff = new FontFace(f.family, `url(data:font/woff2;base64,${f.b64})`, { weight: f.weight || '100 900', style: f.style || 'normal', ...(f.range ? { unicodeRange: f.range } : {}) }); await ff.load(); document.fonts.add(ff); }
   await Promise.all(Object.entries(TL.images || {}).map(([k, src]) => load(k, src)));
   draw(0); window.ready = true;
 })();
