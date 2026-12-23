@@ -51,7 +51,7 @@ A SIDE   six icons at the edges, still, then pull in   | eye on the new task car
 B SIDE   logo grows where the icons meet, centre       | new card enters from the right, eye must go to its top left
 PULL     motion: the icons themselves lead to the logo | motion only: same direction, but no shared object or question
 REMOVE   the logo appears from nowhere                 | nothing: the two scenes could swap or stand alone
-VERDICT  keep                                          | change to a link (05): the task holds client pricing -> who can see it?
+VERDICT  keep                                          | change to a link (05): the task is about unannounced pricing -> who can see it?
 ```
 
 Both joins move smoothly. Only the first one means something. Smooth is not a reason.
