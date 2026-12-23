@@ -46,7 +46,8 @@ with `vox-explainer` for the script/shot vocabulary and `motion-effects` for dia
 perspective shift, masked/elastic type); editing real talking-head/UGC footage →
 `cut-silences`, `cut-mistakes`, `short-form-edit`, `talking-head-recut`, `embedded-captions`; B-roll over a creator's video →
 `motion-broll`; craft references for any engine → `motion-doctrine`, `cut-the-curve`, `seam-craft`, `beat-sync-editing`,
-`shot-composition`, `color-motion`, `logo-animation`. Product films, UA ads and multi-format variants stay here.
+`shot-composition`, `color-motion`, `logo-animation`. Judging whether a single cut, pause,
+sound or hold earns its place → `edit-decisions` (house skill, draft). Product films, UA ads and multi-format variants stay here.
 
 ## 2. Inputs (ask only if missing and material; otherwise use the default and say so)
 
