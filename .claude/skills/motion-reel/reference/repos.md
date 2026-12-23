@@ -28,6 +28,35 @@ the case named; **skip** = nothing we lack, or conflicts with the house rules.
 | [remotion-dev/skills](https://github.com/remotion-dev/skills) | Official Remotion agent skills (12) | no licence file; generated from the Remotion monorepo (Remotion licence applies) · 2026-10-07 | **borrow** (type ladder, log-space scale, fixed map plate, VO sets scene length). Companion if the team is on Remotion and licensed. Its SFX docs stream meme sounds from URLs: don't |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) skills | 21 published + internal doctrine skills for HyperFrames | Apache-2.0 · 2026-10-10 | **borrow** heavily (caption grouping/rail, voice carve, vector law, stillness before climax, persistence-based QA severity, static determinism lint). Companion for captioning/recutting existing footage — install pinned with `HYPERFRAMES_NO_TELEMETRY=1` and tell the agent not to send its post-render feedback reports |
 
+## From the Beyond Media motion library (vetted 2026-10-30)
+
+[beyond-media.ai/motion-library](https://beyond-media.ai/motion-library) is a curated feed of ~2,300 X posts of things built
+with Claude (~920 motion, animation and explainer pieces; ~500 with full prompts). Prompts were read as data; ideas adopted are
+listed in `lessons.md`. The motion repos it links were shallow-cloned and read, not installed or run:
+
+| Repo | What it is | Licence · last commit | Verdict |
+|---|---|---|---|
+| [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | 66 film styles made in code (watercolour, ink wash, cel, CRT, paper pop-up, brick toy…), each with a demo, plus a render/voice/score/foley core | MIT code, CC BY 4.0 demos · 2026-10-29 | **borrow** (grain in ffmpeg not the page, TTS read-back, bass balance, stepped poses with a smooth camera, one world→screen function). Candidate **companion** for stylised films with no product UI; not installed: its setup downloads sample packs and models, and Chinese TTS needs an online service |
+| [Mort1d/motion-graphics-skills](https://github.com/Mort1d/motion-graphics-skills) | One large skill with the same architecture as ours (HTML scenes, headless Chrome, subframe blur, scored per film) | MIT · 2026-09-30 | **borrow** (counter on frame time, AAC peak re-measure, default-score sameness, glyph fallback). Skip install: overlaps this skill |
+| [echris6/motion-video-kit](https://github.com/echris6/motion-video-kit) | Business commercials with AI-generated footage, GSAP and Three.js, judged by an independent-critic loop | MIT · 2026-10-14 | **borrow** (fresh critic each round verifying the last list; carried objects at exact pixels). Skip install: built on generated footage, against our real-assets rule |
+| [diffusionstudio/lottie](https://github.com/diffusionstudio/lottie) | `text-to-lottie` skill: writes and fixes Lottie JSON for a Skia player | MIT · 2026-07-25 | **companion candidate** only when the deliverable is a Lottie file (web/app loaders, icons); not needed for video |
+| [misbahsy/claude-horizon-animation](https://github.com/misbahsy/claude-horizon-animation) | 3 skills: reels, lab explainers, sketch-to-simulation | **no licence** · 2026-09-23 | **skip** (unlicensed; nothing we lack) |
+| [JohnHeibel/PDoomVideo](https://github.com/JohnHeibel/PDoomVideo) | Source of a code-drawn music video, often used as a style reference in the library | **no licence** · 2026-09-25 | **skip** (reference to watch, not code to copy) |
+
+## nexu-io/open-design (vetted 2026-10-30)
+
+[nexu-io/open-design](https://github.com/nexu-io/open-design) is a design-agent workspace (Apache-2.0, commit `12d970e`,
+2026-10-30) with 171 skills, mostly web/UI design; its motion pieces target its own app and CLI (`od media …`). Read; only
+`ui-animation`'s scripts were vendored. Taken: the reference-compare step (rewritten as our `refcompare.sh`, ffmpeg only), track-retiming numbers, measure
+reference timelines, seeded textures, chart axes before values (`craft.md`).
+
+| Skill | What it is | Licence | Verdict |
+|---|---|---|---|
+| `skills/ui-animation` (from [mblode/agent-skills](https://github.com/mblode/agent-skills/tree/5a781a88ed60c1033767b6b6a966887cd93dd912/skills/ui-animation)) | Measures motion in a recording: `extract_frames.py` → `track_motion.py` (OpenCV) → `fit_curves.py` (scipy; spring k/d at mass 1, i.e. our `spring(t, k, d)`, plus a cubic-bezier, with fit error) | MIT | **Vendored** (approved 2026-10-30) into `scripts/measure/` unchanged, with three of its reference notes. Tested on a synthetic clip: exact (170.4 / 20.04 for 170 / 20) when the window starts on an empty frame, biased (235 / 25) when the element is on screen in frame 0. Also **borrowed**: choreography offsets, measured open/close springs, rubber band, momentum projection, odometer digits |
+| `skills/motion-design` | Video craft + Open Design's HyperFrames film contract | Apache-2.0 | **borrow** (above). Its contract and `od` CLI are app-specific |
+| `skills/review-animations`, `craft/animation-discipline.md` | UI motion review standards (durations, reduced motion, interruptibility) | MIT (Matt Pocock) / Apache-2.0 | **skip** for video: web/app UI rules; the video equivalents are already in `craft.md` |
+| `skills/huashu-art-motion`, `skills/motion-lab` | Art-style recipes for canvas explainers; 160 web-animation cases (Chinese) | MIT | **skip** for now: `animate` covers illustrated explainers; motion-lab is web interactions |
+
 ## Engines
 
 | Engine | Licence and commercial terms | Latest (checked) | Fit for this skill |
@@ -80,3 +109,18 @@ Ideas adapted (rewritten, not copied) from: howseen-ai/claude-motion-design, cth
 checks), heygen-com/hyperframes (caption grouping, voice carve, motion doctrine; Apache-2.0), AbubakrChan/product-launch-motion,
 nateherkai/hyperframes-student-kit, iart-ai/motion-design-skills, whaleyxbt/claude-motion, charlie947/motion-graphics-skills,
 Barty-Bart/motion-graphics, remotion-dev/skills, and, as uncopyrighted ideas only, t3knobox/klik-anim-skill-creation.
+
+## Re-vet, 2026-10-21 (full notes: `vetting-2026-10-21.md`)
+
+Requested again for educational explainers; re-cloned and read, nothing executed. Changes since 2026-10-10:
+- **charlie947/motion-graphics-skills** (MIT, `229022ebca76`): now a **companion**: `vox-explainer` (30–60 s documentary
+  explainer, sourced facts, script approved before build, 9:16) and `motion-effects` (16 "A becomes B" recipes). Installed with a
+  policy header; `brand-intake` (edits CLAUDE.md) and `apple-launch-film` (unpinned `npx skills add`) left out.
+- **howseen-ai, whaleyxbt, haidrrrry, LottieFiles, 199-biotechnologies:** unchanged since the last vet; verdicts stand
+  (borrow / skip). **remotion-dev/skills:** new commits, still no licence file: borrow ideas only.
+- **yihui-dev/awesome-opus5-5-videos** (list MIT; each prompt belongs to its creator): 703 prompts, 116 explainers, no skills.
+  Ideas borrowed into `craft.md` § Educational explainers; don't copy prompt text.
+- **MengTo/threeui** (MIT): ~50 real-time WebGL website heroes, not a video tool (wall clock, unseeded randomness, CDN and
+  analytics calls). Use as metaphor ideas redrawn in `draw(t)`; only its shader-only backgrounds could be seeked via `u_time = f(t)`.
+- **remotion / motion / motion-dev skill:** engines or web-UI libraries, not video skills; Remotion's company licence applies
+  above 3 people.
