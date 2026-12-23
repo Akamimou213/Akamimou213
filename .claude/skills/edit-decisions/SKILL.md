@@ -8,9 +8,9 @@ description: Use when judging, fixing or planning individual cuts in any video (
 Every cut, pause, sound and hold needs a job. Name the job, take the choice out, and see what breaks. If nothing breaks, leave
 it out.
 
-**Status: draft.** The 22 source videos have not been watched yet. Each rule's source is in `reference/sources.md`: a one-line
-takeaway from the person who picked the videos, or article text. The why, skip and spot lines are our reasoning, to be tested
-against the videos. Don't quote them as what a creator said.
+**What this rests on.** Rules marked *Seen* were checked against real cuts, taken apart in `reference/cuts-seen.md`. The other
+rules come from one-line takeaways: 16 YouTube videos (01-16) could not be opened. `reference/sources.md` has the status of each
+link. The why, skip and spot lines are our reasoning. Don't quote them as what a creator said.
 
 Numbers (frames, holds, LUFS, beat maths) live in `motion-reel/reference/craft.md` and `beat-sync-editing`. If this file and
 `craft.md` disagree, `craft.md` wins.
@@ -32,7 +32,7 @@ CUT      time, shot A -> shot B
 JOB      what the viewer learns or feels because of this cut
 A SIDE   where the eye is, what is moving, which way, how fast, what is heard
 B SIDE   the same four things
-PULL     the one thing that carries the eye across: position | motion | shape | gesture | gaze | sound | question
+PULL     the one thing that carries the eye across: position | motion | shape | gesture | gaze | sound | cause | question
 REMOVE   play it without the choice: what breaks? "nothing" = take it out
 VERDICT  keep | change to ... | cut
 ```
@@ -73,6 +73,7 @@ Both joins move smoothly. Only the first one means something. Smooth is not a re
 | The eye goes to the wrong place in the frame | 11 |
 | Sound is busy, or the voice is hard to follow | 12, 15 |
 | Uneven cuts feel random | 14, 16 |
+| Everything is loud, so nothing stands out | 13 |
 | The opening is slow, or it's unclear what the product does | 17 |
 | It looks clean but forgettable | 18 |
 | A callback adds nothing | 19 |
@@ -81,11 +82,13 @@ Both joins move smoothly. Only the first one means something. Smooth is not a re
 
 ## Pacing and story
 
-**01 Compress an action.** Skip the repeated steps; keep the same object in view as the angle changes.
-- Remove it: every step plays out, or the object vanishes and the viewer has to work out where they are.
-- Works because: the object proves it is still one action, so the viewer fills in the missing time.
+**01 Compress an action.** Skip the repeated steps; keep the same object in view, or make each shot the result of the last.
+- Remove it: every step plays out, or the link vanishes and the viewer has to work out where they are.
+- Works because: the shared object, or the cause and effect, proves it is one action, so the viewer fills in the missing time.
+- Seen: ignition key, gear lever, road at speed, in under a second. No shared object; cause and effect carried it.
 - Skip when: the steps are the proof (a tutorial, "it takes two clicks", a safety step).
-- Spot it: mute the clip and name the object in each shot. A shot without it, or two shots showing the same step, is the problem.
+- Spot it: mute the clip and name the object in each shot. A shot with neither the object
+  nor a cause from the shot before, or two shots showing the same step, is the problem.
 
 **02 Cut early so the action hits the beat.** The contact lands on the beat, so the cut comes before it.
 - Remove it: the cut takes the beat and the hit arrives after it, so it feels late.
@@ -123,9 +126,10 @@ loud, then a voice command turns it down.
 - Spot it: ask "who wanted to look there?" at the first frame of the move. No answer means it needs a cue. In UI films the cue is a
   click, a ping or a cursor.
 
-**07 Match the main shape.** Same place, same size, across fast cuts.
+**07 Match the main shape.** Same place, same size, across fast cuts. With nothing to match, hold one line of text still over them.
 - Remove it: the eye has to search again in each shot, and at that speed it never finds it.
 - Works because: the eye stays still while the content changes, so the change is what gets noticed.
+- Seen: a photo cuts to its own outline as a drawing; one sentence stays put over four unrelated places.
 - Skip when: shots hold long enough to search, the shapes are unrelated in meaning, or a jolt is wanted.
 - Spot it: overlay A's last frame on B's first at 50%. Two separate shapes means move or scale one of them.
 
@@ -163,8 +167,16 @@ loud, then a voice command turns it down.
 - Skip when: never on a final mix. An effect without a visible source can stay if it sets up the next shot.
 - Spot it: name the on-screen cause of each effect. No cause, wrong weight or wrong time: cut it.
 
-**13 When to drop the music: open.** No takeaway came with this link and the video hasn't been watched. Don't fill this in from
-memory. Until then use the near-silence rule in `craft.md` § Sound.
+**13 Drop the sound under the idea, bring it back on the answer.** Link 13 itself couldn't be opened and came without a takeaway.
+This rule comes from three films in link 18 and from Beech in link 22.
+- Remove it: a loud section has nothing to be louder than, and the key line competes with the music.
+- Works because: the change in level is what gets noticed. Beech: his editing is "quite fast-paced", so a space is "a good
+  opportunity to slow things down a little bit" and then bring it back.
+- Seen: three films go quiet under one idea for 1.5 to 3.5 seconds, and all three come back exactly on a cut.
+  In two of them that cut is the answer to the line.
+- Skip when: the line before the gap isn't worth waiting on, or there is already a gap nearby. One or two per film.
+- Spot it: look at the loudness over the whole film. A flat line means no moment was chosen. A dip that ends between cuts means
+  the return is in the wrong place. The near-silence numbers are in `craft.md` § Sound.
 
 **14 Run a steady pulse under uneven cuts.**
 - Remove it: irregular cuts feel like mistakes.
@@ -206,15 +218,17 @@ memory. Until then use the near-silence rule in `craft.md` § Sound.
 - Skip when: the wider frame adds nothing, or the first shot was too short to remember.
 - Spot it: say what the second showing tells you that the first didn't. No answer: cut it.
 
-**20 Cut through one gesture.** Change location while the same movement continues.
+**20 Cut through one gesture.** Change location while the same movement continues, one stage further in each shot.
 - Remove it: a new location needs its own setup and the energy drops.
 - Works because: the eye follows the unfinished movement and accepts the new place.
+- Seen: hands meet, grip, shake, hug: four pairs of people in four places, about a quarter of a second each.
 - Skip when: the viewer must notice the new place first, or the gesture differs in direction, speed or stage.
 - Spot it: line up the hand in A's last frame and B's first. If it goes back, repeats or jumps, trim until it continues.
 
 **21 Keep graphics on their own layer.** Prices and text stay separate from the footage.
 - Remove it: every price, language or offer change needs a new shoot or render.
 - Works because: footage stays true for longer than offers do.
+- Seen: in Beech's GTA film the news banner, phone screens and money card are separate Figma pieces on their own tracks.
 - Skip when: the text is physically in the scene and must catch light or be touched. Then shoot a clean version too.
 - Spot it: ask "what if the price changes tomorrow?" If the answer involves the camera, split the layers. Every market version
   (EN, FR) needs this.
@@ -222,6 +236,7 @@ memory. Until then use the near-silence rule in `craft.md` § Sound.
 **22 Start the counter just before the milestone, then hold.**
 - Remove it: a count from zero is a wait, and a number that keeps moving is never read.
 - Works because: the last stretch carries the tension and stillness makes the number land.
+- Seen: $1,999,999,998, one digit moves, a short wait, then all roll to $2,000,000,000, still for about 0.7 s on black.
 - Skip when: the number is small or needs explaining, or the size of the climb is the story.
 - Spot it: pause at the final figure. If it moves, shares the frame with new motion or leaves before it is read, hold longer.
 
