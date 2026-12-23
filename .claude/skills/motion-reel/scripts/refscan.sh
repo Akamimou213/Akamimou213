@@ -18,7 +18,8 @@ for ((i = 0; i < $(node -e "console.log(Math.ceil($dur/10))"); i++)); do
 done
 while read -r t; do
   s=$(node -e "console.log(Math.max(0,$t-0.12).toFixed(3))")
-  ffmpeg -v error -y -ss "$s" -i "$v" -vf "scale=320:-2,tile=8x1:padding=4:color=gray" -frames:v 1 "$out/strip-$t.png"
+  name=$(node -e "console.log((+'$t').toFixed(3).padStart(7,'0'))")    # cuts.txt can hold ".774"; name it 000.774
+  ffmpeg -v error -y -ss "$s" -i "$v" -vf "scale=320:-2,tile=8x1:padding=4:color=gray" -frames:v 1 "$out/strip-$name.png"
 done < <(head -20 "$out/cuts.txt")
 if ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$v" | grep -q .; then
   ffmpeg -v error -y -i "$v" -vn -ac 2 -ar 48000 "$out/audio.wav"

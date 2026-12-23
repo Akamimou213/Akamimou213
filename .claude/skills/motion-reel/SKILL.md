@@ -32,6 +32,7 @@ exports every format, language and variant from one timeline. It works for any s
 | Explainer / data story | sourced datasets (official stats, the client's dashboards), public-domain maps (Natural Earth) | scenes | question → mechanism in 3 steps → the number with its source on screen → takeaway |
 | Event / launch promo | the organiser's assets, date, venue, verbatim | scenes | date hook → what happens → who → where/when → CTA |
 | Narrated launch / explainer (VO-led) | the client's VO or a scratch TTS, plus any source above | scenes + captions | VO first: scene times come from its words (`words.py`); captions burned in |
+| Educational explainer (top of funnel, illustrated) | sourced facts (`research/` fact bank), real audience language (forums, reviews, search questions), the brand's palette and logo for the end only | `animate` style kit (cut paper, sketchbook…) + VO | hook question in the viewer's words → one true mechanism shown as cause and effect → the "aha" pattern → what to notice in your own body → the brand as a way to see it, no cure claims (`reference/craft.md` § Educational explainers) |
 | Talking head / UGC with B-roll | the creator's footage + SRT | out of scope here: use a companion (`reference/repos.md`) or render overlays with a transparent background | no cutaway in the hook's first second, ≥ 2 s of face between cutaways |
 
 Morph (`templates/engine-morph.html`) = one shape that never cuts and changes size, radius and ink while content swaps
@@ -40,10 +41,13 @@ number and an end card, joined by hard cuts or iris transitions. Both share the 
 
 **Companion skills** (installed in `.claude/skills/`, listed in `VENDORED.md`; this skill's house rules win over theirs):
 HTML/GSAP or Lottie pieces → `hyperframes` (+ `gsap-*`), with the CLI pinned in `motion-studio/`; narrated launch films in
-HTML → `product-launch-motion`; illustrated explainers with no product UI → `animate`; editing real talking-head/UGC footage →
+HTML → `product-launch-motion`; illustrated explainers with no product UI → `animate` (its style kits, VO timing and review),
+with `vox-explainer` for the script/shot vocabulary and `motion-effects` for diagram moves (flowing paths, chart morph,
+perspective shift, masked/elastic type); editing real talking-head/UGC footage →
 `cut-silences`, `cut-mistakes`, `short-form-edit`, `talking-head-recut`, `embedded-captions`; B-roll over a creator's video →
 `motion-broll`; craft references for any engine → `motion-doctrine`, `cut-the-curve`, `seam-craft`, `beat-sync-editing`,
-`shot-composition`, `color-motion`, `logo-animation`. Product films, UA ads and multi-format variants stay here.
+`shot-composition`, `color-motion`, `logo-animation`. Judging whether a single cut, pause,
+sound or hold earns its place → `edit-decisions` (house skill). Product films, UA ads and multi-format variants stay here.
 
 ## 2. Inputs (ask only if missing and material; otherwise use the default and say so)
 
@@ -59,7 +63,7 @@ HTML → `product-launch-motion`; illustrated explainers with no product UI → 
 | Music | original, synthesized at 120 BPM, or the client's track unchanged and measured |
 | Voice-over | none; if supplied (or wanted), it sets the length and drives cues and captions (`reference/craft.md` § Voice-over) |
 | Captions | burned in for paid social (sound off), plus a clean master and an `.srt`; skipped for brand films unless asked |
-| Character / mascot | only from a supplied asset; otherwise a real brand element becomes the recurring "character" |
+| Character / mascot | only from a supplied asset; otherwise a real brand element becomes the recurring "character". Exception: illustrated explainers may draw one simple **original** character in code (a person, an organ, a microbe) that never poses as the brand's mascot, a real person or a patient testimonial |
 
 ## 3. Pipeline with gates (don't skip gates)
 
@@ -67,13 +71,13 @@ HTML → `product-launch-motion`; illustrated explainers with no product UI → 
 |---|---|---|
 | G0 Brief | Fill `templates/director-brief.md` (logline, refs, look, beat sheet, deliverables) | `docs/brief.md` |
 | G1 Assets | Collect real assets for the film type (§1). For sites, `capture.cjs site / clip / record`. List what you found and what you won't use. | `assets/ASSETS.md` |
-| G2 Reference | `scripts/refscan.sh ref.mp4 docs/ref`: cuts, 4 fps sheets, transition strips, loudness, tempo. Name the grammar. | `docs/style_guide.md` |
+| G2 Reference | `scripts/refscan.sh ref.mp4 docs/ref`: cuts, 4 fps sheets, transition strips, loudness, tempo. Name the grammar. To match how something moves (the client's own UI recording, a reference's signature move), measure it: `scripts/measure/` → spring k/d per property (`measure/README.md`). | `docs/style_guide.md` |
 | G3 Music | Synthesize (`music.py`) or measure (`beats.py`). Put every cut and accent on the grid. | `timeline.json` |
 | G4 Story | Shot list on the grid (`templates/shotlist.md`) with a reading hold per line; the holds must fit the duration. If the direction is open, offer 3 storyboard variants (`prompts/storyboard-variants.md`). Ads: the hook gate (§6). VO films: words → `captions.py`. | `docs/shotlist.md` |
 | G5 Stills | One still per scene → contact sheet → critique (`prompts/critique-pass.md`) → fix. Then one frame per beat, and `render.cjs text` for every language × variant × format (clipped, unsafe, overlapping, too small, low contrast). Repeat until every score is 8+ and the text check is clean. | contact sheets, `docs/review_log.md` |
 | G6 Draft | `SUB=1` render of one format to judge pacing; send it. | draft MP4 |
 | G7 Final | All formats in parallel, per language and variant; SFX cues from timeline events + music; master to −14 LUFS (`--vo` carves the bed under a voice); mux. Captioned films also render `CAPTIONS=0`. | `out/<name>-<lang>[-<variant>][-nocap]-<fmt>.mp4`, `.srt` |
-| G8 QA + ship | `scripts/qa.sh`: colour tags, audio track, decode, LUFS, contact, phone, strips, poster, loop seam, motion (frame 0, flashes, jumps, dead stretches), static determinism lint, corners, sync. Commit source; git-ignore media. | README, contact, poster |
+| G8 QA + ship | Remakes of a reference: `scripts/refcompare.sh ref.mp4 out/<file>.mp4 docs/compare docs/ref/cuts.txt`, read the pairs, fix the largest difference. `scripts/qa.sh`: colour tags, audio track, decode, LUFS, contact, phone, strips, poster, loop seam, motion (frame 0, flashes, jumps, dead stretches), static determinism lint, corners, sync. Commit source; git-ignore media. | README, contact, poster |
 
 For long films, write `templates/ANIMATION_GUIDE.md` into `docs/` first, then split chapters across subagents.
 
@@ -97,6 +101,10 @@ For long films, write `templates/ANIMATION_GUIDE.md` into `docs/` first, then sp
 - Loops: `loopT(t, dur)`. The last frame must equal the first (SSIM ≥ 0.99).
 - Motion blur averages N subframes, raised to 10–24 on fast moves (`fast`). **Never let subframes straddle a hard cut**:
   `subframeTimes` clamps them, otherwise you get a grey ghost frame.
+- Anything that must stay sharp under motion blur (counters, digits) reads the frame's time (`frameT(t)` in the scenes
+  engine), not the subframe's, or the averaged samples stack into a smear.
+- Drags are direct manipulation; on release, spring from the cursor's position and speed (`release`); past a limit, `rubber`; a flick snaps to the target nearest `pos + project(v)`. Slams and stamps
+  use `approach` (fast in, soft landing); irises ease by area (`irisR`). Cursor rules: `reference/craft.md` § Cursor.
 - To blur a transition, render it to a layer and blur the layer once. `ctx.filter` on every draw call is ~100× slower.
 - Batch big dot fields into a few `Path2D`s by quantized tone. For image sequences, decode lazily and evict old frames.
   Inject fonts as base64 `FontFace`, because file:// blocks font CORS.
@@ -152,6 +160,7 @@ during swaps.
 ## 9. Gotchas already paid for
 
 - `element.screenshot()` waits for "stable" and times out on animated pages → use `page.screenshot({clip})`.
+- Behind an HTTPS proxy, Playwright's `page.request` can't resolve hosts; `capture.cjs` falls back to the page's own `fetch`.
 - Dismiss cookie banners first. Scroll-driven sections need per-scroll-step captures.
 - Probe the DOM before capturing: the "animation" may be a `<canvas>`, and the obvious selector may hit a marquee.
 - Modern CSS returns `lab()`/`oklab()` colours; `capture.cjs` converts them to hex via canvas.
@@ -160,6 +169,10 @@ during swaps.
 - `pkill -f "<pattern>"` from a shell whose command line contains the pattern kills that shell.
 - In contact sheets, sample ~0.3 s into each beat. Late samples catch content mid-exit and look empty.
 - Concat lists use paths relative to the list file.
+- Not sure of a parameter (dot density, blur, speed)? Render 5–6 settings side by side as one sheet and pick, instead of
+  guessing one at a time.
+- A font without a glyph you need (another script, ₹, arrows) silently falls back to a system face and changes text widths.
+  Check every character of every language in the font before layout.
 - Generate-then-trace (a video model makes base motion, code redraws on top) needs a video-generation API key and budget.
 - Containers with a preinstalled browser: set `CHROMIUM_PATH` (e.g. `/opt/pw-browsers/chromium`) and don't run `playwright install`.
 - Untagged H.264 is guessed as BT.601 and shifts brand colours: `render.cjs` encodes and tags BT.709 limited range.
@@ -175,9 +188,10 @@ during swaps.
 | `templates/engine-scenes.html` + `timeline.scenes.json` | cut-based starter: kinetic type, capture cards with per-format crop, counted stat with source, end card, cursor passes, variants |
 | `templates/engine-morph.html` + `timeline.morph.json` | one-shape starter: morphing container, camera zoom per format, layer blur, loop |
 | `templates/ANIMATION_GUIDE.md` | rules for subagents writing chapters of a long film |
-| `lib/motion.js` | `spring` `track` `logTrack` `indicator` `swapAlpha` `loopT` `segOf` `rng` `hash` `mixHex` `mixOklab` `subframeTimes` `stagger` `E` |
+| `lib/motion.js` | `spring` `track` `release` `rubber` `project` `approach` `irisR` `logTrack` `indicator` `swapAlpha` `loopT` `segOf` `rng` `hash` `mixHex` `mixOklab` `subframeTimes` `stagger` `E` |
 | `scripts/capture.cjs` | `site` / `clip` / `record` |
-| `scripts/refscan.sh` | reference breakdown |
+| `scripts/measure/` | recording → per-frame metrics → fitted spring k/d and cubic-bezier (vendored, MIT) |
+| `scripts/refscan.sh` · `refcompare.sh` | reference breakdown; reference vs our render, paired at the same times with SSIM |
 | `scripts/render.cjs` · `render-all.sh` | `sheet` / `stills` / `video` / `det` / `text`; all formats in parallel → concat → mux (`CAPTIONS=0`, `AUDIO_ONLY=1`) |
 | `scripts/words.py` · `captions.py` | word timings (local Whisper or SRT) → caption cards in the timeline + `.srt` |
 | `scripts/music.py` · `cues.py` · `sfx.mjs` · `master.py` · `beats.py` | score, cues, SFX, mix + limiter + voice carve, beat grid |
