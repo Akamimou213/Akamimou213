@@ -12,7 +12,7 @@ proj="$1" name="$2" lang="$3" audio="$4"; shift 4
 SEGS="${SEGS:-2}" SUB="${SUB:-6}" VARIANT="${VARIANT:-}" CAPTIONS="${CAPTIONS:-1}" AUDIO_ONLY="${AUDIO_ONLY:-0}"
 vflag=(); vtag=""; if [ -n "$VARIANT" ]; then vflag=(--variant "$VARIANT"); vtag="-$VARIANT"; fi
 if [ "$CAPTIONS" = "0" ]; then vflag+=(--captions 0); vtag="$vtag-nocap"; fi
-read -r fps dur < <(node -e 'const t=require(require("path").resolve(process.argv[1],"timeline.json"));console.log(t.fps||60,t.duration)' "$proj")
+read -r fps dur < <(node -e 'const t=require(require("path").resolve(process.argv[1],"timeline.json"));const v=(t.variants||{})[process.env.VARIANT||""]||{};console.log(v.fps||t.fps||60,v.duration||t.duration)' "$proj")
 total=$(node -e "console.log(Math.round($dur*$fps))")
 if [ $# -eq 0 ]; then
   mapfile -t fmts < <(node -e 'const t=require(require("path").resolve(process.argv[1],"timeline.json"));for(const[k,v]of Object.entries(t.formats||{V:"1080x1920"}))console.log(k+"="+v)' "$proj")

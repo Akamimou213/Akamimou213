@@ -41,10 +41,31 @@
 | Caption words crowded: measured with negative tracking, drawn without | measure with the exact font state you draw with |
 | Brand-blue caption highlight read at 2:1 on its black outline | lift the accent toward white in OKLab until 4.5:1; judge outlined text against its outline |
 | VO carve produced NaN and broke the limiter (+1 dBTP) | clamp the smoothed square before `sqrt` |
+| A "clean product tour" draft was rejected: not animated enough, didn't play off VO or music | VO-led grammar (`craft.md` § Voice-over): words land on their spoken time, every noun gets a picture, ghost exits, fast clicks |
+| `librosa.beat.beat_track` segfaulted (numba JIT) in a cloud container | `beats.py` uses its own numpy dynamic-programming tracker |
+| `refscan.sh` strips sorted 10 s before 2 s | zero-padded strip names |
+| Counting stat smeared into stacked digits under motion blur (found via the motion library below) | counters read the frame's time, not the subframe's (`frameT`) |
+| Client: « the music is as loud as the voice ». VO stem was −22.7 LUFS, music −19.2: mastered at −14 the bed still won | normalise the VO stem first, bed ≥ 15 LU under it while speaking, measure stems before mastering (`craft.md` § Voice-over) |
 | Downbeat landed on beat 3: kicks on 1 and 3 were equal | add chord-change (chroma) novelty; warn, don't shift, on off-beat low end |
 
 ## Ideas adopted from other skills (2026-10-10)
 Vetted 16 motion-skill repos and 5 engines (`repos.md`); the numbers we adopted are in `craft.md`: reading holds, duration
 bands, vector law, captions and VO rules, voice carve, hook gate, frame-0 thumbnail rule, BT.709, OKLab, text/contrast probe,
 dead-stretch and flash detectors.
+
+## Ideas adopted from the Beyond Media motion library (2026-10-30)
+Read the ~450 motion, animation and explainer prompts in [beyond-media.ai/motion-library](https://beyond-media.ai/motion-library)
+(a curated set of X posts) and the motion repos it links (`repos.md`). Its most-shared prompt closely matches this skill's
+morph method, and most entries confirmed rules we already had. New, and now in `craft.md` / `motion.js`: counters on frame time,
+drag release with velocity (`release`), fast-in soft-landing (`approach`), area-eased iris (`irisR`), land-on-the-beat,
+hit hierarchy, camera settling slower than its subject, no zoom into an off-centre dot, carried objects, continuous
+patterns, cursor speed and aim, loop seam velocity and `[0, dur)`, film finish in post, misregistration on impacts,
+bass balance, TTS read-back, back-timed music, stepped styles, `will-change` and swiftshader gotchas, parameter ladders,
+fresh critic per round.
+
+## Ideas adopted from open-design (2026-10-30)
+`refcompare.sh` (reference vs our render, paired at the same times, SSIM to rank where to look), measure-don't-estimate for
+reference timelines, track retiming limits (`atempo` 0.8–1.25× music, 0.95–1.05× voice), constant speed only for mechanical
+motion, seeded textures, chart axes before values. Then, approved: `ui-animation`'s motion-measuring scripts (`scripts/measure/`), `rubber` and `project` in `motion.js`,
+choreography offsets and measured open/close springs, odometer digits.
 
