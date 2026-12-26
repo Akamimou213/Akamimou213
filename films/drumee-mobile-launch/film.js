@@ -174,7 +174,8 @@ function dive(mesh, p) {
   return { P, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 }
 // show picture B inside the screen outlined by Q
-function through(Q, a) { const q = CA.getContext('2d'), s = Math.min(1, Math.max((Q.x1 - Q.x0) / W, (Q.y1 - Q.y0) / H)), e = clamp((s - .55) / .45), cx = lerp((Q.x0 + Q.x1) / 2, W / 2, e), cy = lerp((Q.y0 + Q.y1) / 2, H / 2, e); q.save(); q.beginPath(); Q.P.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); q.clip(); q.globalAlpha = a; q.drawImage(CB, cx - W * s / 2, cy - H * s / 2, W * s, H * s); q.restore(); }
+function through(Q, a) { const q = CA.getContext('2d'), s = Math.min(1, Math.max((Q.x1 - Q.x0) / W, (Q.y1 - Q.y0) / H)), e = clamp((s - .55) / .45), fit = (c, lo, hi, half) => Math.max(hi - half, Math.min(lo + half, c)),   // always cover the visible part of the opening
+    cx = fit(lerp((Q.x0 + Q.x1) / 2, W / 2, e), Math.max(0, Q.x0), Math.min(W, Q.x1), W * s / 2), cy = fit(lerp((Q.y0 + Q.y1) / 2, H / 2, e), Math.max(0, Q.y0), Math.min(H, Q.y1), H * s / 2); q.save(); q.beginPath(); Q.P.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); q.clip(); q.globalAlpha = a; q.drawImage(CB, cx - W * s / 2, cy - H * s / 2, W * s, H * s); q.restore(); }
 function draw(t) {
   let k = CUT.filter(c => t >= c).length, bloom = [.3, .1, .06, .12, .42, .42, .3]; if (t >= OUT) k = 6;
   const nx = k < 5 ? CUT[k] : null;
