@@ -3,7 +3,7 @@ Every sound is placed on a picture event. Usage: python3 -I score.py out/music.w
 import json, sys
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve, lfilter
-DUR = 26.4; SR = 48000; B = .6; N = int(SR * (DUR + 3))
+DUR = 27.6; SR = 48000; B = .6; N = int(SR * (DUR + 3))
 rng = np.random.default_rng(7); T = lambda d: np.arange(int(d * SR)) / SR; hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def flt(x, k, f, o=2): return sosfilt(butter(o, f, k, fs=SR, output='sos'), x, axis=0)
 def bus(): return np.zeros((N, 2))
@@ -64,24 +64,28 @@ for i in range(int((22.2 - 3.0) / s16)):
         if e in (4, 12): put(M, snap(), t, .18)
         if e in (0, 6, 10): put(M, mallet(ch[(i // 4) % 4], 1.4), t, .13, .3)
 for b0 in np.arange(2.4, 22.0, 2.4): bs, ch = bar(b0 + .01); put(M, bowed(ch[:3], 2.6, .5), b0, .09)
-for i, m in enumerate([44, 56, 63, 68, 72, 75, 80]): put(M, mallet(m, 2.8), 22.95 + i * .03, .26, -.45 + i * .15)
-put(M, kick(), 22.95, .8); put(M, bass(32, 2.4), 22.95, .5); put(M, bowed([44, 56, 63, 68, 72], 3.4, .4), 22.95, .28)
-for t, m in ((23.4, 75), (23.7, 80), (24.0, 84), (24.3, 87), (24.45, 92), (25.2, 80)): put(M, mallet(m, 1.2), t, .15, .25)
+for i, m in enumerate([44, 56, 63, 68, 72, 75, 80]): put(M, mallet(m, 2.8), 23.4 + i * .03, .26, -.45 + i * .15)
+put(M, kick(), 23.4, .8); put(M, bass(32, 2.4), 23.4, .5); put(M, bowed([44, 56, 63, 68, 72], 4.1, .4), 23.4, .28); put(M, bowed([44, 51, 56], 1.4, .7), 22.1, .12)
+for t, m in ((23.85, 75), (24.15, 80), (24.45, 84), (24.75, 87), (24.9, 92), (25.8, 80), (26.4, 75)): put(M, mallet(m, 1.2), t, .15, .25)
 # effects on picture
 put(S, whoosh(1.1, 250, 4200), 1.95, .42); put(S, thud(), 3.0, 1.0); put(S, tick(1400), 3.0, .4); put(S, mallet(87, .8), 3.0, .12); put(S, tick(1900), 3.6, .5); put(S, tick(1500), 3.72, .25)
+for i in range(3): put(S, slide(.2), 7.72 + i * .05, .4); put(S, tick(900 + 200 * i), 7.9 + i * .05, .5)
+put(S, whoosh(.45, 400, 3200), 10.55, .3); put(S, whoosh(.35, 2400, 300, False), 14.2, .3)
+# flying through a screen: air rushing in, then the room opens
+for T0 in (4.8, 8.4, 11.4, 15.0, 18.6): put(S, whoosh(.66, 260, 5200), T0 - .66, .5); put(S, thud(), T0, .5); put(S, mallet(80, 1.0), T0 + .02, .16, .4); put(S, mallet(87, 1.0), T0 + .08, .12, -.4)
+for t0, m in ((5.95, 84), (6.4, 91), (7.69, 87), (12.0, 84), (12.3, 86), (12.6, 87), (12.9, 89), (13.2, 91), (13.75, 96), (20.15, 86), (21.5, 91)): put(S, mallet(m, .35), t0, .22, .2)
 for i, t in enumerate((5.1, 5.4, 5.7, 6.6, 6.9)): put(S, slide(.34), t, .55, -.2 + .1 * i); put(S, mallet([65, 68, 72, 75, 80][i], .6), t, .3); 
 for t, p in ((7.32, -.5), (7.62, .5)): put(S, thud(), t, .6, p)
-for i, t in enumerate((9.0, 9.6, 10.2)): put(S, thud(), t, .75); put(S, tick([900, 1200, 1700][i]), t, .5); put(S, mallet([68, 72, 77][i], .7), t, .36)
-put(S, whoosh(.5, 400, 2600, False), 10.5, .2)
+for i, t in enumerate((8.7, 9.3, 9.9)): put(S, thud(), t, .75); put(S, tick([900, 1200, 1700][i]), t, .5); put(S, mallet([68, 72, 77][i], .7), t, .36)
+put(S, whoosh(.4, 400, 2600, False), 10.3, .2)
 for i in range(6): put(S, slide(.4), 11.7 + i * .3, .4, -.5 + i * .2); put(S, mallet([68, 70, 72, 75, 77, 80][i], .7), 11.7 + i * .3, .34, -.5 + i * .2)
-put(S, whoosh(.4, 300, 1800, False), 14.85, .24)
 for i in range(3): put(S, tick(1000), 16.8 + i * .3, .8, (.5, -.5, .5)[i]); put(S, tick(420), 16.83 + i * .3, .6); put(S, mallet([72, 68, 63][i] - 12, .9), 16.8 + i * .3, .3)
 put(S, tick(1500), 19.0, .7)
 for i in range(9): put(S, mallet(68 + [0, 2, 4, 7, 9, 12, 14, 16, 19][i], .35), 19.05 + i * .055, .2, -.4 + i * .1)
 put(S, whoosh(.6, 500, 2600, False), 19.5, .22); put(S, thud(), 20.15, .3)
 put(S, tick(3600), 20.85, 1.0); put(S, thud(), 20.85, .8)
 for i in range(9): put(S, tom(150 - i * 11), 20.87 + i * .045, .24, .4 - i * .1)
-put(S, whoosh(.5, 300, 3600), 22.42, .3); put(S, thud(), 22.95, .8); put(S, mallet(92, .5), 24.32, .25); put(S, mallet(87, .5), 24.42, .2)
+put(S, whoosh(1.2, 5200, 220, False), 22.0, .55); put(S, whoosh(.45, 300, 3600), 22.95, .25); put(S, thud(), 23.4, .9); put(S, mallet(92, .5), 25.2, .25); put(S, mallet(87, .5), 25.3, .2)
 x = T(1.5); ir = np.stack([rng.standard_normal(len(x)), rng.standard_normal(len(x))], 1) * np.exp(-x * 4.6)[:, None]; ir = flt(flt(ir, 'lowpass', 5600), 'highpass', 260); ir /= np.sqrt((ir ** 2).sum(0))
 def room(b, w): return b + w * np.stack([fftconvolve(b[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
 M, S = room(M, .24), room(S, .26); fd = np.clip((DUR - np.arange(N) / SR) / 1.0, 0, 1)[:, None]
