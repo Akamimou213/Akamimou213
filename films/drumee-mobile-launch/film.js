@@ -154,11 +154,11 @@ const SCENE = [
     A.seg.forEach((s, i) => { const u = sp(t, 19.05 + i * .055, 300, 20), f = Math.max(0, t - cut - (8 - i) * .035 - .02); s.position.set(q.x, yb - f * f * 22, s.z0); s.rotation.set(f * (i % 2 ? 3 : -2.4), 0, f * (i % 3 - 1) * 2); s.scale.setScalar(Math.max(.001, u)); s.visible = t > 19.03 + i * .055 && s.position.y > -.5; });
     A.isl.position.set(0, yb - .62, zEnd); const sl = eio(t, 19.5, 20.15), bk = eio(t, cut - .32, cut + .02); A.bf.position.set(q.x, yb + .1 + .76 + Math.sin((sl - bk) * Math.PI) * .25, lerp(PT / 2 + 1.0, zEnd - .1, sl * (1 - bk))); A.bf.rotation.y = .35 * (sl - bk); A.bf.visible = t > 19.3; if (t > cut) { const f = E.outCubic(inv(cut, cut + .35, t)); A.bf.position.y += f * 1.4; A.bf.position.z = lerp(PT / 2 + 1.0, PT / 2 + .6, f); }
     if (t > 19.3) { pose(A.m6, A.bf.position.x, A.bf.position.y + .76, A.bf.position.z - .25, bump(t, 20.15, .15), A.bf.rotation.y + .1, (sl - bk > .02 && sl - bk < .98) ? -.12 : 0); } else A.m6.visible = false; wink(A.m6, t, 21.5); A.mir6.forEach(f => f());
-    say(A.bw1, t, 18.75, 20.5, pick(0, -.5), pick(.77, .4), pick(12, 30), pick(.72, .42)); say(A.bw2, t, 20.7, 21.85, pick(0, -.5), pick(.77, .4), pick(12, 30), pick(.6, .34)); return A.bp.screen;
+    say(A.bw1, t, 18.75, 20.5, pick(0, -.5), pick(.77, .4), pick(12, 11), pick(.72, .42)); say(A.bw2, t, 20.7, 21.85, pick(0, -.5), pick(.77, .4), pick(12, 11), pick(.6, .34)); return A.bp.screen;
   },
   t => {
     SETS.tower.visible = true; const T = Math.max(0, t - OUT); [A.w1a, A.w1b, A.w2, A.we, A.wg, A.ws, A.mas].forEach(m => m.visible = false); A.pen.visible = false; A.cup.visible = true; A.cup.position.y = 0; A.cup.rotation.z = 0; light('ink', v3(-.6, .75, .75), v3(0, 5, 0), 17, v3(.8, .3, -1));
-    look(lerp(pick(7, 11), pick(2.5, 6), E.outCubic(inv(0, 4, T))), lerp(8.5, 6.8, E.outCubic(inv(0, 4, T))), pick(44, 34) - T * .6, pick(0, 3.6), pick(6.2, 5.4), 0, pick(34, 36));
+    look(lerp(pick(7, 11), pick(2.5, 6), E.outCubic(inv(0, 4, T))), lerp(8.5, 6.8, E.outCubic(inv(0, 4, T))), pick(44, 40) - T * .6, pick(0, 4.2), pick(6.2, 6.5), 0, pick(34, 36));
     const land = 23.4; if (t > land - .5) pose(A.mas, 0, PH + drop(t, land, .42) * 14 - .02, 0, bump(t, land, .22), .1 + .12 * Math.sin(T * 1.6)); wink(A.mas, t, 25.2);
     say(A.we, t, 23.75, 99, pick(0, .5), pick(.74, .42), pick(46, 30), pick(.6, .36)); say(A.wg, t, 24.3, 99, pick(0, .5), pick(-.56, -.14), pick(26, 30), pick(.66, .36)); say(A.ws, t, 24.5, 99, pick(0, .5), pick(-.645, -.3), pick(26, 30), pick(.52, .28)); A.mir1.forEach(f => f()); return A.tower.screen;
   },
