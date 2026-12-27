@@ -1,0 +1,4 @@
+#!/bin/bash
+# contact sheet with times: ./sheet.sh <dir> <columns> <out.png> [width]
+W=${4:-600}; n=$(ls "$1"/*.png | wc -l); R=$(( (n + $2 - 1) / $2 )); i=0; rm -rf "$1/l"; mkdir "$1/l"; for f in "$1"/*.png; do b=$(basename "$f" .png); ffmpeg -nostdin -y -loglevel error -i "$f" -vf "scale=$W:-2,drawtext=text='$b':x=6:y=6:fontsize=18:fontcolor=white:box=1:boxcolor=black@0.7" "$1/l/$(printf %03d $i).png"; i=$((i+1)); done
+ffmpeg -nostdin -y -loglevel error -i "$1/l/%03d.png" -vf "tile=$2x$R:padding=4" -frames:v 1 "$3"
