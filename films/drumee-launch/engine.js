@@ -4,7 +4,7 @@ const FPS = +(new URLSearchParams(location.search).get('fps') || 30);
 const { clamp, lerp, inv, E, spring, track, hash, mixHex } = Motion, T3 = THREE;
 const Q = new URLSearchParams(location.search), [W, H] = (Q.get('size') || '1080x1920').split('x').map(Number), V = H > W, SS = +(Q.get('ss') || 1);
 const cv = document.getElementById('c'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-const R = new T3.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(W * SS, H * SS, false);
+const R = new T3.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(W * SS, H * SS, false);
 R.toneMapping = T3.NeutralToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFShadowMap;
 const S = new T3.Scene(), cam = new T3.PerspectiveCamera(30, W / H, .05, 400);
 const sp = (t, t0, k = 170, d = 20) => spring(t - t0, k, d), eio = (t, a, b) => E.inOutCubic(inv(a, b, t)), v3 = (x, y, z) => new T3.Vector3(x, y, z);
