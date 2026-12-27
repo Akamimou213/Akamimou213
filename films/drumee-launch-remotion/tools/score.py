@@ -76,8 +76,8 @@ def groove(t0, t1, lead=1., drums=1.):
         if e in (0, 3, 6, 8, 11, 14): put(M, bass(r0 + (12 if e in (6, 14) else 0), .3), t, .46)
         if e in A: put(M, pluck(ch[(e * 3 + i // 16) % 4] + 12, .5), t, .20 * lead, .5 * (-1) ** e); put(M, keys(ch[(e + 1) % 4], .7), t, .11 * lead, -.3)
         if e == 0: put(M, pad([r0 + 12] + ch, 2.05, .03, 3300), t, .30)
-put(D, crash(), 29, .42); H(29, .9); groove(29, 35); groove(35, 39.5, 1.2)
-for i, m in enumerate((74, 78, 81, 78, 83, 86)): put(M, keys(m, 1.3), 31 + i * .75, .24, .2 * (-1) ** i); put(M, pluck(m + 12, .5), 31 + i * .75, .16); H(31 + i * .75, .3)
+put(D, crash(), 29, .42); H(29, .9); groove(29, 37); groove(37, 39.5, 1.3)
+for i, m in enumerate((74, 78, 81, 78, 83, 86)): put(M, keys(m, 1.3), 31 + i, .24, .2 * (-1) ** i); put(M, pluck(m + 12, .5), 31 + i, .16); H(31 + i, .3)
 for i in range(8): put(D, clap(), 38.5 + i * .125, .08 + .03 * i)
 put(D, crash(), 39.5, .25)
 # 40: playful, room for the joke
@@ -116,14 +116,23 @@ for n, t in enumerate((10, 10.75, 11.5, 12.25, 13)): put(S, whoosh(.36, 900, 380
 for n, t in enumerate((14.0, 14.5, 15.0, 15.25, 15.5, 15.75, 15.88, 16.0, 16.12, 16.25, 16.37, 16.5)): put(S, paper(), t, 1.0, .3); put(S, tom(75), t, .5); put(S, pluck(78 + n, .25), t, .24, .3); put(S, bub(500 + 40 * n), t - .08, .25)
 for n in range(26): put(S, bub(500 + 22 * n, 1.6, .06), 16.78 + n * .062, .16, .8 * (-1) ** n)
 for n in range(20): put(S, tick(1900 - 45 * n), 18.62 + n * .042, .30, .7 * (-1) ** n)
+for n in range(14): put(S, bub(900 - 40 * n, .5, .06), 20.52 + n * .018, .16, .6 * (-1) ** n)
+for q in (-.5, .5): put(S, bub(380, 1.6), 20.8, .3, q)
 for n in range(14): put(S, bub(480 + 40 * n, 1.6, .08), 24.66 + n * .12, .26, .6 * (-1) ** n)
 for n in range(16): put(S, bub(1500 - 40 * n, .6, .07), 26.45 + n * .028, .26, .4 * (-1) ** n)
 put(S, whoosh(.55, 2600, 300, False), 27.45, .35); put(S, bub(360, 2.6, .16), 28.14, .6, .3); put(S, tick(1800), 28.46, .3, .3); put(S, whoosh(.5, 300, 5000), 28.6, .3)
 for n in range(6): put(S, pluck([62, 66, 69, 74, 78, 81][n], .5), 29.14 + n * .055, .32, -.5 + n * .2)
 put(S, bub(1100, .45, .28), 29.6, .3, .5); put(S, tom(120), 29.92, .4, .5); put(S, whoosh(.5, 500, 5200), 30.55, .3)
-for n in range(6): t = 31 + n * .75; put(S, whoosh(.24, 900, 4200, False), t - .1, .30, .3); put(S, tick(1500), t, .5, .3); put(S, bub(560 + 70 * n), t + .08, .4, .3)
-put(S, whoosh(.7, 300, 4200, False), 35.5, .34); put(S, whoosh(2.4, 260, 2400, False), 36.0, .16); put(S, whoosh(.45, 700, 5000), 38.35, .3)
-for n in range(16): put(S, bub(520 + 45 * n, 1.7, .07), 38.58 + n * .022, .22, .6 * (-1) ** n)
+tap = lambda t, g=1.: (put(S, tick(1250), t, .75 * g, .3), put(S, np.sin(tau * 210 * T(.07)) * np.exp(-T(.07) * 60), t, .6 * g, .3))   # a fingertip on glass
+for t in (31.05, 31.72, 32.03, 33.76, 34.05, 34.7, 35.7, 36.05): tap(t)
+for n in range(12): put(S, tick(2100 + 90 * (n % 4)), 30.57 + n * .034, .20, .3)                                     # typing
+put(S, whoosh(.28, 700, 5200, False), 31.07, .34, .2); put(S, bub(640, 1.9), 31.1, .5, .2)                          # sent
+put(S, whoosh(.24, 2600, 700, False), 31.74, .28, .3); put(S, whoosh(.4, 500, 3600, False), 32.1, .32, .1); put(S, bub(880, 1.5), 32.46, .45)                # shared
+for m, d in ((88, 0), (93, .085)): put(S, keys(m, .9), 33.0 + d, .42, .2)                                           # the answer
+put(S, whoosh(.2, 900, 3600, False), 33.78, .26, .3); put(S, bub(700, 1.6), 34.12, .5, .1); put(S, whoosh(.26, 400, 2400, False), 34.72, .28, .3)
+put(S, tom(150), 35.14, .7, .2); put(S, pluck(83, .4), 35.14, .3, .2); put(S, whoosh(.3, 400, 4200, False), 35.72, .32, .2); put(S, bub(520, 1.9), 36.07, .5, .2)
+put(S, whoosh(.7, 300, 4200, False), 36.7, .34); put(S, whoosh(1.9, 260, 2400, False), 36.9, .16); put(S, whoosh(.45, 700, 5000), 38.5, .3)
+for n in range(16): put(S, bub(520 + 45 * n, 1.7, .07), 38.72 + n * .018, .22, .6 * (-1) ** n)
 put(S, whoosh(.5, 400, 4600), 39.5, .3); put(S, tom(90), 41.05, .6, .3); put(S, bub(300, 1.6), 41.05, .4, .3)
 for n, t in enumerate((42.25, 42.5, 42.75, 43.0, 43.25, 43.5, 43.75, 44.0, 44.12, 44.25)): put(S, tom(85 + 9 * n), t + .32, .55, .5 * (-1) ** n); put(S, pluck([74, 76, 78, 81, 83, 86, 88, 90, 93, 95][n], .3), t + .32, .22, .5 * (-1) ** n)
 put(S, whoosh(.55, 4200, 250, False), 44.6, .36)

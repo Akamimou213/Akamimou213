@@ -58,7 +58,7 @@ const MARK = "M13.8633 0C18.4888 0 21.014 2.05739 24.458 5.33105C24.458 5.33105 
 
 /** the Drumee mascot. sq: squash (+) or stretch (-), look: where the eyes go, lid: 0 open to 1 shut */
 export const Mas: React.FC<{ w?: number; sq?: number; look?: [number, number]; lid?: number; happy?: boolean; ring?: boolean; id?: string }> = ({ w = 200, sq = 0, look = [0, 0], lid = 0, happy, ring = true, id = "m" }) => (
-  <svg width={w} height={(w * 62) / 73} viewBox="-6 -6 73 62" style={{ display: "block", overflow: "visible", transform: `scale(${1 + sq * 0.5},${1 - sq * 0.5})`, transformOrigin: "50% 90%", filter: "drop-shadow(0 18px 20px rgba(50,40,160,.32))" }}>
+  <svg width={w} height={(w * 62) / 73} viewBox="-6 -6 73 62" style={{ display: "block", overflow: "visible", transform: `scale(${1 + sq * 0.5},${1 - sq * 0.5})`, transformOrigin: "50% 90%", filter: "drop-shadow(0 18px 20px rgba(22,20,40,.22))" }}>
     <defs>
       <linearGradient id={id + "g"} x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stopColor="#8A83FF" /><stop offset=".45" stopColor="#5950FF" /><stop offset="1" stopColor="#3B34B8" /></linearGradient>
       <radialGradient id={id + "h"} cx=".3" cy=".16" r=".5"><stop offset="0" stopColor="#fff" stopOpacity=".6" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
@@ -71,7 +71,7 @@ export const Mas: React.FC<{ w?: number; sq?: number; look?: [number, number]; l
 );
 export const FACES = ["bob", "mina", "petit", "alice", "minh", "lucas", "kim", "brenda", "julie"];
 export const Face: React.FC<{ n: number; d?: number; gray?: number }> = ({ n, d = 150, gray = 0 }) => (
-  <div style={{ width: d, height: d, borderRadius: "50%", border: `${d * 0.045}px solid #fff`, boxShadow: "0 22px 40px -12px rgba(50,40,160,.45), 0 0 0 1px rgba(89,80,255,.10)", overflow: "hidden", background: "#ddd", filter: gray ? `grayscale(${gray})` : undefined }}>
+  <div style={{ width: d, height: d, borderRadius: "50%", border: `${d * 0.045}px solid #fff`, boxShadow: "0 22px 40px -12px rgba(22,20,40,.28), 0 0 0 1px rgba(22,20,40,.06)", overflow: "hidden", background: "#ddd", filter: gray ? `grayscale(${gray})` : undefined }}>
     <Img src={staticFile(`faces/${FACES[n % 9]}.jpg`)} style={{ width: "104%", height: "104%", marginLeft: "-2%", marginTop: "-2%", display: "block" }} /></div>
 );
 export const IC: Record<string, [string, string, string]> = {
@@ -80,21 +80,21 @@ export const IC: Record<string, [string, string, string]> = {
   meet: ["#FF9455", "#C2470F", "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"], cal: ["#A09AFF", "#5950FF", "M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18"],
 };
 export const Tile: React.FC<{ n: string; d?: number }> = ({ n, d = 120 }) => (
-  <div style={{ width: d, height: d, borderRadius: d * 0.27, background: `linear-gradient(180deg,${IC[n][0]},${IC[n][1]})`, display: "grid", placeItems: "center", boxShadow: `0 ${d * 0.2}px ${d * 0.36}px -${d * 0.09}px rgba(50,40,160,.5), inset 0 ${d * 0.018}px ${d * 0.012}px rgba(255,255,255,.55)` }}>
+  <div style={{ width: d, height: d, borderRadius: d * 0.27, background: `linear-gradient(180deg,${IC[n][0]},${IC[n][1]})`, display: "grid", placeItems: "center", boxShadow: `0 ${d * 0.2}px ${d * 0.36}px -${d * 0.09}px rgba(22,20,40,.30), inset 0 ${d * 0.018}px ${d * 0.012}px rgba(255,255,255,.55)` }}>
     <svg viewBox="0 0 24 24" width={d * 0.54} fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={IC[n][2]} /></svg></div>
 );
 /** a piece cut out of a real app screen */
-export const Piece: React.FC<{ src: string; w: number; r?: number; glow?: string }> = ({ src, w, r = 24, glow = "rgba(50,40,160,.5)" }) => (
-  <Img src={staticFile(`app/${src}.png`)} style={{ width: w, display: "block", borderRadius: r, boxShadow: `0 44px 70px -20px ${glow}, 0 0 0 1px rgba(89,80,255,.12)`, background: "#fff" }} />
+export const Piece: React.FC<{ src: string; w: number; r?: number; glow?: string }> = ({ src, w, r = 24, glow = "rgba(22,20,40,.30)" }) => (
+  <Img src={staticFile(`app/${src}.png`)} style={{ width: w, display: "block", borderRadius: r, boxShadow: `0 44px 70px -20px ${glow}, 0 0 0 1px rgba(22,20,40,.07)`, background: "#fff" }} />
 );
 /** a rounded slab with real thickness, seen in 3D. Lying down it is the table, standing up with a bezel it is the phone */
 export const Slab: React.FC<{ w: number; h: number; r: number; d: number; bezel?: number; top?: string; shine?: number; back?: boolean; children?: React.ReactNode }> = ({ w, h, r, d, bezel = 0, top = "#fff", shine, back, children }) => {
   const N = 9, phone = bezel > 1;
   return (
     <div style={{ position: "relative", width: w + 2 * bezel, height: h + 2 * bezel, transformStyle: "preserve-3d" }}>
-      <div style={{ position: "absolute", inset: -70, transform: `translateZ(${-d - 26}px)`, background: "radial-gradient(closest-side,rgba(60,50,180,.42) 40%,rgba(60,50,180,0))" }} />
+      <div style={{ position: "absolute", inset: -70, transform: `translateZ(${-d - 26}px)`, background: "radial-gradient(closest-side,rgba(22,20,40,.26) 40%,rgba(22,20,40,0))" }} />
       {Array.from({ length: N }, (_, n) => { const u = n / (N - 1), e = Math.max(0, Math.abs(u - 0.5) * 2 - 0.5), q = e * e * (phone ? 9 : 5); return (
-        <div key={n} style={{ position: "absolute", inset: q, borderRadius: r + bezel - q, transform: `translateZ(${(u - 1) * d}px)`, background: phone ? `linear-gradient(100deg,#8d88b8 0%,#f6f5ff ${14 + u * 6}%,#a29dcc 30%,#d6d3f0 55%,#7d78a8 80%,#efeeff 100%)` : `linear-gradient(90deg,#7F78FF,#5950FF 50%,#433CC5)` }} />); })}
+        <div key={n} style={{ position: "absolute", inset: q, borderRadius: r + bezel - q, transform: `translateZ(${(u - 1) * d}px)`, background: phone ? `linear-gradient(100deg,#8b8b93 0%,#f5f5f7 ${14 + u * 6}%,#a5a5ad 30%,#dcdce2 55%,#7c7c85 80%,#f0f0f3 100%)` : n > 5 ? "#5950FF" : "#4A42DD" }} />); })}
       {phone && back ? <div style={{ position: "absolute", inset: 0, transform: `translateZ(${-d - 3}px) rotateY(180deg)`, backfaceVisibility: "hidden", borderRadius: r + bezel, background: "linear-gradient(150deg,#8079FF,#4038BC)", display: "grid", placeItems: "center" }}><Mas w={w * 0.4} ring={false} id="bk" /></div> : null}
       {phone ? <div style={{ position: "absolute", inset: 1, borderRadius: r + bezel, background: "#08070f", transform: "translateZ(3px)", opacity: Math.min(1, bezel / 5) }} /> : null}
       <div style={{ position: "absolute", left: bezel, top: bezel, width: w, height: h, borderRadius: r, overflow: "hidden", transform: "translateZ(7px)", background: top }}>{children}
