@@ -13,3 +13,9 @@ public/app
 .agents
 .claude
 skills-lock.json
+
+# Stock portraits from the Drumee app and site pictures
+public/faces
+public/audio/vo.wav
+public/audio/mix.wav
+out

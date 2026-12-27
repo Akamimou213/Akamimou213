@@ -1,0 +1,6 @@
+// Quick check frames. Usage: node tools/stills.cjs <outdir> <scale> t1 t2 ...   or a:b:step
+const { bundle } = require('@remotion/bundler'), { selectComposition, renderStill, openBrowser } = require('@remotion/renderer'), path = require('path'), fs = require('fs');
+(async () => { const [out, sc, ...ts] = process.argv.slice(2), T = ts.flatMap((s) => { if (!s.includes(':')) return [+s]; const [a, b, d] = s.split(':').map(Number), r = []; for (let t = a; t <= b + 1e-6; t += d) r.push(+t.toFixed(3)); return r; });
+  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true }); const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
+  const bs = await Promise.all([0, 1, 2, 3].map(() => openBrowser('chrome', { browserExecutable: process.env.CB || undefined }))), composition = await selectComposition({ serveUrl, id: 'Film', puppeteerInstance: bs[0] }); let i = 0;
+  await Promise.all(bs.map(async (b) => { while (i < T.length) { const t = T[i++]; await renderStill({ serveUrl, composition, frame: Math.min(3599, Math.round(t * 60)), output: path.join(out, t.toFixed(2).padStart(5, '0') + '.jpeg'), imageFormat: 'jpeg', scale: +sc, puppeteerInstance: b, logLevel: 'error', onBrowserLog: (l) => l.type === 'error' && console.log(t, l.text.slice(0, 300)) }); } await b.close({ silent: true }); })); })();
