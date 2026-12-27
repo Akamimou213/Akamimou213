@@ -45,3 +45,18 @@ python3 -I ../../.claude/skills/motion-reel/scripts/master.py out/audio.wav out/
 
 `film.js` holds the set, light, camera and timing. Screens are plain images in `assets/app/`, so a new design is a file swap.
 The app screens in `assets/app/` stay out of git.
+
+## Dropped draft: `draft-voice.html`
+
+A second, voice-led version of this film. **The concept (renting an office from five landlords) was rejected and must not be delivered.**
+The code stays because parts of it are reusable:
+
+| File | Reuse |
+|---|---|
+| `vo.py`, `vo.js`, `assets/vo/` | cut a recorded take into phrases, place them on the film's timeline, get a time for every word |
+| `scenes.js` (`CARDS`, `setType`, `type`) | headlines whose words arrive exactly when they are spoken |
+| `stage.js` | phone, interface slabs, light, camera, mascot |
+| `scenes.js` (`dive`, `through`, `rush`) | even zoom through an opening into the next scene |
+| `score-voice.py` | music and effects written to sit under a voice |
+
+Preview a frame (needs the app screens, which are not in the repository): `PAGE=draft-voice.html node r3.cjs stills 540x960 out/check 22.9`
