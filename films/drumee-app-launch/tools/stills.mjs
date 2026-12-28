@@ -9,7 +9,7 @@ const exe = process.env.CHROME || (fs.existsSync('/opt/pw-browsers/chromium') ? 
 const o = {browserExecutable: exe, chromeMode: process.env.MODE || 'chrome-for-testing', chromiumOptions: {gl: process.env.GL === 'none' ? null : process.env.GL || 'swangle'}, logLevel: 'error'};
 const b = await openBrowser('chrome', o);
 const list = ts.length ? ts : ['0'];
-let n = 0; const work = async () => { while (n < list.length) { const t = list[n++]; const p = id === 'Film' ? {times: [Number(t)]} : {}; const c = await selectComposition({...o, serveUrl, id: id === 'Film' ? 'Sub' : id, inputProps: p, puppeteerInstance: b}); await renderStill({...o, serveUrl, composition: c, inputProps: p, scale: Number(scale), frame: 0, output: path.join(out, `${Number(t).toFixed(2).padStart(5, '0')}.png`), puppeteerInstance: b, onBrowserLog: (l) => l.type === 'error' && console.log(t, l.text)}); } };
+let n = 0; const work = async () => { while (n < list.length) { const t = list[n++]; const p = id === 'Film' ? {times: [Number(t)]} : id === 'Scene' ? {i: Number(t)} : {}; const c = await selectComposition({...o, serveUrl, id: id === 'Film' ? 'Sub' : id, inputProps: p, puppeteerInstance: b}); await renderStill({...o, serveUrl, composition: c, inputProps: p, scale: Number(scale), frame: 0, output: path.join(out, `${Number(t).toFixed(2).padStart(5, '0')}.png`), puppeteerInstance: b, onBrowserLog: (l) => l.type === 'error' && console.log(t, l.text)}); } };
 await Promise.all([work(), work(), work(), work()]);
 await b.close({silent: true}); console.log('ok', list.length);
 process.exit(0);
