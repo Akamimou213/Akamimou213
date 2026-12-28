@@ -1,0 +1,15 @@
+// r3.cjs stills <WxH> <outdir> t...   |   r3.cjs video <WxH> <from> <to> <out.mp4>     (WebGL on SwiftShader)
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { spawn } = require('child_process'), http = require('http');
+const FPS = +(process.env.FPS || 30), SS = process.env.SS || 1;
+const [mode, size, ...a] = process.argv.slice(2), [w, h] = size.split('x').map(Number), root = path.resolve(__dirname, '../..');
+const MT = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MT[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0, '127.0.0.1'); await new Promise(r => srv.on('listening', r));
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] }), p = await b.newPage({ viewport: { width: w, height: h } });
+  p.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text()) && console.error(m.text())); p.on('pageerror', e => { console.error(e.stack); process.exit(1); });
+  await p.goto(`http://127.0.0.1:${srv.address().port}/films/drumee-mobile-launch/${process.env.PAGE || "index.html"}?size=${size}&fps=${FPS}&ss=${SS}`); await p.waitForFunction('window.ready===true', null, { timeout: 90000 });
+  const fr = async (i, type = 'jpeg') => { const d = await p.evaluate(([i, type]) => { window.renderFrame(i); return document.getElementById('c').toDataURL('image/' + type, .97); }, [i, type]); return Buffer.from(d.split(',')[1], 'base64'); };
+  if (mode === 'stills') { const [o, ...ts] = a; fs.mkdirSync(o, { recursive: true }); for (const t of ts) { const t0 = Date.now(); fs.writeFileSync(`${o}/${(+t).toFixed(2).padStart(6, '0')}.png`, await fr(Math.round(t * FPS), 'png')); console.log(t, Date.now() - t0, 'ms'); } }
+  else { const [f, to, out] = [+a[0], +a[1], a[2]], ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', out], { stdio: ['pipe', 'inherit', 'inherit'] }); const t0 = Date.now(); for (let i = f; i < to; i++) { const d = await fr(i); if (!ff.stdin.write(d)) await new Promise(r => ff.stdin.once('drain', r)); if ((i - f) % 60 === 0) console.error(out, i - f, '/', to - f, ((Date.now() - t0) / (i - f + 1)).toFixed(0), 'ms'); } ff.stdin.end(); await new Promise(r => ff.on('close', r)); }
+  await b.close(); srv.close();
+})();
