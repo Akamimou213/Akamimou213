@@ -36,7 +36,7 @@ export const Hook: React.FC<{t: number}> = ({t}) => {
           <span style={{display: 'inline-block', opacity: t >= 6.64 ? 1 : 0, transform: `translateY(${(1 - spring(t, 6.64, 240, 23)) * 80}px)`}}>{[...'scattered'].map((l, i) => <span key={i} style={{display: 'inline-block', transform: scat(i), color: mix(VIO, INK, (t - 6.7 - i * 0.03) / 0.35)}}>{l}</span>)}</span>
         </div>
       )}
-      <Piece i={0} t={t} t0={5.56} x={370} y={208} from={[760, 400]} rot={-5} w={540} app="files"><span style={T1}>Homepage design.pdf</span><span style={T2}>Shared by link, 3 versions</span></Piece>
+      <Piece i={0} t={t} t0={5.56} x={370} y={208} from={[760, 400]} rot={-5} w={540} app="files"><span style={T1}>Homepage design.pdf</span><span style={T2}>Shared by link</span></Piece>
       <Piece i={1} t={t} t0={5.86} x={1520} y={226} from={[1160, 400]} rot={4} w={625} app="chat"><span style={T1}>Can we make the logo bigger?</span><span style={T2}>Sent in a group chat</span></Piece>
       <Piece i={2} t={t} t0={6.5} x={350} y={866} from={[760, 700]} rot={5} w={520} app="mail"><span style={T1}>Re: Homepage design</span><span style={T2}>Buried in the inbox</span></Piece>
       <Piece i={3} t={t} t0={6.86} x={968} y={938} from={[960, 740]} rot={-3} w={540} app="task"><span style={{...T1, display: 'flex', alignItems: 'center', gap: 14}}><span style={{width: 34, height: 34, borderRadius: 9, boxShadow: 'inset 0 0 0 3px #B9B6D6', display: 'inline-block'}} />Finalize homepage copy</span></Piece>
