@@ -6,6 +6,7 @@ export const map = (v: number, a: number, b: number, c: number, d: number) => le
 
 export const E = {
   inQuad: (u: number) => u * u,
+  inOutQuad: (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2),
   inCubic: (u: number) => u ** 3,
   inQuart: (u: number) => u ** 4,
   outCubic: (u: number) => 1 - (1 - u) ** 3,
