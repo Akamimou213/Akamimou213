@@ -64,7 +64,7 @@ const Actor: React.FC<{t: number}> = ({t}) => {
   const violet = (t >= DROP && t < 12.62) || (t >= HIT2 && t < 43.9) ? 1 : 0, outline = t < 13 ? 1 - inv(12.44, 12.62, t) : violet * (1 - inv(43.62, 43.9, t));
   void g;
   const fl = inv(LAND + 0.06, LAND + 0.34, t);
-  return <Mascot {...p} x={x} y={y} look={[lx * (1 - fl), ly * (1 - fl)]} blink={blinkAt(t, [9.7, 10.7, 13.3, 15.3, 18.3, 19.5, 21.6, 22.2, 26.1, 28.9, 30.9, 33.2, 36.9, 38.3, 39.3, 41.7, 42.6, 46.8, 48.6, 50.2])} outline={outline} flat={fl} shadow={t > 49 ? 0 : 0.75 * (1 - p.air) * (t < 12.6 && t > DROP ? 0.5 : 1)} opacity={1 - inv(LAND + 0.4, LAND + 0.56, t)} />;
+  return <Mascot {...p} x={x} y={y} look={[lx * (1 - fl), ly * (1 - fl)]} blink={blinkAt(t, [9.7, 10.7, 13.3, 15.3, 18.3, 19.5, 21.6, 22.2, 26.1, 28.9, 30.9, 33.2, 36.9, 38.3, 39.3, 41.7, 42.6, 46.8, 48.6, 50.2])} outline={outline} flat={fl} shadow={t > 49 ? 0 : 0.75 * (1 - p.air) * (t < 12.6 && t > DROP ? 0.5 : 1)} opacity={1 - inv(LAND + 0.48, LAND + 0.6, t)} />;
 };
 
 // words that fly into the phone and turn into messages
@@ -83,7 +83,7 @@ export const Film: React.FC<{t: number; sound?: boolean}> = ({t}) => {
         <Hook t={t} />
         {drop > 0 && <div style={{position: 'absolute', left: 960 - 300 * drop, top: 640 - 34 * drop, width: 600 * drop, height: 68 * drop, borderRadius: '50%', background: 'rgba(38,28,120,.42)', filter: 'blur(16px)', opacity: drop}} />}
         {f1 && t < OUT1[0] && <Field t={t} t0={DROP} at={[960, 600]} rect={f1}><Meet t={t} rect={f1} /></Field>}
-        {f1 && t >= OUT1[0] && <Phone g={{...g, w: f1.w, h: f1.h, r: f1.r}} raw bg="#5950FF"><div style={{position: 'absolute', inset: 0, background: VIOLET}}><Meet t={t} rect={f1} /></div></Phone>}
+        {f1 && t >= OUT1[0] && <Phone g={{...g, x: f1.x + f1.w / 2, y: f1.y + f1.h / 2, w: f1.w, h: f1.h, r: f1.r}} raw bg="#5950FF"><div style={{position: 'absolute', inset: 0, background: VIOLET}}><Meet t={t} rect={f1} /></div></Phone>}
         <PhoneA t={t} />
         <FlyIn t={t} words="Your team" times={[12.42, 12.64]} x={1556} y={430} who={['julie', 'lucas']} to={project(rigA(14), 250, 220).slice(0, 2) as [number, number]} go={13.66} />
         <FlyIn t={t} words="Your clients" times={[13.12, 13.42]} x={364} y={430} who={['brenda']} to={project(rigA(14), 180, 345).slice(0, 2) as [number, number]} go={13.8} />

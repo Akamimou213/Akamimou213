@@ -39,9 +39,12 @@ export const hops = (t: number, chain: Hop[]): Pose & {air: number} => {
   const y = (i ? lerp(p.y, h.y, e) : h.y) - (i ? h.arc * 4 * u * (1 - u) : 0);
   const amp = h.hit ?? 0.22;
   let sq = ring(t, h.t, amp, 22, 8.5);
-  if (n) sq += 0.2 * Math.sin(Math.PI * inv(n.t - n.d - 0.16, n.t - n.d + 0.03, t));
+  // the crouch before a jump carries over into the first frames of the air, so the shape never pops
+  const crouch = (off: number) => 0.2 * Math.sin(Math.PI * inv(off - 0.16, off + 0.05, t));
+  if (n) sq += crouch(n.t - n.d);
+  if (i) sq += crouch(h.t - h.d);
   const vy = i && u > 0 && u < 1 ? (h.y - p.y - h.arc * 4 * (1 - 2 * u)) / h.d : 0;
-  if (u > 0 && u < 1 && i) sq -= clamp(Math.abs(vy) / 9000, 0, 0.2);
+  if (u > 0 && u < 1 && i) sq -= clamp(Math.abs(vy) / 9000, 0, 0.2) * inv(0, 0.05, t - (h.t - h.d));
   const vx = i && u > 0 && u < 1 ? (h.x - p.x) / h.d : 0;
   return {x, y, w, sq, rot: clamp(vx / 160, -16, 16) * Math.sin(Math.PI * u), air: i ? 4 * u * (1 - u) : 0};
 };
