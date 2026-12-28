@@ -18,3 +18,6 @@ appfound/growth-plan/out/
 
 # App screens exported from the private design file
 films/drumee-mobile-launch/assets/app/
+
+# Remotion agent skills: no licence file in their repository, so they are not republished here. Restore them with: npx skills add remotion-dev/skills -a claude-code -y
+.claude/skills/remotion-*/
