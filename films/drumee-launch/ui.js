@@ -1,5 +1,5 @@
 // The Drumee app, rebuilt from its own design file and drawn live: 430 x 932 points at 3x. Pure function of time.
-const K = 3, UW = 430, UH = 932, UC = document.createElement('canvas'); UC.width = UW * K; UC.height = UH * K; const u = UC.getContext('2d');
+const K = window.UIK || 3, UW = 430, UH = 932, UC = document.createElement('canvas'); UC.width = UW * K; UC.height = UH * K; const u = UC.getContext('2d');
 const C = { ink: '#0F1011', mute: '#5D5B7D', soft: '#8583A0', ind: '#433CC5', vio: '#5950FF', line: '#E2E1EC', tile: '#F5F6F7', chat: '#EEEDF5', kb: '#D9DAE5', blue: '#2563EB', red: '#C8203F', lav: '#E7E5FF', ok: '#17803F' };
 const T_ = {}; const txt = (s, x, y, size, wt = 450, c = C.ink, al = 'left', ls = -.01) => { u.font = `${wt} ${size}px Geist`; u.letterSpacing = `${ls * size}px`; u.textAlign = al; u.textBaseline = 'alphabetic'; u.fillStyle = c; u.fillText(s, x, y); };
 const wid = (s, size, wt = 450, ls = -.01) => { u.font = `${wt} ${size}px Geist`; u.letterSpacing = `${ls * size}px`; return u.measureText(s).width; };
