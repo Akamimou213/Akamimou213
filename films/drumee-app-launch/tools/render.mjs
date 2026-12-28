@@ -18,6 +18,6 @@ const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts'), publicD
 const o = {browserExecutable: HS, chromeMode: 'headless-shell', chromiumOptions: {gl: 'swangle'}, logLevel: 'error'};
 const inputProps = {times}, composition = await selectComposition({...o, serveUrl, id: 'Sub', inputProps});
 const t0 = Date.now(); let last = 0;
-await renderMedia({...o, serveUrl, composition, inputProps, codec: 'h264', pixelFormat: 'yuv444p', colorSpace: 'bt709', crf: blur === 'blur' ? 6 : 16, x264Preset: 'veryfast', imageFormat: 'jpeg', jpegQuality: 100, scale: Number(scale), concurrency: 4, muted: true, outputLocation: out,
+await renderMedia({...o, serveUrl, composition, inputProps, codec: 'h264', pixelFormat: 'yuv444p', colorSpace: 'bt709', crf: blur === 'blur' ? 6 : 16, x264Preset: 'veryfast', imageFormat: 'jpeg', jpegQuality: 100, scale: Number(scale), concurrency: Number(process.env.C ?? 4), muted: true, outputLocation: out,
   onProgress: ({renderedFrames}) => { if (renderedFrames - last >= 400) { last = renderedFrames; console.log(`${renderedFrames}/${times.length} ${((Date.now() - t0) / 1000).toFixed(0)}s`); } }});
 console.log('done', times.length, ((Date.now() - t0) / 1000).toFixed(0) + 's'); process.exit(0);

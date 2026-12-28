@@ -12,7 +12,7 @@
 | 12.3 | Your team and your clients, together in one place. | The words fly into the phone and become messages in one workspace |
 | 16 | Open a file, and the whole conversation is right there with it. | A file leaves the phone with its comments attached |
 | 20.5 | Your email comes in here too. | New mail drops into the inbox |
-| 22.8 | Turn any message into a task, so everyone knows who's on it, and when it's due. | Message, task card, board, person, date, calendar |
+| 22.8 | Any message becomes a task, so everyone knows who's on it, and when it's due. | Message, task card, board, person, date, calendar |
 | 28.2 | And when you need to talk, start the meeting from the same chat. | "Join meeting" opens into the call |
 | 32.4 | Now, those sixty seats? Drumee is one price for your whole team. Hire more people, and the price stays the same. | The 60 seats return and fold into one price; three people join, the price does not move |
 | 40.3 | Your clients trust you with their data. Here it's encrypted, and you decide who gets in, what they can do, and when their access ends. | The words get encrypted; then the real sharing controls, one per phrase |

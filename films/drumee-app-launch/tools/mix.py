@@ -4,15 +4,17 @@ import re, subprocess, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, sosfiltfilt
 SR = 48000; src = open('src/lib/cues.ts').read()
 DROP = float(re.search(r'DROP = ([\d.]+)', src).group(1)); DUR = float(re.search(r'DURATION = ([\d.]+)', src).group(1))
-VOICE = [tuple(map(float, m)) for m in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+)\]', src.split('VOICE')[1])]
+VOICE = [tuple(map(float, m)) for m in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+)\]', src.split('VOICE:')[1].split('];')[0])]
+LINE = [tuple(map(float, m)) for m in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+)\]', src.split('TASK_LINE:')[1])]
 N = int(DUR * SR); T = np.arange(N) / SR
 def load(p, ch=2):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(r, np.float32).reshape(-1, ch).astype(np.float64)
 db = lambda v: 10 ** (v / 20)
 # --- voice: cut phrase by phrase, short fades, gentle low cut, levelled
-v = load('public/audio/voice.mp3', 1)[:, 0]; v = sosfiltfilt(butter(2, 75, 'highpass', fs=SR, output='sos'), v); vo = np.zeros(N)
-for a, b, at in VOICE:
+take = lambda f: sosfiltfilt(butter(2, 75, 'highpass', fs=SR, output='sos'), load(f, 1)[:, 0])
+v = take('public/audio/voice.mp3'); v2 = take('public/audio/voice-task.wav'); act = lambda q: np.sqrt((q[np.abs(q) > .02] ** 2).mean()); v2 *= act(v) / act(v2); vo = np.zeros(N)
+for v, a, b, at in [(v, *q) for q in VOICE] + [(v2, *q) for q in LINE]:
     s = v[int(a * SR):int(b * SR)].copy(); f = int(.012 * SR); s[:f] *= np.linspace(0, 1, f); s[-f:] *= np.linspace(1, 0, f)
     i = int(at * SR); vo[i:i + len(s)] += s[:N - i]
 e = np.sqrt(np.maximum(np.convolve(vo ** 2, np.ones(4800) / 4800, 'same'), 1e-10)); lv = 20 * np.log10(e)   # 2:1 above -24 dB
