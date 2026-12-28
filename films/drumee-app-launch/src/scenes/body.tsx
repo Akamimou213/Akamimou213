@@ -7,6 +7,7 @@ import {Phone, project, Rig, rigCss, Sharp} from '../ui/phone';
 import {C, Face, pill, PH, PW, TabBar} from '../ui/kit';
 import {BoardBar, CalendarCard, CALX, CARD, ChatIntro, ChatMeet, ChatTask, Column, FILE, Files, Inbox, JOIN, MailRow, MAILROW, Meeting, PageArt, PEOPLE, Person, REQ, Share, TaskCard, TILE} from '../ui/screens';
 import {VIOLET} from './reveal';
+import {joinAt, joined, PersonTile, place, SeatTile} from './team';
 
 // ---------- one phone, three stretches of the film
 export const rigA = (t: number): Rig => ({
@@ -141,56 +142,47 @@ export const PhoneB: React.FC<{t: number}> = ({t}) => {
     </Phone>
   );
 };
-// four people leave the call, stand in a row, then become seats
-export const ROW = {y: 912, k: 0.6};
+// Four people leave the call and stand in a row, each with a seat to pay for: the first shot of the film again.
+// One landing clears the seats. After that, people join and the price stays where it is.
+export const SLAM = 35.17, ONE = 37.42, TEN = 38.36, OUT = 40.0;
 export const People: React.FC<{t: number}> = ({t}) => {
   if (t < SPREAD || t > 40.8) return null;
-  const n = 12 + spring(t, 37.3, 150, 19) + spring(t, 37.56, 150, 19) + spring(t, 37.82, 150, 19), pitch = track(t, [[0, 104], [35.5, 128], [37.3, 119]], 110, 19), sz = track(t, [[0, 88], [35.5, 106], [37.3, 100]], 110, 19), ry = track(t, [[0, 924], [35.4, 800]], 110, 19);
-  const seat = (i: number): [number, number] => [960 + (i - (n - 1) / 2) * pitch, ry];
-  const viol = clamp((t - 35.2) / 0.25), exitU = E.inCubic(inv(39.9, 40.3, t));
-  const tiles = [];
-  for (let i = 0; i < 15; i++) {
-    const k = i - 4, photo = k >= 0 && k < 4, born = i < 12 ? 32.72 + Math.abs(i - 5.5) * 0.035 : 37.3 + (i - 12) * 0.26;
-    const [sx, sy] = seat(i); let x = sx, y = sy, w = sz, h = sz, r = sz * 0.25, s = photo ? 1 : spring(t, born, 280, 17), lab = 0, o = 1;
-    if (i >= 12) { const p = spring(t, born, 170, 17); x = lerp(sx + 420, sx, p); y -= 90 * Math.sin(Math.PI * clamp(p)); s = clamp(p * 1.6); }
-    if (photo) {
-      const q = TILE(k), g = rigB(SPREAD), [px, py] = project(g, q.x + q.w / 2, q.y + q.h / 2), a = spring(t, SPREAD + k * 0.05, 92, 15.5), b = tw(t, 32.42 + k * 0.03, 32.94 + k * 0.03, E.inOutCubic);
-      const X = lerp(px, 294 + k * 444, a), Y = lerp(py, 540, a), ww = lerp(q.w * g.s, 412, a), hh = lerp(q.h * g.s, 580, a);
-      x = lerp(X, sx, b); y = lerp(Y, sy, b) - 60 * Math.sin(Math.PI * b); w = lerp(ww, sz, b); h = lerp(hh, sz, b); r = lerp(34, sz * 0.25, b); lab = 1 - inv(0, 0.35, b);
-    }
-    if (s <= 0.01) continue;
-    y += 420 * exitU; o = 1 - exitU;
-    const hop = t > 35.17 ? 46 * Math.sin(Math.PI * inv(35.24 + Math.abs(i - 5.5) * 0.03, 35.6 + Math.abs(i - 5.5) * 0.03, t)) : 0;
-    tiles.push(
-      <div key={i} style={{position: 'absolute', left: x - w / 2, top: y - h / 2 - hop, width: w, height: h, transform: `scale(${s})`, opacity: o, borderRadius: r, boxShadow: `0 ${w * 0.06}px ${w * 0.15}px rgba(44,34,130,.18)`}}>
-        {photo ? <Person n={PEOPLE[k][0]} name={PEOPLE[k][1]} w={w} h={h} r={r} label={lab} /> : <div style={{position: 'absolute', inset: 0, borderRadius: r, background: i >= 12 ? VIO : mix('#FFFFFF', '#5950FF', viol), display: 'flex', alignItems: 'center', justifyContent: 'center'}}><PersonGlyph s={w * 0.56} c={i >= 12 ? '#fff' : mix('#433CC5', '#FFFFFF', viol)} /></div>}
-      </div>
-    );
-  }
-  return <>{tiles}</>;
-};
-const PersonGlyph: React.FC<{s: number; c: string}> = ({s, c}) => <svg width={s} height={s} viewBox="0 0 24 24"><circle cx={12} cy={7.6} r={4.7} fill={c} /><path d="M2.8 21.6c.4-5 4.200-7.600 9.200-7.600s8.800 2.600 9.200 7.600c0 .5-.4.9-.9.9H3.700c-.5 0-.9-.4-.9-.9z" fill={c} /></svg>;
-
-// ---------- the sixty seats come back, and one landing folds them into one price
-export const SLAM = 35.17;
-export const Price: React.FC<{t: number}> = ({t}) => {
-  if (t < 32.7 || t > 40.6) return null;
-  const rows = [];
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 12; c++) {
-    const a = 33.28 + (4 - r) * 0.055 + Math.abs(c - 5.5) * 0.008, p = spring(t, a, 260, 20); if (p < 0.01) continue;
-    const u = E.inCubic(inv(SLAM, SLAM + 0.05 + (r + 1) * 0.026, t)), y0 = 814 - (4 - r) * 104; if (u >= 1) continue;
-    rows.push(<div key={`${r}-${c}`} style={{position: 'absolute', left: 960 + (c - 5.5) * 104 - 44, top: lerp(y0, 924, u) - 44, width: 88, height: 88, borderRadius: 22, background: '#17142F', color: '#fff', fontSize: 48, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translateY(${(1 - p) * 60}px) scale(${lerp(0.4, 1, p)}, ${lerp(0.4, 1, p) * (1 - 0.3 * u)})`, opacity: clamp(p * 3)}}>$</div>);
-  }
-  const outU = 39.92;
+  const n = joined(t, ONE, TEN), exitU = E.inCubic(inv(OUT, OUT + 0.32, t)), base = track(t, [[0, 790], [SLAM + 0.06, 912]], 120, 19);
   return (
     <>
-      {rows}
-      <Line t={t} words={say('Those 60 seats', [32.98, 33.4, 33.72])} size={170} x={W / 2} y={190} dry="#17142F" wet="#17142F" weight={640} out={SLAM - 0.04} od={0.15} outDir={[0, 1.2]} />
-      <Line t={t} words={say('1 price', [35.3, 35.5], 0, {'1': VIO, price: VIO})} size={350} x={W / 2} y={352} weight={660} out={outU} />
-      <Line t={t} words={say('for your whole team', [35.8, 35.98, 36.22, 36.42])} size={124} x={W / 2} y={594} out={36.8} od={0.2} outDir={[0, 0.6]} />
-      <Line t={t} words={say('Hire more people', [37.04, 37.26, 37.66])} size={124} x={W / 2} y={594} out={37.94} od={0.18} outDir={[0, 0.6]} />
-      <Line t={t} words={say('and it stays the same', [38.12, 38.26, 38.42, 38.6, 38.78])} size={124} x={W / 2} y={594} out={outU} />
-      {t > 37.2 && t < 40.1 && <div style={{position: 'absolute', left: 0, right: 0, top: 926, textAlign: 'center', fontSize: 38, fontWeight: 500, color: '#6B6890', letterSpacing: '-0.02em', opacity: inv(37.2, 37.5, t) * (1 - inv(39.8, 40, t))}}>Up to your plan's member limit</div>}
+      {Array.from({length: 16}, (_, i) => {
+        const q = place(i, n, base), photo = i < 4, a = i === 4 ? 32.8 : joinAt(i, ONE, TEN), hop = 40 * Math.sin(Math.PI * inv(SLAM + 0.02 + Math.abs(i - 2) * 0.03, SLAM + 0.36 + Math.abs(i - 2) * 0.03, t));
+        const y1 = q.py - hop + 420 * exitU, o = 1 - exitU;
+        if (photo) {
+          const m = TILE(i), g = rigB(SPREAD), [px, py] = project(g, m.x + m.w / 2, m.y + m.h / 2), e = spring(t, SPREAD + i * 0.05, 92, 15.5), b = tw(t, 32.4 + i * 0.03, 32.92 + i * 0.03, E.inOutCubic);
+          const X = lerp(px, 294 + i * 444, e), Y = lerp(py, 540, e), ww = lerp(m.w * g.s, 412, e), hh = lerp(m.h * g.s, 580, e);
+          const w = lerp(ww, q.s, b), h = lerp(hh, q.s, b), x = lerp(X, q.x, b), y = lerp(Y, y1, b) - 60 * Math.sin(Math.PI * b);
+          return b >= 1 ? <PersonTile key={i} i={i} x={x} y={y} s={q.s} o={o} /> : <div key={i} style={{position: 'absolute', left: x - w / 2, top: y - h / 2, width: w, height: h, borderRadius: lerp(34, q.s * 0.25, b), boxShadow: `0 ${w * 0.06}px ${w * 0.15}px rgba(44,34,130,.18)`}}><Person n={PEOPLE[i][0]} name={PEOPLE[i][1]} w={w} h={h} r={lerp(34, q.s * 0.25, b)} label={1 - inv(0, 0.35, b)} /></div>;
+        }
+        if (t < a) return null;
+        const p = spring(t, a, 170, 17);
+        return <PersonTile key={i} i={i} x={q.x + (i > 4 ? (1 - p) * 460 : 0)} y={y1 - (i > 4 ? 70 * Math.sin(Math.PI * clamp(p)) : 0)} s={q.s} k={clamp(p * 1.7)} o={o} fresh={i > 4 ? 1 : 0} />;
+      })}
+    </>
+  );
+};
+export const Price: React.FC<{t: number}> = ({t}) => {
+  if (t < 32.6 || t > 40.6) return null;
+  const h = t - SLAM;
+  return (
+    <>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const a = 33.36 + i * 0.07, p = spring(t, a, 260, 19), q = place(i, 5, 790); if (t < a || h > 0.6) return null;
+        const u = h > 0 ? h : 0, d = i - 2, vx = (d === 0 ? 260 : d * 1500), vy = -1500 + Math.abs(d) * 260;
+        return <SeatTile key={i} x={q.x + vx * u} y={q.sy + vy * u + 5200 * u * u} s={q.s} k={lerp(0.4, 1, p)} o={clamp(p * 3)} rot={(d === 0 ? 1 : d) * 420 * u} />;
+      })}
+      <Line t={t} words={say("Drumee doesn't", [32.76, 33.1])} size={190} x={W / 2} y={150} weight={640} out={SLAM - 0.02} od={0.15} />
+      <Line t={t} words={say('charge per seat', [33.42, 33.78, 33.96])} size={190} x={W / 2} y={336} weight={640} out={SLAM - 0.02} od={0.15} />
+      <Line t={t} words={say('1 price', [35.22, 35.44], 0, {'1': VIO, price: VIO})} size={350} x={W / 2} y={330} weight={660} rise={0.24} out={OUT} />
+      <Line t={t} words={say('for your whole team', [35.66, 35.84, 36.06, 36.24])} size={124} x={W / 2} y={566} out={36.76} od={0.2} outDir={[0, 0.6]} />
+      <Line t={t} words={say('Hire 1 person or 10', [36.98, 37.24, 37.38, 37.9, 38.34])} size={124} x={W / 2} y={566} out={38.72} od={0.16} outDir={[0, 0.6]} />
+      <Line t={t} words={say('and it stays the same', [38.88, 38.98, 39.24, 39.46, 39.68])} size={124} x={W / 2} y={566} out={OUT} />
+      {t > 37.4 && t < 40.2 && <div style={{position: 'absolute', left: 0, right: 0, top: 976, textAlign: 'center', fontSize: 38, fontWeight: 500, color: '#6B6890', letterSpacing: '-0.02em', opacity: inv(37.4, 37.7, t) * (1 - inv(39.9, 40.1, t))}}>Up to your plan's member limit</div>}
     </>
   );
 };

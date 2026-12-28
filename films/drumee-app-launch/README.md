@@ -6,17 +6,19 @@
 
 | Time | Voice | Picture |
 |---|---|---|
-| 0 | Twelve people. Five apps. You're paying for sixty seats. | 12 people become 12 x 5, then 60 paid seats |
-| 4.6 | And your client work is still scattered across all of them. | One project's file, feedback, email, task and call, each in a different app |
+| 0 | Hire one person, and you pay for one more seat. Hire ten, and you pay for ten more. | People join a team; each one brings a seat to pay for |
+| 5.2 | And your client work? It's still scattered across different apps. | One project's file, feedback, email, task and call, each in a different app. No price here |
 | 8.7 | Meet Drumee. The workspace for client work. | The mascot lands and clears the mess; the field it leaves becomes the phone |
 | 12.3 | Your team and your clients, together in one place. | The words fly into the phone and become messages in one workspace |
 | 16 | Open a file, and the whole conversation is right there with it. | A file leaves the phone with its comments attached |
 | 20.5 | Your email comes in here too. | New mail drops into the inbox |
 | 22.8 | Any message becomes a task, so everyone knows who's on it, and when it's due. | Message, task card, board, person, date, calendar |
 | 28.2 | And when you need to talk, start the meeting from the same chat. | "Join meeting" opens into the call |
-| 32.4 | Now, those sixty seats? Drumee is one price for your whole team. Hire more people, and the price stays the same. | The 60 seats return and fold into one price; three people join, the price does not move |
+| 32.4 | Drumee doesn't charge you per seat. It's one price for your whole team. Hire one person, or hire ten. The price stays the same. | The first shot returns; one landing knocks the seats away; people join and the price does not move |
 | 40.3 | Your clients trust you with their data. Here it's encrypted, and you decide who gets in, what they can do, and when their access ends. | The words get encrypted; then the real sharing controls, one per phrase |
 | 49.5 | So run your next client project on Drumee. | The mascot becomes the official logo, the last word of the sentence |
+
+**The price rule:** the price is per seat, meaning per person. It is never shown or said next to a number of apps, because nobody pays for using different tools.
 
 ## How it is built
 

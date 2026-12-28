@@ -5,7 +5,8 @@ from scipy.signal import butter, sosfilt, sosfiltfilt
 SR = 48000; src = open('src/lib/cues.ts').read()
 DROP = float(re.search(r'DROP = ([\d.]+)', src).group(1)); DUR = float(re.search(r'DURATION = ([\d.]+)', src).group(1))
 VOICE = [tuple(map(float, m)) for m in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+)\]', src.split('VOICE:')[1].split('];')[0])]
-LINE = [tuple(map(float, m)) for m in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+)\]', src.split('TASK_LINE:')[1])]
+LINE = [tuple(map(float, m)) for m in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+)\]', src.split('TASK_LINE:')[1].split('];')[0])]
+SEAT = [tuple(map(float, m)) for m in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+)\]', src.split('SEAT_LINE:')[1])]
 N = int(DUR * SR); T = np.arange(N) / SR
 def load(p, ch=2):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
@@ -13,8 +14,8 @@ def load(p, ch=2):
 db = lambda v: 10 ** (v / 20)
 # --- voice: cut phrase by phrase, short fades, gentle low cut, levelled
 take = lambda f: sosfiltfilt(butter(2, 75, 'highpass', fs=SR, output='sos'), load(f, 1)[:, 0])
-v = take('public/audio/voice.mp3'); v2 = take('public/audio/voice-task.wav'); act = lambda q: np.sqrt((q[np.abs(q) > .02] ** 2).mean()); v2 *= act(v) / act(v2); vo = np.zeros(N)
-for v, a, b, at in [(v, *q) for q in VOICE] + [(v2, *q) for q in LINE]:
+v = take('public/audio/voice.mp3'); v2 = take('public/audio/voice-task.wav'); act = lambda q: np.sqrt((q[np.abs(q) > .02] ** 2).mean()); v2 *= act(v) / act(v2); v3 = take('public/audio/voice-seat.wav'); v3 *= act(v) / act(v3); vo = np.zeros(N)
+for v, a, b, at in [(v, *q) for q in VOICE] + [(v2, *q) for q in LINE] + [(v3, *q) for q in SEAT]:
     s = v[int(a * SR):int(b * SR)].copy(); f = int(.012 * SR); s[:f] *= np.linspace(0, 1, f); s[-f:] *= np.linspace(1, 0, f)
     i = int(at * SR); vo[i:i + len(s)] += s[:N - i]
 e = np.sqrt(np.maximum(np.convolve(vo ** 2, np.ones(4800) / 4800, 'same'), 1e-10)); lv = 20 * np.log10(e)   # 2:1 above -24 dB
@@ -24,7 +25,7 @@ sf.write('out/vo.wav', np.stack([vo, vo], 1), SR)
 m = load('public/audio/music.mp3'); start = 15.521 - DROP; m = m[int(start * SR):int(start * SR) + N].copy()
 low = sosfilt(butter(4, 260, 'highpass', fs=SR, output='sos'), m, axis=0); far = sosfilt(butter(2, 900, 'lowpass', fs=SR, output='sos'), low, axis=0)
 def env(keys): return np.interp(T, [k[0] for k in keys], [k[1] for k in keys])[:, None]
-thin = env([(0, 0), (32.4, 0), (32.9, 1), (35.15, 1), (35.17, 0), (39.9, 0), (40.28, 1), (44.17, 1), (44.2, 0), (52.9, 0), (54.6, 1)])   # the bass leaves under the questions, returns on the answers
+thin = env([(0, 0), (32.4, 0), (32.9, 1), (35.15, 1), (35.17, 0), (39.95, 0), (40.28, 1), (44.17, 1), (44.2, 0), (52.9, 0), (54.6, 1)])   # the bass leaves under the questions, returns on the answers
 bed = m * (1 - thin) + (low * .75 + far * .35) * thin
 gain = env([(0, .0), (.25, 1.25), (8.2, 1.25), (8.34, .9), (8.44, 0), (DROP - .012, 0), (DROP, 1), (40.2, 1), (40.4, .85), (44.17, .85), (44.2, 1), (52.4, 1), (55.0, 0), (DUR, 0)])
 bed *= gain * .33
@@ -44,11 +45,10 @@ def hit(t, k, g=-10, pan=0., st=0.):
     fx[i:i + len(x)] += x * db(g) * np.array([np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)]) * 1.41; LOG.append(t)
 A = hit
 A(0, 'thud', -7)
-for i in range(7): A(.0 + i * .03, 'plop', -24, -.6 + i * .2, i)
-A(1.3, 'swish', -13)
-for r in range(5): A(1.44 + r * .075, 'wood', -17, 0, [0, 2, 4, 7, 9][r]); A(2.7 + r * .165, 'wood', -12, 0, [-5, -3, -1, 2, 4][r]); A(2.7 + r * .165, 'thud', -13 + r * 1.3)
-A(3.62, 'thud', -6, 0, -2); A(4.62, 'whoosh', -11)
-for t, p, st in ((5.32, -.6, 0), (5.68, .6, 2), (6.22, -.6, -2), (6.58, 0, 4), (7.0, .6, 1)): A(t, 'plop', -9, p, st)
+A(.7, 'plop', -7, .4, 2); A(.62, 'swish', -14, .5); A(1.36, 'swish', -16); A(2.3, 'thud', -4, .4, 1); A(2.3, 'wood', -11, .4, -3); A(2.86, 'swish', -14)
+for i in range(10): A(3.2 + i * .035, 'plop', -14, -.3 + i * .1, i * .7); A(4.24 + i * .036, 'wood', -13, -.3 + i * .1, -4 + i * .8); A(4.24 + i * .036, 'thud', -14 + i * .7, 0, 4 - i * .4)
+A(5.1, 'whoosh', -12)
+for t, p, st in ((5.6, -.6, 0), (5.9, .6, 2), (6.54, -.6, -2), (6.9, 0, 4), (7.24, .6, 1)): A(t, 'plop', -9, p, st)
 A(7.05, 'paper', -10); A(8.6, 'whoosh', -7, 0, -5)
 A(DROP, 'boom', -1); A(DROP, 'thud', -2); A(DROP + .06, 'swish', -8)
 A(9.34, 'thud', -12, 0, 3); A(10.2, 'thud', -12, 0, 4); A(11.12, 'thud', -14, 0, 5)
@@ -64,11 +64,11 @@ A(24.76, 'whoosh', -10, .2, 1); A(25.08, 'thud', -7, -.5, 2); A(25.08, 'wood', -
 A(28.02, 'whoosh', -10, .3, -1); A(28.5, 'plop', -10, .3, -2); A(JOIN := 29.62, 'tap', -3, .3); A(JOIN, 'thud', -12, .3, 4); A(29.8, 'whoosh', -10, .3, 2); A(29.74, 'open', -11, .2)
 for i in range(4): A(29.76 + i * .07, 'plop', -15, .2 + i * .1, i * 2)
 A(31.26, 'whoosh', -8, 0, -1); A(31.62, 'thud', -13, .5, 4); A(32.7, 'whoosh', -10, 0, 1)
-for i in range(5): A(33.32 + i * .055, 'wood', -13, 0, 4 - i * 2); A(33.32 + i * .055, 'thud', -15, 0, 6 - i)
-A(33.74, 'thud', -8, 0, -1); A(34.95, 'swish', -11)
-A(35.17, 'boom', -2); A(35.17, 'thud', -1); [A(35.2 + i * .026, 'wood', -15, 0, -i * 2) for i in range(5)]; A(35.52, 'plop', -8, 0, -5); A(35.98, 'thud', -13, .2, 5)
-for i in range(3): A(37.44 + i * .26, 'plop', -7, .7, i * 2)
-A(38.78, 'thud', -13, .2, 5); A(40.14, 'whoosh', -8, 0, -4); A(40.3, 'boom', -4); A(40.3, 'thud', -3); A(41.06, 'thud', -15, 0, 4)
+for i in range(5): A(33.4 + i * .07, 'wood', -12, -.4 + i * .2, -4 + i); A(33.4 + i * .07, 'thud', -14, 0, 5)
+A(34.8, 'swish', -12); A(35.17, 'boom', -2); A(35.17, 'thud', -1); A(35.22, 'swish', -8); [A(35.2 + i * .03, 'wood', -13, -.6 + i * .3, -i * 2) for i in range(5)]
+A(35.5, 'plop', -9, 0, -5); A(35.98, 'thud', -13, .2, 5); A(37.44, 'plop', -7, .5, 2)
+for i in range(10): A(38.38 + i * .035, 'plop', -13, -.3 + i * .1, i * .7)
+A(39.68, 'thud', -13, .2, 5); A(40.14, 'whoosh', -8, 0, -4); A(40.3, 'boom', -4); A(40.3, 'thud', -3); A(41.06, 'thud', -15, 0, 4)
 for i in range(15): A(42.42 + i * .028, 'button', -17 + i * .35, -.5 + i * .07, i * .5)
 A(42.94, 'warm', -2); A(42.94, 'button', -5, 0, -3); A(42.94, 'thud', -6)
 A(43.95, 'whoosh', -8, .2, -1); A(44.2, 'tap', -4, .3); A(44.2, 'open', -14, .3)
@@ -77,4 +77,4 @@ A(45.62, 'swish', -15, .2); A(46.98, 'swish', -15, .2, -2); A(47.74, 'hover', -1
 A(49.12, 'whoosh', -8, 0, -2); A(49.5, 'thud', -9, 0, 3); A(50.8, 'swish', -14); A(51.08, 'boom', -7); A(51.08, 'thud', -4); A(51.12, 'win', -7); A(52.04, 'plop', -13, -.2, 2); A(52.12, 'plop', -13, .2, 4)
 fx = fx[:N] * .42
 sf.write('out/bed.wav', bed + fx, SR); sf.write('out/fx.wav', fx, SR)
-print('events', len(LOG), 'bed rms', round(20 * np.log10(np.sqrt((bed ** 2).mean())), 1), 'vo end', max(at + b - a for a, b, at in VOICE))
+print('events', len(LOG), 'bed rms', round(20 * np.log10(np.sqrt((bed ** 2).mean())), 1), 'vo end', max(at + b - a for a, b, at in VOICE), 'phrases', len(VOICE) + len(LINE) + len(SEAT))
