@@ -1,0 +1,5 @@
+node_modules/
+out/
+# App screens, portraits, music, voice and effects: not ours to republish in a public repository
+public/app/
+public/audio/
