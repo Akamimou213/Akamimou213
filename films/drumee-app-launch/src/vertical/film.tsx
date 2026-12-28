@@ -251,6 +251,7 @@ const STEPS: Step[] = [
   {t: TAPJOIN, d: 0.34, at: pt(JOIN.x + 92, JOIN.y + 16), w: 186, arc: 150, hit: 0.36},                    // joins the meeting
   {t: 30.36, d: 0.4, at: pt(201, 448), w: 150, arc: 170, hit: 0.22},                                       // in the middle of the call
   {t: 31.86, d: 0.46, at: pt(201, 634), w: 236, arc: 240, hit: 0.22},
+  {t: 33.74, d: 0.24, at: px(540, 1668), w: 236, arc: 90, hit: 0.24},                                      // a seat pushes in under its feet
   {t: SLAM, d: 0.56, at: px(540, 1590), w: 600, arc: 700, hit: 0.46},                                      // throws the seats out
   {t: 36.9, d: 0.46, at: pt(208, 172), w: 160, arc: 180, hit: 0.24},
   {t: ONE, d: 0.2, at: pt(208, 172), w: 160, arc: 40, hit: 0.22}, {t: 38.34, d: 0.24, at: pt(208, 172), w: 160, arc: 70, hit: 0.3},

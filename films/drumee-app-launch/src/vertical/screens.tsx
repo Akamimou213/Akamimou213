@@ -53,7 +53,7 @@ export const MembersLive: React.FC<{t: number; adds: number[]; born: number; fac
           <Ava name={NEW[j]} x={34} y={31} d={40} i={j} /><Txt x={64} y={31} s={16.5} w={600}>{NEW[j]}</Txt><Role x={286} y={16} s="Editor" />
         </Box>))}
       <Box x={0} y={0} w={PW} h={178} bg="#fff" />
-      <Txt x={18} y={152} s={17} w={620}>Members</Txt><Box x={98} y={139} w={44} h={26} r={13} bg={C.lav} style={{transform: `scale(${1 + 0.35 * Math.max(0, ...adds.map((a) => Math.sin(Math.PI * inv(a, a + 0.24, t))))})`}}><Txt x={22} y={13} s={14} w={640} c={C.ind} a="center">{5 + f.n}</Txt></Box>
+      <Txt x={18} y={152} s={17} w={620}>Members</Txt><Box x={104} y={139} w={44} h={26} r={13} bg={C.lav} style={{transform: `scale(${1 + 0.35 * Math.max(0, ...adds.map((a) => Math.sin(Math.PI * inv(a, a + 0.24, t))))})`}}><Txt x={22} y={13} s={14} w={640} c={C.ind} a="center">{5 + f.n}</Txt></Box>
       <Box x={276} y={134} w={110} h={36} r={18} bg={C.ind}><At x={22} y={18}><UserPlus size={16} color="#fff" strokeWidth={2.2} /></At><Txt x={38} y={18} s={14.5} w={600} c="#fff">Invite</Txt></Box>
       <Header sub="Internal" />
     </Plate>
