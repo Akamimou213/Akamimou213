@@ -1,0 +1,10 @@
+{
+  "name": "skill-tree-map",
+  "private": true,
+  "scripts": {
+    "data": "node tools/fetch-data.js && python3 tools/build-data.py",
+    "serve": "python3 -m http.server 8080",
+    "test": "node tools/test.js"
+  },
+  "devDependencies": { "playwright": "^1.50.0" }
+}

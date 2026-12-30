@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI skill tree map</title>
+<meta name="claude:search" content="Interactive radial map of AI skills for 2027: a wheel of 17 disciplines and 76 skills that zooms into each discipline and opens 33,480 linked learning resources. Spin the wheel, search, filter by type or level, and tick off what you have learned. Also has a ring view of 87 AI tools. Cream background with coloured spokes; an unofficial recreation of the AI Skill Tree 2027 site.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="stage" role="img" aria-label="Wheel of AI disciplines. Use the discipline buttons that follow to open one."></canvas>
+<header>
+  <div id="tabs"><button id="tabSkills" aria-pressed="true">Skills</button><button id="tabTools" aria-pressed="false">Tools</button></div>
+  <nav id="crumb" aria-label="Breadcrumb" hidden></nav>
+  <div id="actions"><button id="back" hidden>Back <kbd>Esc</kbd></button><button id="find">Find <kbd>F</kbd></button></div>
+</header>
+<nav id="chips" aria-label="Disciplines"></nav>
+<nav id="cats" aria-label="Tool categories" hidden></nav>
+<section id="intro">
+  <h1>Every AI skill for 2027, mapped to free resources.</h1>
+  <p>Click any discipline on the wheel, mark what you know, and explore the lessons and projects. Scroll or drag to spin.</p>
+  <small>Unofficial recreation. Original and data by <a href="https://aiskilltree.xyz/" target="_blank" rel="noopener">@unicodef1wn, aiskilltree.xyz</a></small>
+</section>
+<dl id="stats"></dl>
+<aside id="side" aria-live="polite" hidden><div id="body"></div><footer id="foot"></footer></aside>
+<div id="tip" hidden></div>
+<dialog id="dlg" aria-label="Find"><div class="row"><input id="q" type="search" placeholder="Search skills, tools and 33,480 resources" autocomplete="off"><button id="close">Close</button></div><p id="note"></p><div id="hits"></div></dialog>
+<script src="app.js"></script>
+</body></html>

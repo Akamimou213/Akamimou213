@@ -1,0 +1,5 @@
+# Built by tools/. The collection belongs to the creator of aiskilltree.xyz, so it is not committed.
+data/
+icons.png
+build/
+node_modules/
